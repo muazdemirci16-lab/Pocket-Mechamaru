@@ -4,15 +4,15 @@ import PackageDescription
 import AppleProductTypes
 
 let package = Package(
-    name: "Pocket Mekamaru",
+    name: "Pocket Mechamaru",
     platforms: [
         .iOS("16.0")
     ],
     products: [
         .iOSApplication(
-            name: "Pocket Mekamaru",
+            name: "Pocket Mechamaru",
             targets: ["AppModule"],
-            bundleIdentifier: "com.example.pocketmekamaru",
+            bundleIdentifier: "com.example.pocketmechamaru",
             teamIdentifier: "",
             displayVersion: "1.0",
             bundleVersion: "1",

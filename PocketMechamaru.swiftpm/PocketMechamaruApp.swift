@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 @main
-struct PocketMekamaruApp: App {
+struct PocketMechamaruApp: App {
     var body: some Scene {
         WindowGroup {
             GameView()
@@ -28,7 +28,7 @@ struct GameView: UIViewRepresentable {
         web.scrollView.bounces = false
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.allowsBackForwardNavigationGestures = false
-        web.loadHTMLString(gameHTML, baseURL: URL(string: "https://pocketmekamaru.app/"))
+        web.loadHTMLString(gameHTML, baseURL: URL(string: "https://pocketmechamaru.app/"))
         return web
     }
 

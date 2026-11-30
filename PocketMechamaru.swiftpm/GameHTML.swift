@@ -1,7 +1,7 @@
 // Das komplette Spiel als eine HTML-Seite.
 
 let gameHTML = #"""
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Pocket Mekamaru</title>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><style>:root{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Pocket Mechamaru</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
@@ -1552,7 +1552,7 @@ svg .rod-lit { animation: rodGlow 1.6s ease both; }
           </g>
           ${[[17, 33], [36, 27], [29, 46], [11, 41]].map(([x, y], i) => `<g class="blos new" style="animation-delay:${.6 + i * .25}s">${blossom(6 + x * .44 + 0, 20 + y * .66 - 6, 2.6)}</g>`).join("")}
         </svg>
-        <h1>${t(["POCKET MEKAMARU", "POCKET MEKAMARU", "POCKET MEKAMARU"])}</h1>
+        <h1>${t(["POCKET MECHAMARU", "POCKET MECHAMARU", "POCKET MECHAMARU"])}</h1>
         <p class="sub">${t(TX.subtitle)}</p>
         <div class="btns">
           <button class="btn fill" id="startBtn"><span>${t(TX.startBtn)}</span></button>
