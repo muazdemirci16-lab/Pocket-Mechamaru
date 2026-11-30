@@ -79,7 +79,7 @@ enum AssistantError: LocalizedError {
 final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var phase: Phase = .idle
     @Published var lines: [Line] = [
-        Line(role: .bot, text: "Verbindung steht. Ich bin Pocket Mechamaru. Tippe auf „Sprechen“ und rede einfach mit mir.")
+        Line(role: .bot, text: "Verbindung steht.")
     ]
     @Published var liveText = ""
     @Published var conversation = false
@@ -95,6 +95,12 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private var silenceTimer: Task<Void, Never>?
     private var thinkingTask: Task<Void, Never>?
     private var generation = 0
+    private var emptyRestarts = 0
+
+    /// The voice he speaks with. Empty = the best German voice on this iPad.
+    @Published var voiceID: String = UserDefaults.standard.string(forKey: "voiceID") ?? "" {
+        didSet { UserDefaults.standard.set(voiceID, forKey: "voiceID") }
+    }
 
     override init() {
         super.init()
@@ -264,9 +270,28 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         liveText = ""
         if text.isEmpty {
             phase = .idle
-            conversation = false
+            keepListening()
         } else {
+            emptyRestarts = 0
             send(text)
+        }
+    }
+
+    /// Nothing was said: quietly listen again. He only talks when you talk.
+    private func keepListening() {
+        guard conversation else { return }
+        emptyRestarts += 1
+        if emptyRestarts > 300 {
+            // A very long silence or a broken microphone: rest.
+            conversation = false
+            emptyRestarts = 0
+            hint = "Ich ruhe mich aus. Tippe auf den Kreis, wenn du wieder reden willst."
+            return
+        }
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard let self, self.conversation, self.phase == .idle else { return }
+            self.startListening()
         }
     }
 
@@ -309,14 +334,47 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     private func speak(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
         let turkish = text.range(of: "[ğşıİĞŞ]", options: .regularExpression) != nil
-        utterance.voice = AVSpeechSynthesisVoice(language: turkish ? "tr-TR" : "de-DE")
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
-        utterance.pitchMultiplier = 0.9
+        utterance.voice = turkish ? Assistant.bestVoice(language: "tr-TR") : chosenVoice()
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        utterance.pitchMultiplier = 1.0
+        utterance.preUtteranceDelay = 0.05
         do {
             try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth, .allowBluetoothA2DP])
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {}
         phase = .speaking
+        synth.speak(utterance)
+    }
+
+    // MARK: Voices
+
+    /// All German voices on this iPad, best quality first.
+    static func germanVoices() -> [AVSpeechSynthesisVoice] {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("de") }
+            .sorted { a, b in
+                a.quality.rawValue != b.quality.rawValue ? a.quality.rawValue > b.quality.rawValue : a.name < b.name
+            }
+    }
+
+    static func bestVoice(language: String) -> AVSpeechSynthesisVoice? {
+        AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language == language }
+            .max { $0.quality.rawValue < $1.quality.rawValue }
+            ?? AVSpeechSynthesisVoice(language: language)
+    }
+
+    func chosenVoice() -> AVSpeechSynthesisVoice? {
+        if !voiceID.isEmpty, let voice = AVSpeechSynthesisVoice(identifier: voiceID) { return voice }
+        return Assistant.germanVoices().first ?? AVSpeechSynthesisVoice(language: "de-DE")
+    }
+
+    /// Plays a short sample in the selected voice (from the settings).
+    func previewVoice() {
+        let utterance = AVSpeechUtterance(string: "Hallo Chef. So klinge ich mit dieser Stimme.")
+        utterance.voice = chosenVoice()
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        synth.stopSpeaking(at: .immediate)
         synth.speak(utterance)
     }
 
@@ -349,6 +407,7 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         guard phase == .speaking else { return }
         level = 0
         phase = .idle
+        emptyRestarts = 0
         if conversation {
             startListening()
         }
@@ -533,10 +592,12 @@ struct ContentView: View {
     private var statusText: String {
         if !assistant.hint.isEmpty { return assistant.hint }
         switch assistant.phase {
-        case .listening: return "Ich höre …"
+        case .listening: return assistant.liveText
         case .thinking: return "Ich denke nach …"
         case .speaking: return ""
-        case .idle: return assistant.hasKey ? "Tippe auf den Kreis und sprich" : "Lange drücken für Einstellungen"
+        case .idle:
+            if !assistant.hasKey { return "Lange drücken für Einstellungen" }
+            return assistant.conversation ? "" : "Pausiert. Tippe auf den Kreis."
         }
     }
 }
@@ -655,6 +716,15 @@ struct SettingsView: View {
     @EnvironmentObject var assistant: Assistant
     @Environment(\.dismiss) private var dismiss
     @State private var key = ""
+    private let voices = Assistant.germanVoices()
+
+    private func qualityLabel(_ voice: AVSpeechSynthesisVoice) -> String {
+        switch voice.quality {
+        case .premium: return "Premium"
+        case .enhanced: return "Erweitert"
+        default: return "Einfach"
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -675,6 +745,19 @@ struct SettingsView: View {
                     Text(assistant.hasKey
                          ? "Ein Schlüssel ist gespeichert. Gib einen neuen ein, um ihn zu ersetzen."
                          : "Mechamaru braucht einen eigenen API-Schlüssel als Gehirn. Du bekommst ihn auf console.anthropic.com unter „API Keys“. Jede Antwort kostet dort ein paar Cent von deinem Guthaben. Der Schlüssel bleibt sicher auf diesem Gerät.")
+                }
+                Section {
+                    Picker("Stimme", selection: $assistant.voiceID) {
+                        Text("Automatisch (beste)").tag("")
+                        ForEach(voices, id: \.identifier) { voice in
+                            Text("\(voice.name) · \(qualityLabel(voice))").tag(voice.identifier)
+                        }
+                    }
+                    Button("Probehören") { assistant.previewVoice() }
+                } header: {
+                    Text("Stimme")
+                } footer: {
+                    Text("Schönere Stimmen kannst du kostenlos laden: iPad-Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch. Wähle eine Stimme mit „Premium“ oder „Erweitert“, lade sie und starte Mechamaru neu.")
                 }
                 if assistant.hasKey {
                     Section {
