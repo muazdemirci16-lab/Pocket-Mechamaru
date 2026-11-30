@@ -84,6 +84,8 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     @Published var liveText = ""
     @Published var conversation = false
     @Published var hasKey = Keychain.read() != nil
+    /// 0...1 – how loud it is right now (your voice or his). Drives the circle.
+    @Published var level: CGFloat = 0
 
     private let synth = AVSpeechSynthesizer()
     private let engine = AVAudioEngine()
@@ -103,6 +105,7 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
 
     /// The big button: starts a hands-free conversation, or ends it.
     func toggleConversation() {
+        hint = ""
         if conversation || phase != .idle {
             endConversation()
         } else {
@@ -209,13 +212,16 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             request.append(buffer)
+            let level = Assistant.loudness(of: buffer)
+            Task { @MainActor in self?.level = level }
         }
         engine.prepare()
         try engine.start()
 
         liveText = ""
+        hint = ""
         phase = .listening
         generation += 1
         let gen = generation
@@ -265,6 +271,7 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
     }
 
     private func stopAudio() {
+        level = 0
         if engine.isRunning { engine.stop() }
         engine.inputNode.removeTap(onBus: 0)
         request?.endAudio()
@@ -313,12 +320,34 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
         synth.speak(utterance)
     }
 
+    /// Root-mean-square loudness of a microphone buffer, mapped to 0...1.
+    nonisolated static func loudness(of buffer: AVAudioPCMBuffer) -> CGFloat {
+        guard let data = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return 0 }
+        let count = Int(buffer.frameLength)
+        var sum: Float = 0
+        for i in 0..<count { sum += data[i] * data[i] }
+        let rms = sqrt(sum / Float(count))
+        let db = 20 * log10(max(rms, 0.000_01))      // about -100 (silence) ... 0 (very loud)
+        let normalized = (db + 50) / 40               // -50 dB -> 0, -10 dB -> 1
+        return CGFloat(min(max(normalized, 0), 1))
+    }
+
+    /// Each spoken word makes the circle jump, then settle.
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, willSpeakRangeOfSpeechString characterRange: NSRange, utterance: AVSpeechUtterance) {
+        Task { @MainActor in
+            self.level = CGFloat.random(in: 0.55...1)
+            try? await Task.sleep(nanoseconds: 140_000_000)
+            if self.phase == .speaking { self.level = CGFloat.random(in: 0.15...0.35) }
+        }
+    }
+
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         Task { @MainActor in self.doneSpeaking() }
     }
 
     private func doneSpeaking() {
         guard phase == .speaking else { return }
+        level = 0
         phase = .idle
         if conversation {
             startListening()
@@ -327,6 +356,17 @@ final class Assistant: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
 
     private func note(_ text: String) {
         lines.append(Line(role: .note, text: text))
+        hint = text
+    }
+
+    /// Short message shown under the circle (errors, tips).
+    @Published var hint = ""
+
+    /// Starts the conversation by itself when the app opens.
+    func autoStart() {
+        guard hasKey, !conversation, phase == .idle else { return }
+        conversation = true
+        startListening()
     }
 }
 
@@ -456,134 +496,95 @@ extension Color {
 
 struct ContentView: View {
     @EnvironmentObject var assistant: Assistant
-    @State private var typed = ""
     @State private var showSettings = false
 
     var body: some View {
         ZStack {
-            Color.mBg.ignoresSafeArea()
-            VStack(spacing: 0) {
-                header
-                Divider().overlay(Color.mLine)
-                conversationList
-                Divider().overlay(Color.mLine)
-                controls
+            Color.black.ignoresSafeArea()
+            VStack(spacing: 40) {
+                Spacer()
+                Orb(phase: assistant.phase, level: assistant.level, active: assistant.conversation)
+                    .frame(width: 260, height: 260)
+                    .contentShape(Circle())
+                    .onTapGesture {
+                        if assistant.phase == .speaking { assistant.interrupt() } else { assistant.toggleConversation() }
+                    }
+                    .onLongPressGesture { showSettings = true }
+                    .accessibilityLabel("Mechamaru")
+                    .accessibilityHint("Tippen zum Sprechen oder Beenden. Lange drücken für Einstellungen.")
+                Text(statusText)
+                    .font(.system(size: 15, weight: .medium, design: .rounded))
+                    .foregroundColor(.mMuted)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                    .animation(.easeInOut, value: statusText)
+                Spacer()
             }
-            .frame(maxWidth: 760)
         }
-        .sheet(isPresented: $showSettings) {
+        .sheet(isPresented: $showSettings, onDismiss: { assistant.autoStart() }) {
             SettingsView()
                 .environmentObject(assistant)
         }
         .onAppear {
-            if !assistant.hasKey { showSettings = true }
+            if assistant.hasKey { assistant.autoStart() } else { showSettings = true }
         }
     }
 
-    private var header: some View {
-        HStack(spacing: 16) {
-            EyeView(phase: assistant.phase)
-                .frame(width: 64, height: 64)
-                .onTapGesture { assistant.interrupt() }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("POCKET MECHAMARU")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundColor(.mFg)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                HStack(spacing: 6) {
-                    Text("SYSTEM").foregroundColor(.mMuted)
-                    Text(assistant.phase.label.uppercased()).foregroundColor(.mEye)
-                }
-                .font(.system(size: 12, weight: .medium, design: .monospaced))
-            }
-            Spacer()
-            Button { assistant.clear() } label: {
-                Image(systemName: "arrow.counterclockwise")
-            }
-            .accessibilityLabel("Neues Gespräch")
-            Button { showSettings = true } label: {
-                Image(systemName: "gearshape")
-            }
-            .accessibilityLabel("Einstellungen")
+    private var statusText: String {
+        if !assistant.hint.isEmpty { return assistant.hint }
+        switch assistant.phase {
+        case .listening: return "Ich höre …"
+        case .thinking: return "Ich denke nach …"
+        case .speaking: return ""
+        case .idle: return assistant.hasKey ? "Tippe auf den Kreis und sprich" : "Lange drücken für Einstellungen"
         }
-        .font(.title2)
-        .foregroundColor(.mMuted)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
     }
+}
 
-    private var conversationList: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(assistant.lines) { line in
-                        LineView(line: line)
-                            .id(line.id)
-                    }
-                    if !assistant.liveText.isEmpty {
-                        LineView(line: Line(role: .you, text: assistant.liveText))
-                            .opacity(0.6)
-                            .id("live")
-                    }
-                    if assistant.phase == .thinking {
-                        Text("Denke nach …")
-                            .foregroundColor(.mMuted)
-                            .id("thinking")
-                    }
-                }
-                .padding(20)
-            }
-            .onChange(of: assistant.lines) { _ in
-                if let last = assistant.lines.last?.id {
-                    withAnimation { proxy.scrollTo(last, anchor: .bottom) }
-                }
-            }
-            .onChange(of: assistant.liveText) { _ in
-                proxy.scrollTo("live", anchor: .bottom)
-            }
+/// The glowing circle: grows with your voice and with his.
+struct Orb: View {
+    let phase: Phase
+    let level: CGFloat
+    let active: Bool
+    @State private var spin = false
+    @State private var breathe = false
+
+    var body: some View {
+        ZStack {
+            // outer glow
+            Circle()
+                .fill(Color.mEye.opacity(0.18 + 0.25 * level))
+                .blur(radius: 40)
+                .scaleEffect(1.0 + 0.5 * level)
+            // thinking ring
+            Circle()
+                .trim(from: 0, to: 0.28)
+                .stroke(Color.mEye, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .rotationEffect(.degrees(spin ? 360 : 0))
+                .opacity(phase == .thinking ? 1 : 0)
+                .padding(-14)
+            // core
+            Circle()
+                .fill(RadialGradient(colors: [Color(red: 1, green: 0.78, blue: 0.55), .mEye, Color(red: 0.55, green: 0.15, blue: 0.03)],
+                                     center: .center, startRadius: 4, endRadius: 130))
+                .shadow(color: .mEye.opacity(0.9), radius: 20 + 30 * level)
+                .scaleEffect(coreScale)
+                .opacity(active || phase != .idle ? 1 : 0.55)
+        }
+        .animation(.easeOut(duration: 0.12), value: level)
+        .animation(.easeInOut(duration: 0.4), value: phase)
+        .onAppear {
+            withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) { spin = true }
+            withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true)) { breathe = true }
         }
     }
 
-    private var controls: some View {
-        VStack(spacing: 14) {
-            Button { assistant.toggleConversation() } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: assistant.conversation || assistant.phase != .idle ? "stop.fill" : "mic.fill")
-                    Text(assistant.conversation || assistant.phase != .idle ? "Beenden" : "Sprechen")
-                }
-                .font(.system(size: 20, weight: .bold, design: .rounded))
-                .foregroundColor(assistant.conversation ? .mEye : .black)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 18)
-                .background(assistant.conversation ? Color.mPanel : Color.mEye)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.mEye, lineWidth: 2))
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-            }
-            .disabled(!assistant.hasKey)
-
-            HStack(spacing: 10) {
-                TextField("Oder schreiben …", text: $typed)
-                    .textFieldStyle(.plain)
-                    .padding(12)
-                    .background(Color.mPanel)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                    .foregroundColor(.mFg)
-                    .submitLabel(.send)
-                    .onSubmit(sendTyped)
-                Button(action: sendTyped) {
-                    Image(systemName: "arrow.up.circle.fill").font(.system(size: 34))
-                }
-                .foregroundColor(.mEye)
-                .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty || !assistant.hasKey)
-            }
+    private var coreScale: CGFloat {
+        switch phase {
+        case .idle: return breathe ? 0.62 : 0.56
+        case .thinking: return breathe ? 0.6 : 0.52
+        case .listening, .speaking: return 0.6 + 0.4 * level
         }
-        .padding(20)
-    }
-
-    private func sendTyped() {
-        assistant.sendTyped(typed)
-        typed = ""
     }
 }
 

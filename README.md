@@ -14,4 +14,4 @@ Sprachen: Deutsch, English, Türkçe.
 
 ## Mechamaru-App (iPad, mit Sprache)
 
-`MechamaruAssistent.swiftpm` ist eine echte iPad-App: Du sprichst, Mechamaru hört zu, denkt mit Claude und antwortet mit Stimme. In Swift Playgrounds öffnen und auf ▶︎ tippen. Beim ersten Start einen eigenen API-Schlüssel von console.anthropic.com eingeben.
+`MechamaruAssistent.swiftpm` ist eine echte iPad-App ohne Eingabefeld: nur ein leuchtender Kreis. Du sprichst, der Kreis wächst mit deiner Stimme, Mechamaru denkt mit Claude und antwortet laut, und der Kreis bewegt sich mit seiner Stimme. Lange auf den Kreis drücken öffnet die Einstellungen. In Swift Playgrounds öffnen und auf ▶︎ tippen. Beim ersten Start einen eigenen API-Schlüssel von console.anthropic.com eingeben.
