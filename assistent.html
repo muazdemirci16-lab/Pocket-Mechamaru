@@ -315,6 +315,31 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); ou
       speechSynthesis.speak(u);
     } catch (_) {}
   }
+  // iPhone/iPad only allow speech that starts inside a tap. Speak a silent
+  // word on the first tap so later answers may be read aloud.
+  let unlocked = false;
+  function unlockSpeech() {
+    if (unlocked || tts) return;
+    try {
+      if (!("speechSynthesis" in window)) return;
+      const u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
+      speechSynthesis.speak(u);
+      unlocked = true;
+    } catch (_) {}
+  }
+  function sayNow(text) {
+    // Spoken directly inside a tap, so it works on iPhone/iPad too.
+    if (tts) { tts.speak(text, { voice: "glassy" }).catch(() => {}); return; }
+    try {
+      if (!("speechSynthesis" in window)) { addMsg("note", "Dieses Gerät kann auf dieser Seite nicht vorlesen."); return; }
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "de-DE";
+      speechSynthesis.speak(u);
+      unlocked = true;
+    } catch (_) {}
+  }
   function stopSpeaking() {
     try { tts?.stop(); } catch (_) {}
     try { window.speechSynthesis?.cancel(); } catch (_) {}
@@ -386,18 +411,22 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); ou
   }
 
   // ---- events ----
-  form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; autosize(); ask(v); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); if (voiceOn) unlockSpeech(); const v = input.value; input.value = ""; autosize(); ask(v); });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; }
   input.addEventListener("input", autosize);
-  log.addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) ask(c.textContent); });
+  log.addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) { if (voiceOn) unlockSpeech(); ask(c.textContent); } });
   stopBtn.addEventListener("click", () => ctl?.abort());
 
   function syncToggles() {
     voiceBtn.setAttribute("aria-pressed", String(voiceOn));
     deepBtn.setAttribute("aria-pressed", String(deep));
   }
-  voiceBtn.addEventListener("click", () => { voiceOn = !voiceOn; if (!voiceOn) stopSpeaking(); syncToggles(); save(); });
+  voiceBtn.addEventListener("click", () => {
+    voiceOn = !voiceOn;
+    if (voiceOn) sayNow("Stimme an, Chef."); else stopSpeaking();
+    syncToggles(); save();
+  });
   deepBtn.addEventListener("click", () => { deep = !deep; syncToggles(); save(); });
   clearBtn.addEventListener("click", () => {
     if (busy) ctl?.abort();
