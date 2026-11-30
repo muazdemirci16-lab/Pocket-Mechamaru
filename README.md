@@ -11,3 +11,7 @@ Sprachen: Deutsch, English, Türkçe.
 ## Assistent
 
 `assistent.html` ist **Pocket Mechamaru, der Assistent**: ein persönlicher KI-Assistent im Jarvis-Stil, der Claude als Gehirn nutzt. Er läuft als Artifact auf claude.ai: https://claude.ai/artifact/XyiP4TY8smdoN1twveH8zP
+
+## Mechamaru-App (iPad, mit Sprache)
+
+`MechamaruAssistent.swiftpm` ist eine echte iPad-App: Du sprichst, Mechamaru hört zu, denkt mit Claude und antwortet mit Stimme. In Swift Playgrounds öffnen und auf ▶︎ tippen. Beim ersten Start einen eigenen API-Schlüssel von console.anthropic.com eingeben.
