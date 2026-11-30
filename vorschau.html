@@ -2,13 +2,15 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
 <style>
-/* Layout: one black screen, the circle in the middle, one line of status below. Single dark look on purpose, like the app. */
+/* Layout: one black screen, the circle in the middle, what was said below it. Single dark look on purpose. */
 :root {
   --bg: #000;
   --eye: #ff6a2b;
   --eye-hi: #ffc78c;
   --eye-lo: #8c2608;
+  --fg: #e6e2da;
   --muted: #8f949c;
+  --faint: #4a4e55;
   --display: "Chakra Petch", system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
@@ -19,7 +21,6 @@ body {
   color: var(--muted);
   font-family: var(--display);
   overflow: hidden;
-  -webkit-user-select: none; user-select: none;
 }
 .stage {
   height: 100%;
@@ -27,25 +28,26 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 44px;
+  gap: 36px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .orb {
-  --size: min(64vw, 300px);
+  --size: min(58vw, 46vh, 300px);
   --level: 0;
   width: var(--size); height: var(--size);
   position: relative;
   border: 0; padding: 0; background: none;
   cursor: pointer;
+  flex: none;
   -webkit-tap-highlight-color: transparent;
 }
 .orb:focus-visible { outline: 2px solid var(--eye); outline-offset: 12px; border-radius: 50%; }
-.glow, .core, .ring { position: absolute; inset: 0; border-radius: 50%; }
+.glow, .core, .ring { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 .glow {
   background: var(--eye);
   filter: blur(42px);
-  opacity: calc(.18 + .3 * var(--level));
+  opacity: calc(.16 + .32 * var(--level));
   transform: scale(calc(1 + .5 * var(--level)));
   transition: transform .12s ease-out, opacity .12s ease-out;
 }
@@ -55,7 +57,8 @@ body {
   transform: scale(calc(.6 + .4 * var(--level)));
   transition: transform .12s ease-out, box-shadow .12s ease-out, opacity .4s;
 }
-.orb[data-phase="idle"] .core { opacity: .6; animation: breathe 4.4s ease-in-out infinite; }
+.orb[data-phase="off"] .core { opacity: .45; animation: breathe 4.4s ease-in-out infinite; }
+.orb[data-phase="listening"] .core { animation: none; }
 @keyframes breathe { 0%, 100% { transform: scale(.56); } 50% { transform: scale(.62); } }
 .ring {
   inset: -16px;
@@ -68,15 +71,35 @@ body {
 .orb[data-phase="thinking"] .core { transform: scale(.55); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ring, .core { animation: none !important; } }
-.status {
-  min-height: 3em;
-  max-width: 34ch;
+
+.said {
+  width: min(100%, 36ch);
+  min-height: 4.5em;
+  display: grid;
+  gap: 10px;
   text-align: center;
   font-size: 17px;
-  font-weight: 500;
-  letter-spacing: .02em;
-  line-height: 1.5;
+  line-height: 1.45;
 }
+.you { color: var(--muted); min-height: 1.45em; }
+.bot { color: var(--fg); }
+.status { color: var(--eye); font-size: 14px; letter-spacing: .04em; min-height: 1.4em; }
+
+/* The field the iPad keyboard writes into. Small and quiet, but real, so the keyboard (and its microphone) can open. */
+.ear {
+  width: min(100%, 30ch);
+  font: 500 16px/1.4 var(--display);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--faint);
+  text-align: center;
+  padding: 6px 4px;
+  caret-color: var(--eye);
+}
+.ear:focus { outline: none; border-bottom-color: var(--eye); }
+.ear::placeholder { color: var(--faint); }
+
 .tag {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top, 0px));
@@ -85,103 +108,200 @@ body {
   font-size: 12px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: #4a4e55;
+  color: var(--faint);
+  pointer-events: none;
 }
 </style>
 
-<div class="tag">Pocket Mechamaru · Vorschau</div>
+<div class="tag">Pocket Mechamaru</div>
 <div class="stage">
-  <button class="orb" id="orb" data-phase="idle" type="button" aria-label="Vorschau abspielen">
+  <button class="orb" id="orb" data-phase="off" type="button" aria-label="Mechamaru aufwecken">
     <span class="glow"></span>
     <span class="ring"></span>
     <span class="core"></span>
   </button>
-  <div class="status" id="status" aria-live="polite">Tippe auf den Kreis</div>
+  <div class="said" aria-live="polite">
+    <div class="status" id="status">Tippe auf den Kreis, um ihn aufzuwecken</div>
+    <div class="you" id="you"></div>
+    <div class="bot" id="bot"></div>
+  </div>
+  <input class="ear" id="ear" type="text" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="hier hört er zu" aria-label="Was du sagst" hidden>
 </div>
 
 <script>
 (() => {
-  const orb = document.getElementById("orb");
-  const status = document.getElementById("status");
-  const ANSWER = "Hallo Chef. Ich bin Pocket Mechamaru. Sprich einfach mit mir, ich höre zu und antworte dir.";
-  let run = 0, raf = 0, timers = [];
+  const $ = (id) => document.getElementById(id);
+  const orb = $("orb"), ear = $("ear"), statusEl = $("status"), youEl = $("you"), botEl = $("bot");
+
+  const PAUSE_MS = 1600;       // this long without new words = you finished your sentence
+  let sample = null, tts = null, dict = null;
+  let phase = "off";           // off | listening | thinking | speaking
+  let turns = [];
+  let pauseTimer = 0, ctl = null, decay = 0, unlocked = false;
+  let dictBase = "";
+  let earOffset = 0;           // text in the field before this point is already handled
 
   const setLevel = (v) => orb.style.setProperty("--level", Math.max(0, Math.min(1, v)).toFixed(3));
-  const phase = (p, text) => { orb.dataset.phase = p; status.textContent = text; };
-  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const wait = (ms) => new Promise((r) => later(ms, r));
-
-  function stop() {
-    run++;
-    timers.forEach(clearTimeout); timers = [];
-    cancelAnimationFrame(raf);
-    try { speechSynthesis.cancel(); } catch (_) {}
-    setLevel(0);
-    phase("idle", "Tippe auf den Kreis");
+  function setPhase(p, msg) {
+    phase = p;
+    orb.dataset.phase = p;
+    if (msg !== undefined) statusEl.textContent = msg;
+  }
+  function bump(v) {
+    setLevel(v);
+    clearTimeout(decay);
+    decay = setTimeout(() => setLevel(phase === "listening" ? .08 : 0), 160);
   }
 
-  // Fake voice: wobbling loudness, like someone talking into the mic.
-  function wobble(id, until) {
-    const t0 = performance.now();
-    const tick = (t) => {
-      if (id !== run || t - t0 > until) { setLevel(0); return; }
-      const s = (t - t0) / 1000;
-      const syllables = Math.max(0, Math.sin(s * 9.3) * Math.sin(s * 2.1 + 1));
-      setLevel(.15 + .85 * syllables * (.6 + .4 * Math.random()));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+  function rules() {
+    const now = new Date().toLocaleString("de-DE", { dateStyle: "full", timeStyle: "short" });
+    return "Du bist POCKET MECHAMARU, ein persönlicher KI-Assistent im Stil eines loyalen, leicht trockenen Butler-Roboters wie J.A.R.V.I.S. " +
+      "Der Nutzer spricht mit dir, deine Antwort wird laut vorgelesen. Antworte in seiner Sprache (meist Deutsch, manchmal Türkisch oder Englisch), " +
+      "kurz und gesprochen-tauglich in 1 bis 3 Sätzen, ohne Markdown, Sternchen, Listen oder Emojis. Sprich ihn gelegentlich mit „Chef“ an. " +
+      "Die Spracherkennung macht manchmal Fehler: Wenn ein Wort keinen Sinn ergibt, rate das gemeinte Wort. " +
+      "Wenn du etwas nicht kannst (Geräte steuern, im Internet nachsehen), sag das kurz. Datum und Uhrzeit beim Nutzer: " + now + ". " +
+      "Bestätige diese Regeln nicht, antworte einfach als Pocket Mechamaru.";
   }
 
-  function speak(id) {
+  // ---------- voice out ----------
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
+      const good = vs.find(v => /premium|enhanced|erweitert|neural|natural/i.test(v.name)) ||
+                   vs.find(v => /Anna|Petra|Helena|Markus|Yannick|Viktor/i.test(v.name));
+      return good || vs[0] || null;
+    } catch (_) { return null; }
+  }
+  function unlockSpeech() {
+    if (unlocked || tts) return;
+    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); unlocked = true; } catch (_) {}
+  }
+  function speak(text) {
     return new Promise((resolve) => {
-      let spoke = false;
+      if (tts) {
+        tts.speak(text.slice(0, 1900), { voice: "glassy", language: "de" }).catch(() => {}).finally(resolve);
+        return;
+      }
+      let started = false, wob = 0;
       try {
-        if ("speechSynthesis" in window) {
-          speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(ANSWER);
-          u.lang = "de-DE";
-          u.pitch = .9;
-          u.onboundary = () => {
-            if (id !== run) return;
-            setLevel(.55 + .45 * Math.random());
-            later(140, () => { if (id === run) setLevel(.15 + .2 * Math.random()); });
-          };
-          u.onstart = () => { spoke = true; };
-          u.onend = u.onerror = () => resolve();
-          speechSynthesis.speak(u);
-        }
-      } catch (_) {}
-      // If the device stays silent, still show the talking circle.
-      later(1200, () => { if (!spoke && id === run) { wobble(id, 4200); later(4300, resolve); } });
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const v = pickVoice();
+        if (/[ğşıİ]/.test(text)) u.lang = "tr-TR"; else { u.lang = "de-DE"; if (v) u.voice = v; }
+        u.onstart = () => { started = true; };
+        u.onboundary = () => bump(.55 + .45 * Math.random());
+        u.onend = u.onerror = () => { clearInterval(wob); resolve(); };
+        speechSynthesis.speak(u);
+      } catch (_) { resolve(); return; }
+      // Some devices never report word boundaries: keep the circle moving anyway.
+      wob = setInterval(() => { if (started) bump(.3 + .6 * Math.random()); }, 180);
+      setTimeout(() => { if (!started) { clearInterval(wob); resolve(); } }, 4000 + text.length * 90);
     });
   }
 
-  async function demo() {
-    const id = ++run;
-    // Free speech on iPhone/iPad: start it inside the tap.
-    try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (_) {}
-
-    phase("listening", "Ich höre …");
-    await wait(500); if (id !== run) return;
-    status.textContent = "„Hallo Mechamaru, wer bist du?“";
-    wobble(id, 2200);
-    await wait(2600); if (id !== run) return;
-
-    phase("thinking", "Ich denke nach …");
+  // ---------- thinking ----------
+  async function answer(text) {
+    clearTimeout(pauseTimer);
+    youEl.textContent = "„" + text + "“";
+    botEl.textContent = "";
+    if (!sample) {
+      setPhase("listening", "Claude ist hier nicht erreichbar. Öffne die Seite auf claude.ai.");
+      return;
+    }
+    turns.push({ role: "user", content: text });
+    setPhase("thinking", "denkt nach …");
     setLevel(0);
-    await wait(1800); if (id !== run) return;
-
-    phase("speaking", ANSWER);
-    await speak(id); if (id !== run) return;
-
-    setLevel(0);
-    phase("listening", "Ich höre … (Vorschau zu Ende, tippe zum Wiederholen)");
-    later(2500, () => { if (id === run) phase("idle", "Tippe auf den Kreis"); });
+    ctl = new AbortController();
+    try {
+      const { text: reply } = await sample(
+        [{ role: "user", content: rules() }, { role: "assistant", content: "Verstanden." }, ...turns.slice(-20)],
+        { cache: false, signal: ctl.signal, modelTier: "quick", onText: ({ text: t }) => { botEl.textContent = t; } }
+      );
+      turns.push({ role: "assistant", content: reply });
+      botEl.textContent = reply;
+      setPhase("speaking", "");
+      await speak(reply);
+    } catch (e) {
+      turns.pop();
+      const code = e && e.code;
+      if (code === "cancelled") { /* stopped */ }
+      else if (code === "not_granted") { sample = null; botEl.textContent = "Ich darf Claude nicht benutzen. Erlaube es im Berechtigungs-Menü dieser Seite."; }
+      else if (code === "rate_limited") botEl.textContent = "Kurz zu viele Anfragen. Sag es gleich nochmal.";
+      else botEl.textContent = "Da ist etwas schiefgelaufen. Sag es bitte nochmal.";
+    } finally {
+      ctl = null;
+      earOffset = ear.value.length;   // anything heard while he talked is skipped
+      dictBase = "";
+      if (phase !== "off") { setPhase("listening", "Ich höre zu …"); setLevel(.08); }
+    }
   }
 
-  orb.addEventListener("click", () => {
-    if (orb.dataset.phase === "idle") demo(); else stop();
+  // Words arrive (keyboard dictation or the page's own dictation).
+  function heard(text) {
+    if (phase !== "listening") return;          // ignore his own voice while he talks
+    const clean = text.trim();
+    youEl.textContent = clean;
+    bump(.5 + .5 * Math.random());
+    clearTimeout(pauseTimer);
+    if (clean) pauseTimer = setTimeout(() => { earOffset = ear.value.length; dictBase = ""; answer(clean); }, PAUSE_MS);
+  }
+
+  // Never clear the field while the keyboard listens: that can switch dictation off.
+  ear.addEventListener("input", () => {
+    if (ear.value.length < earOffset) earOffset = 0;            // field was emptied by hand
+    if (phase === "thinking" || phase === "speaking") { earOffset = ear.value.length; return; }
+    heard(ear.value.slice(earOffset));
   });
+  ear.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); const t = ear.value.slice(earOffset).trim(); if (t && phase === "listening") { ear.value = ""; earOffset = 0; answer(t); } }
+  });
+
+  // ---------- wake / sleep ----------
+  orb.addEventListener("click", () => {
+    unlockSpeech();
+    if (phase === "speaking") {             // tap while he talks = stop talking
+      try { speechSynthesis.cancel(); tts?.stop(); } catch (_) {}
+      return;
+    }
+    if (phase !== "off") {                  // tap again = sleep
+      ctl?.abort();
+      try { speechSynthesis.cancel(); tts?.stop(); dict?.stop().catch(() => {}); } catch (_) {}
+      clearTimeout(pauseTimer);
+      ear.blur();
+      ear.hidden = true;
+      setLevel(0);
+      setPhase("off", "Schläft. Tippe auf den Kreis, um ihn aufzuwecken.");
+      return;
+    }
+    setPhase("listening");
+    setLevel(.08);
+    if (dict) {
+      // Computer: the page hears you itself.
+      dictBase = "";
+      dict.start({ language: "de" }).then(() => {}).catch((e) => {
+        statusEl.textContent = e && e.code === "not_granted" ? "Mikrofon nicht erlaubt." : "Mikrofon startet nicht.";
+      });
+      statusEl.textContent = "Ich höre zu …";
+    } else {
+      // iPad / iPhone: the keyboard's microphone does the listening.
+      ear.hidden = false;
+      ear.focus();
+      statusEl.textContent = "Tippe einmal auf das 🎤 deiner Tastatur und sprich einfach. Ich antworte, sobald du eine Pause machst.";
+    }
+  });
+
+  // ---------- connect ----------
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (_) {}
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("sample").then((s) => { sample = s; }).catch(() => {});
+    window.claude.use("tts").then((t) => { tts = t; }).catch(() => {});
+    window.claude.use("dictation").then((d) => {
+      dict = d;
+      if (!d) return;
+      d.onPartial(({ text }) => heard(dictBase + text));
+      d.onFinal(({ text }) => { if (phase === "listening") { dictBase += text + " "; heard(dictBase); } });
+      d.onState(({ state }) => { if (state === "idle" && phase === "listening") setPhase("off", "Tippe auf den Kreis, um ihn aufzuwecken."); });
+    }).catch(() => {});
+  }
 })();
 </script>
