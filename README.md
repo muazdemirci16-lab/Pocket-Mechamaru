@@ -7,3 +7,7 @@ Ein gruseliges Rätselspiel in Tusche und Pinsel. 24 kurze Level – jeder gelö
 **Als iPad-App:** Den Ordner `PocketMechamaru.swiftpm` in Swift Playgrounds öffnen und auf ▶︎ tippen.
 
 Sprachen: Deutsch, English, Türkçe.
+
+## Assistent
+
+`assistent.html` ist **Pocket Mechamaru, der Assistent**: ein persönlicher KI-Assistent im Jarvis-Stil, der Claude als Gehirn nutzt. Er läuft als Artifact auf claude.ai: https://claude.ai/artifact/XyiP4TY8smdoN1twveH8zP

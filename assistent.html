@@ -1,0 +1,454 @@
+<title>Pocket Mechamaru</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-screen console. The puppet's eye sits on top, the conversation scrolls below, the command bar is pinned at the bottom. */
+:root {
+  --bg: #15171b;
+  --panel: #1d2026;
+  --line: #2e333b;
+  --fg: #e6e2da;
+  --muted: #8f949c;
+  --eye: #ff6a2b;
+  --eye-soft: rgba(255, 106, 43, .16);
+  --you: #26303a;
+  --display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) { .toggles { width: 100%; justify-content: flex-start; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+.app {
+  height: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Head with the eye */
+header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding-block: 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.eye {
+  --size: 68px;
+  width: var(--size); height: var(--size);
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #1a1c20 0 34%, transparent 35%),
+              conic-gradient(from 0deg, var(--line) 0 8%, transparent 8% 25%, var(--line) 25% 33%, transparent 33% 50%, var(--line) 50% 58%, transparent 58% 75%, var(--line) 75% 83%, transparent 83%);
+  border: 2px solid var(--line);
+  display: grid; place-items: center;
+  position: relative;
+}
+.eye::after {
+  content: "";
+  width: 30%; height: 30%;
+  border-radius: 50%;
+  background: var(--eye);
+  box-shadow: 0 0 14px 4px var(--eye-soft), 0 0 2px 1px var(--eye);
+  transition: transform .3s ease;
+}
+.eye[data-state="listening"]::after { animation: pulse 1s ease-in-out infinite; }
+.eye[data-state="thinking"] { animation: spin 2.4s linear infinite; }
+.eye[data-state="speaking"]::after { animation: talk .35s ease-in-out infinite alternate; }
+@keyframes pulse { 50% { transform: scale(1.45); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes talk { from { transform: scale(.85); } to { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) { .eye, .eye::after { animation: none !important; } }
+
+.id { min-width: 0; flex: 1; }
+h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(22px, 5vw, 30px);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.status {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.status b { color: var(--eye); font-weight: 500; }
+.toggles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.toggle {
+  font: 500 12px/1 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] { color: var(--eye); border-color: var(--eye); }
+
+/* Conversation */
+.log {
+  overflow-y: auto;
+  padding-block: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.msg { display: grid; gap: 4px; max-width: 88%; min-width: 0; }
+.msg .who {
+  font: 500 11px/1 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.bot .text { border-left: 2px solid var(--eye); padding-left: 12px; }
+.msg.you { align-self: flex-end; }
+.msg.you .who { text-align: right; }
+.msg.you .text { background: var(--you); padding: 10px 14px; border-radius: 12px 12px 2px 12px; }
+.msg.note .text { color: var(--muted); font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 400 14px/1.2 var(--body);
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--eye); }
+
+/* Command bar */
+form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding-block: 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+}
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  font: 400 16px/1.4 var(--body);
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  max-height: 140px;
+}
+textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); outline-offset: 2px; }
+.btn {
+  flex: none;
+  height: 46px; min-width: 46px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  font: 600 14px/1 var(--display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: grid; place-items: center;
+  padding: 0 14px;
+}
+.btn.primary { background: var(--eye); border-color: var(--eye); color: #1a0d05; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.mic[data-on="true"] { border-color: var(--eye); color: var(--eye); }
+.btn svg { width: 20px; height: 20px; }
+</style>
+
+<div class="app">
+  <header>
+    <div class="eye" id="eye" data-state="idle" aria-hidden="true"></div>
+    <div class="id">
+      <h1>Pocket Mechamaru</h1>
+      <div class="status" id="status">System <b>bereit</b></div>
+    </div>
+    <div class="toggles">
+      <button class="toggle" id="voiceBtn" type="button" aria-pressed="true">Stimme</button>
+      <button class="toggle" id="deepBtn" type="button" aria-pressed="false" title="Länger nachdenken für schwierige Fragen">Tief</button>
+      <button class="toggle" id="clearBtn" type="button">Neu</button>
+    </div>
+  </header>
+
+  <main class="log" id="log" aria-live="polite">
+    <div class="msg bot">
+      <div class="who">Mechamaru</div>
+      <div class="text">Verbindung steht. Ich bin Pocket Mechamaru, dein persönlicher Assistent. Frag mich etwas, gib mir eine Aufgabe oder tipp auf einen Vorschlag.</div>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip" type="button">Was kannst du alles?</button>
+      <button class="chip" type="button">Gib mir einen Plan für heute</button>
+      <button class="chip" type="button">Erzähl mir einen Witz</button>
+      <button class="chip" type="button">Erklär mir schwarze Löcher in 3 Sätzen</button>
+    </div>
+  </main>
+
+  <form id="form" autocomplete="off">
+    <button class="btn mic" id="micBtn" type="button" aria-label="Sprechen" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none"/></svg>
+    </button>
+    <textarea id="input" rows="1" placeholder="Befehl an Mechamaru …" aria-label="Nachricht"></textarea>
+    <button class="btn primary" id="sendBtn" type="submit">Senden</button>
+    <button class="btn" id="stopBtn" type="button" hidden>Stopp</button>
+  </form>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const log = $("log"), input = $("input"), form = $("form"), eye = $("eye"), statusEl = $("status");
+  const sendBtn = $("sendBtn"), stopBtn = $("stopBtn"), micBtn = $("micBtn");
+  const voiceBtn = $("voiceBtn"), deepBtn = $("deepBtn"), clearBtn = $("clearBtn");
+
+  const STORE = "pocket-mechamaru-v1";
+  let turns = [];           // {role, content}
+  let sample = null, tts = null, dict = null;
+  let ctl = null, busy = false;
+  let voiceOn = true, deep = false;
+
+  // ---- per-viewer memory (convenience only) ----
+  function load() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+      if (Array.isArray(s.turns)) turns = s.turns.filter(t => t && (t.role === "user" || t.role === "assistant") && typeof t.content === "string").slice(-40);
+      if (typeof s.voiceOn === "boolean") voiceOn = s.voiceOn;
+      if (typeof s.deep === "boolean") deep = s.deep;
+    } catch (_) {}
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ turns: turns.slice(-40), voiceOn, deep })); } catch (_) {}
+  }
+
+  function setState(state, label) {
+    eye.dataset.state = state;
+    statusEl.textContent = "";
+    statusEl.append("System ");
+    const b = document.createElement("b");
+    b.textContent = label;
+    statusEl.append(b);
+  }
+
+  function addMsg(kind, text) {
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + kind;
+    const who = document.createElement("div");
+    who.className = "who";
+    who.textContent = kind === "you" ? "Du" : kind === "note" ? "Hinweis" : "Mechamaru";
+    const body = document.createElement("div");
+    body.className = "text";
+    body.textContent = text;
+    wrap.append(who, body);
+    log.append(wrap);
+    log.scrollTop = log.scrollHeight;
+    return body;
+  }
+
+  function rules() {
+    const now = new Date().toLocaleString("de-DE", { dateStyle: "full", timeStyle: "short" });
+    return [
+      "Du bist POCKET MECHAMARU, ein persönlicher KI-Assistent im Stil eines loyalen, leicht trockenen Butler-Roboters (ähnlich wie J.A.R.V.I.S.).",
+      "Regeln:",
+      "- Antworte in der Sprache, in der der Nutzer schreibt (meist Deutsch, manchmal Türkisch oder Englisch).",
+      "- Antworte kurz und gesprochen-tauglich: meist 1–4 Sätze, keine Markdown-Formatierung, keine Tabellen, keine Sternchen. Listen nur wenn nötig, dann mit einfachen Bindestrichen.",
+      "- Sprich den Nutzer gelegentlich mit „Chef“ an, aber nicht in jedem Satz.",
+      "- Sei hilfsbereit, ehrlich und direkt. Wenn du etwas nicht weißt oder nicht tun kannst (z. B. Geräte steuern, im Internet nachsehen, Nachrichten senden), sag das klar und biete an, was du stattdessen tun kannst.",
+      "- Aktuelles Datum und Uhrzeit beim Nutzer: " + now + ".",
+      "Bestätige diese Regeln nicht. Antworte ab jetzt einfach als Pocket Mechamaru."
+    ].join("\n");
+  }
+
+  const ERR = {
+    not_granted: "Du hast den Zugriff auf Claude nicht erlaubt. Öffne das Berechtigungs-Menü dieser Seite, um es zu ändern.",
+    rate_limited: "Gerade zu viele Anfragen oder dein Nutzungslimit ist erreicht. Versuch es gleich noch einmal.",
+    session_expired: "Du bist abgemeldet. Melde dich bei Claude neu an und lade die Seite neu.",
+    refused: "Darauf kann ich nicht antworten. Formulier die Frage bitte anders.",
+    empty_completion: "Keine Antwort erhalten. Versuch es mit einer kürzeren Frage.",
+    prompt_too_large: "Das Gespräch ist zu lang geworden. Tipp auf „Neu“.",
+    sampling_disabled: "Claude ist für diese Seite abgeschaltet.",
+    capability_disabled: "Claude ist für diese Seite abgeschaltet.",
+    upstream_error: "Verbindung unterbrochen. Versuch es noch einmal."
+  };
+
+  function speak(text) {
+    if (!voiceOn || !text) return;
+    const clean = text.slice(0, 1900);
+    if (tts) {
+      setState("speaking", "spricht");
+      tts.speak(clean, { voice: "glassy" }).catch(() => {}).finally(() => { if (!busy) setState("idle", "bereit"); });
+      return;
+    }
+    try {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = /[ğşıİ]/.test(clean) ? "tr-TR" : "de-DE";
+      u.rate = 1.05;
+      u.onstart = () => setState("speaking", "spricht");
+      u.onend = u.onerror = () => { if (!busy) setState("idle", "bereit"); };
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+  function stopSpeaking() {
+    try { tts?.stop(); } catch (_) {}
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+  }
+
+  async function ask(text) {
+    text = text.trim();
+    if (!text || busy) return;
+    $("chips")?.remove();
+    stopSpeaking();
+    addMsg("you", text);
+    turns.push({ role: "user", content: text });
+    save();
+
+    if (!sample) {
+      turns.pop();
+      addMsg("note", window.claude
+        ? "Claude ist hier gerade nicht erreichbar. Öffne Pocket Mechamaru auf claude.ai, dann kann ich antworten."
+        : "Pocket Mechamaru braucht Claude als Gehirn. Öffne diese Seite als Artifact auf claude.ai.");
+      return;
+    }
+
+    busy = true;
+    sendBtn.hidden = true; stopBtn.hidden = false;
+    setState("thinking", "denkt nach");
+    const out = addMsg("bot", "Denke nach …");
+    ctl = new AbortController();
+    try {
+      const { text: answer, truncated } = await sample(
+        [{ role: "user", content: rules() }, { role: "assistant", content: "Verstanden." }, ...turns.slice(-30)],
+        {
+          cache: false,
+          signal: ctl.signal,
+          modelTier: deep ? "complex" : "quick",
+          onText: ({ text: t }) => { out.textContent = t; log.scrollTop = log.scrollHeight; setState("thinking", "antwortet"); }
+        }
+      );
+      out.textContent = answer + (truncated ? " …" : "");
+      turns.push({ role: "assistant", content: answer });
+      save();
+      busy = false;
+      setState("idle", "bereit");
+      speak(answer);
+    } catch (e) {
+      busy = false;
+      setState("idle", "bereit");
+      if (e && e.code === "cancelled") {
+        out.textContent = e.text || "Abgebrochen.";
+        if (e.text) turns.push({ role: "assistant", content: e.text }); else turns.pop();
+      } else {
+        turns.pop();
+        if (e && e.text && e.code !== "refused") out.textContent = e.text + " …";
+        else out.parentElement.remove();
+        addMsg("note", ERR[e && e.code] || "Etwas ist schiefgelaufen. Versuch es noch einmal.");
+        if (e && (e.code === "not_granted" || e.code === "sampling_disabled" || e.code === "capability_disabled")) sample = null;
+      }
+      save();
+    } finally {
+      sendBtn.hidden = false; stopBtn.hidden = true;
+      ctl = null;
+    }
+  }
+
+  // ---- render saved history ----
+  function renderHistory() {
+    if (!turns.length) return;
+    $("chips")?.remove();
+    for (const t of turns) addMsg(t.role === "user" ? "you" : "bot", t.content);
+  }
+
+  // ---- events ----
+  form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; autosize(); ask(v); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  function autosize() { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; }
+  input.addEventListener("input", autosize);
+  log.addEventListener("click", (e) => { const c = e.target.closest(".chip"); if (c) ask(c.textContent); });
+  stopBtn.addEventListener("click", () => ctl?.abort());
+
+  function syncToggles() {
+    voiceBtn.setAttribute("aria-pressed", String(voiceOn));
+    deepBtn.setAttribute("aria-pressed", String(deep));
+  }
+  voiceBtn.addEventListener("click", () => { voiceOn = !voiceOn; if (!voiceOn) stopSpeaking(); syncToggles(); save(); });
+  deepBtn.addEventListener("click", () => { deep = !deep; syncToggles(); save(); });
+  clearBtn.addEventListener("click", () => {
+    if (busy) ctl?.abort();
+    stopSpeaking();
+    turns = []; save();
+    log.querySelectorAll(".msg:not(:first-child)").forEach(n => n.remove());
+    setState("idle", "bereit");
+  });
+
+  // ---- dictation (Chromium / desktop app only) ----
+  let listening = false;
+  micBtn.addEventListener("click", () => {
+    if (!dict) return;
+    if (listening) { dict.stop().catch(() => {}); return; }
+    stopSpeaking();
+    dict.start({ language: "de" }).catch((e) => {
+      if (e && (e.code === "not_granted" || e.code === "unavailable")) micBtn.hidden = true;
+    });
+  });
+
+  load();
+  syncToggles();
+  renderHistory();
+
+  // ---- connect to Claude ----
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("sample").then((s) => { sample = s; if (!s) setState("idle", "offline"); }).catch(() => setState("idle", "offline"));
+    window.claude.use("tts").then((t) => {
+      tts = t;
+      t?.onState?.(({ state }) => { if (state === "speaking") setState("speaking", "spricht"); else if (state === "idle" && !busy) setState("idle", "bereit"); });
+    }).catch(() => {});
+    window.claude.use("dictation").then((d) => {
+      dict = d;
+      if (!d) return;
+      micBtn.hidden = false;
+      let base = "";
+      d.onState(({ state }) => {
+        listening = state === "listening" || state === "starting";
+        micBtn.dataset.on = String(listening);
+        if (state === "starting") base = input.value ? input.value.trimEnd() + " " : "";
+        if (state === "listening") setState("listening", "hört zu");
+        if (state === "idle") {
+          setState("idle", "bereit");
+          if (input.value.trim()) form.requestSubmit();
+        }
+      });
+      d.onPartial(({ text }) => { input.value = base + text; autosize(); });
+      d.onFinal(({ text }) => { base = base + text + " "; input.value = base; autosize(); });
+    }).catch(() => {});
+  } else {
+    setState("idle", "offline");
+  }
+})();
+</script>
