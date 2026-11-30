@@ -211,7 +211,7 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); ou
   </main>
 
   <form id="form" autocomplete="off">
-    <button class="btn mic" id="micBtn" type="button" aria-label="Sprechen" hidden>
+    <button class="btn mic" id="micBtn" type="button" aria-label="Sprechen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="none"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none"/></svg>
     </button>
     <textarea id="input" rows="1" placeholder="Befehl an Mechamaru …" aria-label="Nachricht"></textarea>
@@ -408,13 +408,20 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); ou
   });
 
   // ---- dictation (Chromium / desktop app only) ----
-  let listening = false;
+  let listening = false, hinted = false;
   micBtn.addEventListener("click", () => {
-    if (!dict) return;
+    if (!dict) {
+      input.focus();
+      if (!hinted) {
+        hinted = true;
+        addMsg("note", "Auf diesem Gerät höre ich nicht direkt zu. Tippe auf das Mikrofon unten auf deiner Tastatur, sprich, und tippe dann auf „Senden“. Meine Antwort lese ich dir vor, solange „Stimme“ an ist.");
+      }
+      return;
+    }
     if (listening) { dict.stop().catch(() => {}); return; }
     stopSpeaking();
     dict.start({ language: "de" }).catch((e) => {
-      if (e && (e.code === "not_granted" || e.code === "unavailable")) micBtn.hidden = true;
+      if (e && (e.code === "not_granted" || e.code === "unavailable")) dict = null;
     });
   });
 
@@ -432,7 +439,6 @@ textarea:focus-visible, button:focus-visible { outline: 2px solid var(--eye); ou
     window.claude.use("dictation").then((d) => {
       dict = d;
       if (!d) return;
-      micBtn.hidden = false;
       let base = "";
       d.onState(({ state }) => {
         listening = state === "listening" || state === "starting";
