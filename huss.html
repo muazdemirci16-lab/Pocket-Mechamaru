@@ -1,386 +1,815 @@
-<title>Huss Huss Huss</title>
+<title>Except Me</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@500;600&display=swap">
 <style>
-/* Layout: one full-screen night scene on a canvas. A lone blocky guy trains on a rooftop while the town parties behind him. Captions sit at the bottom. Single dark look on purpose. */
+/* Layout: a full-screen 3D short film. Letterbox bars, subtitles at the bottom, a thin progress line on top. Single dark cinematic look on purpose. */
 :root {
-  --bg: #07060f;
-  --fg: #f2efe8;
-  --muted: #a7a3b8;
-  --faint: #3b3850;
+  --bg: #05050a;
+  --fg: #f3f0ea;
+  --muted: #a9a6b5;
+  --faint: #3a3848;
   --hot: #ffcf3a;
-  --display: "Chakra Petch", system-ui, -apple-system, sans-serif;
+  --display: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
+[hidden] { display: none !important; }
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--fg); font-family: var(--display); overflow: hidden; }
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-.ui {
-  position: fixed; left: 0; right: 0; bottom: 0;
-  display: grid; gap: 14px; justify-items: center;
+body { background: var(--bg); color: var(--fg); font-family: var(--body); overflow: hidden; }
+canvas#cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.bar { position: fixed; left: 0; right: 0; height: 7vh; background: #000; pointer-events: none; z-index: 2; transition: height .8s; }
+.bar.top { top: 0; } .bar.bot { bottom: 0; }
+.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--hot); z-index: 5; transition: width .4s linear; }
+.subs {
+  position: fixed; left: 0; right: 0; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); z-index: 3;
+  display: flex; justify-content: center;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   pointer-events: none;
 }
-.cap {
-  min-height: 2.6em;
-  max-width: 28ch;
-  text-align: center;
-  font-weight: 700;
-  font-size: clamp(20px, 5vw, 30px);
-  line-height: 1.25;
-  text-shadow: 0 2px 0 #000, 0 0 14px #000;
-  text-wrap: balance;
+.sub {
+  max-width: 32ch; text-align: center; text-wrap: balance;
+  font: 600 clamp(18px, 3.6vw, 28px)/1.3 var(--body);
+  text-shadow: 0 2px 4px #000, 0 0 18px rgba(0,0,0,.9);
+  min-height: 1.3em;
 }
-.cap.huss { color: var(--hot); font-size: clamp(30px, 9vw, 56px); letter-spacing: .04em; }
-.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+.sub.huss { font: 700 clamp(30px, 8vw, 60px)/1.1 var(--display); color: var(--hot); letter-spacing: .05em; text-transform: uppercase; }
+.overlay {
+  position: fixed; inset: 0; z-index: 6;
+  display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center;
+  background: radial-gradient(ellipse at center, rgba(5,5,10,.35), rgba(5,5,10,.85));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.overlay h1 { margin: 0; font: 700 clamp(48px, 13vw, 120px)/.95 var(--display); letter-spacing: .04em; text-transform: uppercase; }
+.overlay p { margin: 0; color: var(--muted); font-size: 15px; letter-spacing: .02em; }
 .btn {
-  font: 500 15px/1 var(--display); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--fg); background: rgba(7, 6, 15, .7);
-  border: 1px solid var(--faint); border-radius: 999px; padding: 12px 20px; cursor: pointer;
+  font: 500 16px/1 var(--display); letter-spacing: .14em; text-transform: uppercase;
+  color: #111; background: var(--hot); border: 0; border-radius: 999px; padding: 15px 28px; cursor: pointer;
 }
-.btn:hover { border-color: var(--hot); }
-.btn:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
-.btn[aria-pressed="true"] { border-color: var(--hot); color: var(--hot); }
+.btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+.ctl { position: fixed; z-index: 7; top: calc(7vh + 10px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 8px; }
+.ghost {
+  font: 500 13px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--fg);
+  background: rgba(0,0,0,.5); border: 1px solid var(--faint); border-radius: 999px; padding: 9px 14px; cursor: pointer;
+}
+.ghost:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+.time { font: 500 13px/1 var(--display); letter-spacing: .1em; color: var(--muted); align-self: center; font-variant-numeric: tabular-nums; }
+.fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 4; transition: opacity .6s; }
 </style>
 
-<canvas id="cv" aria-label="Nachts auf einem Dach: Eine Blockfigur trainiert allein, während unten die Stadt feiert"></canvas>
-<div class="ui">
-  <div class="cap" id="cap" aria-live="polite">In dieser Stadt gehen alle feiern …</div>
-  <div class="row">
-    <button class="btn" id="play" type="button">▶ Abspielen</button>
-    <button class="btn" id="loop" type="button" aria-pressed="false">Endlos huss</button>
-  </div>
+<canvas id="cv" aria-label="3D short film: a young boxer trains alone on a rooftop at night while the whole town parties"></canvas>
+<div class="bar top"></div><div class="bar bot"></div>
+<div class="progress" id="prog"></div>
+<div class="fade" id="fade"></div>
+<div class="subs"><div class="sub" id="sub" aria-live="polite"></div></div>
+<div class="ctl" id="ctl" hidden>
+  <span class="time" id="time">0:00</span>
+  <button class="ghost" id="stopBtn" type="button">Stop</button>
+</div>
+<div class="overlay" id="start">
+  <h1>Except Me</h1>
+  <p>A short film · about 2 minutes · sound on</p>
+  <button class="btn" id="playBtn" type="button">▶ Play</button>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
 (() => {
-  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-  const capEl = document.getElementById("cap"), playBtn = document.getElementById("play"), loopBtn = document.getElementById("loop");
+  const $ = (id) => document.getElementById(id);
+  const subEl = $("sub"), progEl = $("prog"), startEl = $("start"), ctlEl = $("ctl"), timeEl = $("time"), fadeEl = $("fade");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 0, H = 0, dpr = 1, town = [], stars = [];
-  let tts = null, running = false, looping = false, audio = null;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const ease = (t) => t * t * (3 - 2 * t);
 
-  // ---------- scene ----------
-  function rnd(a, b) { return a + Math.random() * (b - a); }
-  function build() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = innerWidth; H = innerHeight;
-    cv.width = W * dpr; cv.height = H * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    town = [];
-    let x = -20;
-    const base = H * .72;
-    while (x < W + 20) {
-      const w = rnd(40, 110), h = rnd(H * .12, H * .42);
-      const club = Math.random() < .18;
-      const wins = [];
-      for (let yy = base - h + 14; yy < base - 14; yy += 18)
-        for (let xx = x + 8; xx < x + w - 12; xx += 16)
-          if (Math.random() < .55) wins.push({ x: xx, y: yy, c: Math.floor(rnd(0, 5)), ph: rnd(0, 6) });
-      town.push({ x, w, h, club, wins, hue: rnd(240, 275) });
-      x += w + rnd(2, 10);
+  // ---------- renderer ----------
+  const canvas = $("cv");
+  const R = new THREE.WebGLRenderer({ canvas, antialias: true });
+  R.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1));
+  R.outputEncoding = THREE.sRGBEncoding;
+  R.toneMapping = THREE.ACESFilmicToneMapping;
+  R.toneMappingExposure = 1.15;
+  R.shadowMap.enabled = true;
+  R.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const FOG_NIGHT = new THREE.Color(0x0d0a1c), FOG_DAWN = new THREE.Color(0xc9927a);
+  scene.fog = new THREE.FogExp2(FOG_NIGHT.clone(), 0.011);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 1200);
+  function resize() {
+    const w = innerWidth, h = innerHeight;
+    R.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 0.8 ? 62 : 42;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize);
+  resize();
+
+  // ---------- sky ----------
+  const skyU = { top: { value: new THREE.Color(0x05040f) }, bot: { value: new THREE.Color(0x2a1745) } };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(800, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
+    vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "uniform vec3 top; uniform vec3 bot; varying vec3 vP; void main(){ float h = clamp(vP.y * 2.2 + 0.08, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, pow(h, 0.7)), 1.0); }",
+  }));
+  scene.add(sky);
+  const starGeo = new THREE.BufferGeometry();
+  const sp = [];
+  for (let i = 0; i < 900; i++) {
+    const th = rnd(0, Math.PI * 2), ph = rnd(0.12, 1.4);
+    sp.push(700 * Math.cos(ph) * Math.cos(th), 700 * Math.sin(ph), 700 * Math.cos(ph) * Math.sin(th));
+  }
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: .8 });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  function glowTex(inner, outer) {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d"), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(.25, outer); gr.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+  const GLOW = glowTex("rgba(255,255,255,1)", "rgba(255,255,255,.35)");
+  function glow(color, size, opacity = 1) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    s.scale.set(size, size, 1);
+    return s;
+  }
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), new THREE.MeshBasicMaterial({ color: 0xfff1d2, fog: false }));
+  moon.position.set(-160, 150, -420);
+  scene.add(moon);
+  const moonGlow = glow(0xbcc8ff, 140, .55); moonGlow.position.copy(moon.position); scene.add(moonGlow);
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(22, 32, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0, fog: false }));
+  sun.position.set(260, -40, 380); scene.add(sun);
+  const sunGlow = glow(0xff9a50, 380, 0); sunGlow.position.copy(sun.position); scene.add(sunGlow);
+
+  // ---------- lights ----------
+  const hemi = new THREE.HemisphereLight(0x5560b0, 0x140c18, 0.22);
+  scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xa9b8ff, 0.75);
+  key.position.set(-30, 60, -40);
+  key.target.position.set(0, 18, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 20, far: 140 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  scene.add(key, key.target);
+
+  // ---------- city ----------
+  function winTex() {
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d");
+    g.fillStyle = "#121219"; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "#0b0b10"; for (let y = 0; y < 4; y++) g.fillRect(0, y * 32, 128, 4);
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const lit = Math.random() < .42;
+      g.fillStyle = lit ? ["#ffc873", "#ffdfa6", "#a9d4ff", "#ffad5a", "#ffe9c4"][Math.random() * 5 | 0] : "#1c1e29";
+      g.fillRect(x * 32 + 6, y * 32 + 8, 20, 20);
+      if (lit && Math.random() < .5) { g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(x * 32 + 6, y * 32 + 8, 9, 20); }
     }
-    stars = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(0, H * .45), r: rnd(.4, 1.4), ph: rnd(0, 6) }));
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 4;
+    return t;
   }
-  addEventListener("resize", build);
-  build();
-
-  const party = ["#ff3ea5", "#3ef0ff", "#b26bff", "#ffe14a", "#5bff8a"];
-
-  // Fighter state
-  const F = { punches: [], side: 0, bob: 0 };
-  const hussPops = [];
-  function punch(quiet) {
-    F.side = 1 - F.side;
-    F.punches.push({ side: F.side, t0: performance.now() });
-    if (!quiet) hussPops.push({ t0: performance.now(), dx: rnd(-10, 10), dy: rnd(-14, 6) });
+  const winBase = Array.from({ length: 8 }, winTex);
+  const winMats = [];
+  const roofMat = new THREE.MeshStandardMaterial({ color: 0x1b1a22, roughness: .95 });
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+  function tower(x, z, w, d, h) {
+    const t = winBase[Math.random() * winBase.length | 0].clone();
+    t.needsUpdate = true;
+    t.repeat.set(Math.max(1, Math.round((w + d) / 2 / 3.2)), Math.max(1, Math.round(h / 3.4)));
+    t.offset.set(Math.random(), Math.random());
+    const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 1, roughness: .8, metalness: .15 });
+    winMats.push(m);
+    const b = new THREE.Mesh(unitBox, [m, m, roofMat, roofMat, m, m]);
+    b.scale.set(w, h, d);
+    b.position.set(x, h / 2, z);
+    b.receiveShadow = true;
+    scene.add(b);
+    if (h > 30 && Math.random() < .5) {
+      const l = glow(0xff3030, 3, .9); l.position.set(x, h + 1.2, z); scene.add(l); blinkers.push(l);
+    }
+    return b;
   }
-  function ext(side, now) {
+  const blinkers = [];
+  const skip = (x, z) => (x === 0 && z === 0) || (Math.abs(x) <= 16 && z <= -16 && z >= -48);
+  for (let gx = -9; gx <= 9; gx++) for (let gz = -10; gz <= 8; gz++) {
+    const x = gx * 16, z = gz * 16;
+    if (skip(x, z)) continue;
+    const dist = Math.hypot(x, z);
+    const maxH = dist < 70 ? 34 : 70;
+    tower(x + rnd(-1.5, 1.5), z + rnd(-1.5, 1.5), rnd(9, 12.5), rnd(9, 12.5), rnd(10, maxH) * (dist < 30 ? .75 : 1));
+  }
+  const groundMat = new THREE.MeshStandardMaterial({ color: 0x101016, roughness: .92, metalness: .1 });
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  // street lamps along the main street
+  for (let z = -60; z <= 20; z += 14) for (const x of [-8.5, 8.5]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, 6, 8), new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: .6, metalness: .6 }));
+    pole.position.set(x, 3, z); scene.add(pole);
+    const g = glow(0xffb26b, 4, .9); g.position.set(x, 6.1, z); scene.add(g);
+  }
+
+  // ---------- our rooftop ----------
+  const ROOF = 18;
+  tower(0, 0, 14, 14, ROOF);
+  const roofTop = new THREE.Mesh(new THREE.BoxGeometry(14, .2, 14), new THREE.MeshStandardMaterial({ color: 0x1f1d25, roughness: .9, metalness: .05 }));
+  roofTop.position.set(0, ROOF + .1, 0); roofTop.receiveShadow = true; scene.add(roofTop);
+  const parapetMat = new THREE.MeshStandardMaterial({ color: 0x3a3742, roughness: .85 });
+  for (const [x, z, w, d] of [[0, 6.9, 14, .2], [0, -6.9, 14, .2], [6.9, 0, .2, 14], [-6.9, 0, .2, 14]]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(w, 1, d), parapetMat);
+    p.position.set(x, ROOF + .6, z); p.castShadow = p.receiveShadow = true; scene.add(p);
+  }
+  const metal = new THREE.MeshStandardMaterial({ color: 0x6f727a, roughness: .45, metalness: .8 });
+  const ac = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 1.4), metal); ac.position.set(-4.2, ROOF + .8, 3.8); ac.castShadow = ac.receiveShadow = true; scene.add(ac);
+  const ac2 = ac.clone(); ac2.position.set(-4.2, ROOF + .8, 1.8); scene.add(ac2);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.6, 24), new THREE.MeshStandardMaterial({ color: 0x4a3a2c, roughness: .85 }));
+  tank.position.set(4.3, ROOF + 2.6, 4.2); tank.castShadow = true; scene.add(tank);
+  for (const [lx, lz] of [[3.4, 3.3], [5.2, 3.3], [3.4, 5.1], [5.2, 5.1]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.3, .12), metal); leg.position.set(lx, ROOF + .75, lz); scene.add(leg);
+  }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.6, 2.4), parapetMat); door.position.set(4.6, ROOF + 1.3, -4.4); door.castShadow = door.receiveShadow = true; scene.add(door);
+  // punching bag
+  const bagRope = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 1, 6), metal); scene.add(bagRope);
+  const bag = new THREE.Mesh(new THREE.CapsuleGeometry(.28, .85, 6, 16), new THREE.MeshStandardMaterial({ color: 0x5a1612, roughness: .5, metalness: .1 }));
+  bag.castShadow = true; scene.add(bag);
+  const bagFrame = new THREE.Mesh(new THREE.BoxGeometry(.12, 3.4, .12), metal); bagFrame.position.set(-2.6, ROOF + 1.7, -1.9); bagFrame.castShadow = true; scene.add(bagFrame);
+  const bagArm = new THREE.Mesh(new THREE.BoxGeometry(1.2, .1, .1), metal); bagArm.position.set(-2.05, ROOF + 3.35, -1.9); scene.add(bagArm);
+  const BAG_PIVOT = new THREE.Vector3(-1.5, ROOF + 3.3, -1.9);
+  let bagSwing = 0, bagVel = 0;
+  // roof lamp
+  const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 8), metal); lampPole.position.set(2.6, ROOF + 1.6, 1.8); scene.add(lampPole);
+  const lampBulb = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffd7a0 }));
+  lampBulb.position.set(2.6, ROOF + 3.15, 1.8); scene.add(lampBulb);
+  const lampGlow = glow(0xffb070, 2.6, .8); lampGlow.position.copy(lampBulb.position); scene.add(lampGlow);
+  const lamp = new THREE.PointLight(0xffb070, 2.4, 16, 2); lamp.position.copy(lampBulb.position); scene.add(lamp);
+  const rim = new THREE.PointLight(0xff3ea5, 1.2, 30, 2); rim.position.set(0, ROOF + 4, -12); scene.add(rim);
+
+  // ---------- the club ----------
+  const CLUB_Z = -46;
+  const club = new THREE.Mesh(new THREE.BoxGeometry(24, 11, 14), new THREE.MeshStandardMaterial({ color: 0x17141f, roughness: .7, metalness: .2 }));
+  club.position.set(0, 5.5, CLUB_Z); club.receiveShadow = true; scene.add(club);
+  const signC = document.createElement("canvas"); signC.width = 1024; signC.height = 256;
+  const sg = signC.getContext("2d");
+  sg.font = "700 170px Oswald, Arial Narrow, sans-serif"; sg.textAlign = "center"; sg.textBaseline = "middle";
+  sg.shadowColor = "#ff3ea5"; sg.shadowBlur = 40; sg.fillStyle = "#ffd1ec"; sg.fillText("PARTY", 512, 132);
+  const signTex = new THREE.CanvasTexture(signC); signTex.encoding = THREE.sRGBEncoding;
+  const signMat = new THREE.MeshBasicMaterial({ map: signTex, transparent: true, toneMapped: false, depthWrite: false });
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), signMat);
+  sign.position.set(0, 8.6, CLUB_Z + 7.05); scene.add(sign);
+  const signGlow = glow(0xff3ea5, 22, .5); signGlow.position.set(0, 8.6, CLUB_Z + 7.6); scene.add(signGlow);
+  const doorGlow = new THREE.Mesh(new THREE.PlaneGeometry(4, 3.2), new THREE.MeshBasicMaterial({ color: 0xff6ad5, toneMapped: false }));
+  doorGlow.position.set(0, 1.6, CLUB_Z + 7.02); scene.add(doorGlow);
+  const PARTY = [0xff3ea5, 0x3ef0ff, 0xb26bff, 0xffe14a, 0x5bff8a];
+  const beams = [];
+  const beamGeo = new THREE.ConeGeometry(3.2, 70, 24, 1, true); beamGeo.translate(0, -35, 0); beamGeo.rotateX(Math.PI);
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: PARTY[i], transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    m.position.set(-9 + i * 6, 11, CLUB_Z); scene.add(m); beams.push(m);
+  }
+  const partyLights = [0, 1, 2].map((i) => {
+    const l = new THREE.PointLight(PARTY[i], 3, 26, 2); l.position.set(-7 + i * 7, 4, CLUB_Z + 12); scene.add(l); return l;
+  });
+  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshStandardMaterial({ color: 0x1c1a24, roughness: .35, metalness: .3 }));
+  plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, .02, CLUB_Z + 14); plaza.receiveShadow = true; scene.add(plaza);
+
+  // ---------- block-style avatars ----------
+  // Proportions in "blocks": legs 1×2×1, torso 2×2×1, arms 1×2×1, head 1.2 cube. One block = 0.36 m.
+  const U = .36;
+  function faceTex(kind, skin) {
+    const c = document.createElement("canvas"); c.width = c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = skin; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = "#141014";
+    if (kind === "happy") {
+      g.fillRect(78, 92, 26, 38); g.fillRect(152, 92, 26, 38);
+      g.lineWidth = 12; g.strokeStyle = "#141014"; g.lineCap = "round";
+      g.beginPath(); g.arc(128, 150, 44, .2 * Math.PI, .8 * Math.PI); g.stroke();
+    } else {
+      // determined: angled brows, narrowed eyes
+      g.save(); g.translate(92, 82); g.rotate(.28); g.fillRect(-30, -7, 60, 14); g.restore();
+      g.save(); g.translate(164, 82); g.rotate(-.28); g.fillRect(-30, -7, 60, 14); g.restore();
+      g.fillRect(74, 104, 34, 26); g.fillRect(148, 104, 34, 26);
+      g.fillStyle = "#fff"; g.fillRect(96, 108, 8, 8); g.fillRect(170, 108, 8, 8);
+      g.fillStyle = "#141014";
+      if (kind === "shout") { g.fillRect(100, 158, 56, 44); g.fillStyle = "#7a1d22"; g.fillRect(108, 182, 40, 14); }
+      else g.fillRect(100, 172, 56, 10);
+    }
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  }
+  function plastic(color, rough = .38) { return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 }); }
+  function bx(w, h, d, mat, x = 0, y = 0, z = 0) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m;
+  }
+  // root → hips (top of legs) → spine → shoulders / head
+  function blocky({ skin, shirt, pants, shoes, face = "calm", gloves = null, band = null }) {
+    const root = new THREE.Group();
+    const hips = new THREE.Group(); hips.position.y = 2 * U; root.add(hips);
+    const legs = [1, -1].map((s) => {
+      const hp = new THREE.Group(); hp.position.set(s * U / 2, 0, 0); hips.add(hp);
+      hp.add(bx(U * .98, 2 * U, U, plastic(pants), 0, -U, 0));
+      hp.add(bx(U * 1.02, U * .32, U * 1.15, plastic(shoes, .3), 0, -2 * U + U * .16, U * .06));
+      return hp;
+    });
+    const spine = new THREE.Group(); hips.add(spine);
+    spine.add(bx(2 * U, 2 * U, U, plastic(shirt), 0, U, 0));
+    const arms = [1, -1].map((s) => {
+      const sh = new THREE.Group(); sh.position.set(s * 1.5 * U, 1.75 * U, 0); spine.add(sh);
+      sh.add(bx(U * .98, 2 * U, U * .98, plastic(shirt), 0, -.75 * U, 0));
+      sh.add(bx(U * .9, U * .5, U * .9, plastic(skin), 0, -1.75 * U - .01, 0));
+      if (gloves) sh.add(bx(U * 1.2, U * .75, U * 1.25, plastic(gloves, .22), 0, -1.85 * U, .02));
+      return sh;
+    });
+    const head = new THREE.Group(); head.position.y = 2 * U; spine.add(head);
+    const skinM = plastic(skin, .42);
+    const faces = { calm: faceTex(face === "happy" ? "happy" : "calm", "#" + new THREE.Color(skin).getHexString()) };
+    if (face !== "happy") faces.shout = faceTex("shout", "#" + new THREE.Color(skin).getHexString());
+    const faceM = new THREE.MeshStandardMaterial({ map: faces.calm, roughness: .42 });
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(1.2 * U, 1.2 * U, 1.2 * U), [skinM, skinM, skinM, skinM, faceM, skinM]);
+    hd.position.y = .62 * U; hd.castShadow = true; head.add(hd);
+    head.add(bx(.5 * U, .15 * U, .5 * U, skinM, 0, .02 * U, 0));
+    if (band) {
+      head.add(bx(1.24 * U, .2 * U, 1.24 * U, plastic(band, .6), 0, .95 * U, 0));
+      const k = bx(.12 * U, .5 * U, .08 * U, plastic(band, .6), -.25 * U, .75 * U, -.64 * U); k.rotation.z = .5; head.add(k);
+      head.add(bx(1.26 * U, .28 * U, 1.26 * U, plastic(0x1a120c, .8), 0, 1.12 * U, 0));
+    }
+    return { root, hips, spine, head, arms, legs, faceM, faces };
+  }
+
+  // crowd
+  const crowd = [];
+  const skinTones = [0xd9a066, 0x8d5a3b, 0xf0c9a5, 0x5e3a26, 0xc68a5f];
+  for (let i = 0; i < 64; i++) {
+    const a = blocky({
+      skin: skinTones[i % 5],
+      shirt: new THREE.Color().setHSL(Math.random(), .75, .5).getHex(),
+      pants: new THREE.Color().setHSL(Math.random(), .4, .22).getHex(),
+      shoes: Math.random() < .5 ? 0xf2f2f2 : 0x222222,
+      face: "happy",
+    });
+    const g = a.root;
+    g.scale.setScalar(rnd(.9, 1.05));
+    g.userData.arm1 = a.arms[0]; g.userData["arm-1"] = a.arms[1];
+    g.position.set(rnd(-11, 11), 0, CLUB_Z + rnd(8.5, 19));
+    g.rotation.y = rnd(-1, 1) + (Math.random() < .3 ? Math.PI : 0);
+    g.userData.ph = rnd(0, 1); g.userData.amp = rnd(.06, .16); g.userData.hands = Math.random() < .6;
+    scene.add(g); crowd.push(g);
+  }
+
+  // ---------- the fighter ----------
+  const hero = blocky({ skin: 0xd9a066, shirt: 0xc0392b, pants: 0x232838, shoes: 0xf4f4f4, face: "calm", gloves: 0xe01818, band: 0xffffff });
+  const F = hero.root;
+  F.position.set(0, ROOF + .2, 0);
+  F.rotation.y = Math.PI;               // faces the club
+  scene.add(F);
+  const { hips, spine, head } = hero;
+  const [AL, AR] = hero.arms, [LL, LR] = hero.legs;
+
+  // moves: each lasts ~0.5 s, the curve goes out fast and comes back slower
+  const moves = [];
+  function curve(t) {
+    const v = t < .1 ? t / .1 : t < .18 ? 1 : 1 - (t - .18) / .3;
+    const c = clamp01(v); return 1 - Math.pow(1 - c, 3);
+  }
+  function amount(kind, now) {
     let e = 0;
-    for (const p of F.punches) {
-      if (p.side !== side) continue;
-      const t = (now - p.t0) / 1000;
-      let v = t < .09 ? t / .09 : t < .16 ? 1 : 1 - (t - .16) / .22;
-      v = Math.max(0, Math.min(1, v));
-      e = Math.max(e, 1 - Math.pow(1 - v, 3));
-    }
+    for (const m of moves) if (m.kind === kind) e = Math.max(e, curve((now - m.t0) / 1000));
     return e;
   }
-
-  function block(x, y, w, h, fill, edge) {
-    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
-    if (edge) { ctx.fillStyle = edge; ctx.fillRect(x, y + h - Math.max(2, h * .12), w, Math.max(2, h * .12)); }
+  function act(kind) {
+    moves.push({ kind, t0: performance.now() });
+    puff();
+    whoosh(kind === "kickR" || kind === "kickL" ? .5 : .35);
+    if (kind.startsWith("jab") || kind.startsWith("cross")) setTimeout(() => thud(), 90);
   }
 
-  function drawFighter(now) {
-    const u = Math.min(W, H) * .085;
-    const gx = W * .5, gy = H * .78;
-    const eL = ext(0, now), eR = ext(1, now);
-    const e = Math.max(eL, eR);
-    const bob = reduce ? 0 : Math.sin(now / 160) * u * .04;
-    const lean = e * u * .18;
+  function pose(now) {
+    const t = now / 1000;
+    const jabL = amount("jabL", now), crossR = amount("crossR", now), kickR = amount("kickR", now), kickL = amount("kickL", now);
+    const bounce = reduce ? 0 : Math.abs(Math.sin(t * 5.2)) * .03;
+    hips.position.y = 2 * U - .03 + bounce;
+    hips.rotation.y = .18 - .3 * crossR + .22 * jabL;
+    spine.rotation.y = .1 - .3 * crossR + .2 * jabL;
+    spine.rotation.x = .06 + .06 * (jabL + crossR) - .2 * (kickR + kickL);
+    head.rotation.y = -.25 + .55 * crossR - .4 * jabL;
+    // blocky arms swing from the shoulder: guard (gloves up) → straight punch
+    AL.rotation.set(lerp(-1.95, -1.57, jabL), 0, lerp(-.42, 0, jabL));
+    AR.rotation.set(lerp(-1.85, -1.57, crossR), 0, lerp(.42, 0, crossR));
+    // legs: stance → front kick
+    LL.rotation.set(lerp(-.28, -1.45, kickL) + .12 * kickR, 0, .06);
+    LR.rotation.set(lerp(.22, -1.45, kickR) + .12 * kickL, 0, -.06);
+    const shouting = Math.max(jabL, crossR, kickR, kickL) > .2;
+    const want = shouting ? hero.faces.shout : hero.faces.calm;
+    if (hero.faceM.map !== want) { hero.faceM.map = want; hero.faceM.needsUpdate = true; }
+    while (moves.length && now - moves[0].t0 > 900) moves.shift();
+  }
 
-    // shadow
-    ctx.fillStyle = "rgba(0,0,0,.45)";
-    ctx.beginPath(); ctx.ellipse(gx, gy + 2, u * 1.3, u * .18, 0, 0, Math.PI * 2); ctx.fill();
+  // breath puffs (cold night air)
+  const puffs = [];
+  const PUFF = glowTex("rgba(255,255,255,.9)", "rgba(255,255,255,.25)");
+  function puff() {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: PUFF, color: 0xdfe6ff, transparent: true, opacity: .45, depthWrite: false }));
+    const p = new THREE.Vector3(); head.getWorldPosition(p);
+    s.position.set(p.x, p.y + .2, p.z - .3);
+    s.scale.set(.15, .15, 1);
+    s.userData.t0 = performance.now();
+    scene.add(s); puffs.push(s);
+  }
 
-    // legs (fighting stance)
-    block(gx - u * .62, gy - u * 1.15, u * .48, u * 1.15, "#2b2f45", "#1a1d2c");
-    block(gx + u * .14, gy - u * 1.15, u * .48, u * 1.15, "#2b2f45", "#1a1d2c");
-    block(gx - u * .7, gy - u * .2, u * .58, u * .2, "#f4f4f4");
-    block(gx + u * .1, gy - u * .2, u * .58, u * .2, "#f4f4f4");
+  // ---------- rain ----------
+  const DROPS = 2600;
+  const rainPos = new Float32Array(DROPS * 6);
+  for (let i = 0; i < DROPS; i++) {
+    const x = rnd(-22, 22), y = rnd(0, 45), z = rnd(-22, 22);
+    rainPos.set([x, y, z, x + .05, y + .7, z], i * 6);
+  }
+  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xa8b8e0, transparent: true, opacity: 0 });
+  const rain = new THREE.LineSegments(rainGeo, rainMat); scene.add(rain);
+  let rainTarget = 0, rainAmt = 0, dawnTarget = 0, dawn = 0, crowdTarget = 1, crowdAmt = 1;
 
-    const ty = gy - u * 1.15 - u * 1.2 + bob;
-    const tx = gx - u * .65 + lean;
+  // ---------- camera shots ----------
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const H = ROOF + 1.6;
+  const SHOTS = {
+    city:     { from: V(70, 58, 70), to: V(38, 40, 44), look0: V(0, 10, -30), look1: V(0, 12, -40) },
+    club:     { from: V(13, 4.5, -19), to: V(5, 3.4, -24), look0: V(0, 5, -40), look1: V(0, 4, -40) },
+    crowd:    { from: V(-10, 3.4, -21), to: V(8, 3.4, -21.5), look0: V(-2, 1.4, -32), look1: V(2, 1.4, -32) },
+    roofWide: { from: V(0, ROOF + 8, -22), to: V(0, ROOF + 4.5, -13), look0: V(0, H - .6, 0), look1: V(0, H - .4, 0) },
+    front:    { from: V(1.3, H + .1, -4.4), to: V(.6, H, -3.2), look0: V(0, H - .2, 0), look1: V(0, H - .1, 0) },
+    close:    { from: V(.5, H + .15, -1.9), to: V(.25, H + .12, -1.45), look0: V(0, H + .1, 0), look1: V(0, H + .12, 0) },
+    side:     { from: V(5, H - .3, -1.6), to: V(3.8, H - .2, 1), look0: V(0, H - .5, 0), look1: V(0, H - .5, 0) },
+    low:      { from: V(2.2, ROOF + .55, -2.7), to: V(-2.2, ROOF + .55, -2.7), look0: V(0, H + .1, 0), look1: V(0, H + .1, 0) },
+    over:     { from: V(1.1, H + .6, 2.6), to: V(.7, H + .45, 1.9), look0: V(0, 8, -40), look1: V(0, 6, -42) },
+    orbit:    { orbit: true, r: 4.3, y: H + .1, a0: -2.2, a1: -.9 },
+    orbit2:   { orbit: true, r: 3.6, y: H - .2, a0: -.7, a1: -2.4 },
+    dawn:     { from: V(30, 34, -40), to: V(44, 46, -60), look0: V(0, ROOF, 0), look1: V(0, ROOF - 4, 0) },
+    idle:     { orbit: true, r: 5.2, y: H + .4, a0: 0, a1: Math.PI * 2, slow: true },
+  };
+  const camPos = V(0, 0, 0), camLook = V(0, 0, 0);
+  function placeCamera(shot, p, now) {
+    const s = SHOTS[shot];
+    const e = ease(clamp01(p));
+    if (s.orbit) {
+      const a = s.slow ? now / 18000 : lerp(s.a0, s.a1, e);
+      camPos.set(Math.sin(a) * s.r, s.y, -Math.cos(a) * s.r);
+      camLook.set(0, H - .2, 0);
+    } else {
+      camPos.lerpVectors(s.from, s.to, e);
+      camLook.lerpVectors(s.look0, s.look1, e);
+    }
+    if (!reduce) {   // handheld feel
+      camPos.x += Math.sin(now / 900) * .03 + Math.sin(now / 370) * .012;
+      camPos.y += Math.sin(now / 1100) * .025;
+    }
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+  }
 
-    // back arm (left), drawn behind torso
-    drawArm(tx + u * .02, ty + u * .18, u, eL, -1);
+  // ---------- sound: muffled party, whooshes, bag hits ----------
+  let A = null;
+  function audioStart() {
+    if (A) { A.ctx.resume && A.ctx.resume(); return; }
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+      const music = ctx.createGain(); music.gain.value = 0;
+      const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 350;
+      music.connect(lp); lp.connect(master);
+      const noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const BASS = [55, 55, 65.4, 49];
+      let next = ctx.currentTime + .1, step = 0;
+      const tick = () => {
+        while (next < ctx.currentTime + .4) {
+          const beatInBar = step % 4;
+          // kick
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.setValueAtTime(120, next); o.frequency.exponentialRampToValueAtTime(42, next + .13);
+          g.gain.setValueAtTime(1, next); g.gain.exponentialRampToValueAtTime(.001, next + .3);
+          o.connect(g); g.connect(music); o.start(next); o.stop(next + .32);
+          // off-beat hat
+          const n = ctx.createBufferSource(); n.buffer = noiseBuf;
+          const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7000;
+          const hg = ctx.createGain(); hg.gain.setValueAtTime(.18, next + .25); hg.gain.exponentialRampToValueAtTime(.001, next + .3);
+          n.connect(hp); hp.connect(hg); hg.connect(music); n.start(next + .25); n.stop(next + .32);
+          // bass
+          const b = ctx.createOscillator(), bg = ctx.createGain(), bf = ctx.createBiquadFilter();
+          b.type = "sawtooth"; b.frequency.value = BASS[Math.floor(step / 4) % 4];
+          bf.type = "lowpass"; bf.frequency.value = 500;
+          bg.gain.setValueAtTime(0, next + .25); bg.gain.linearRampToValueAtTime(.22, next + .27); bg.gain.exponentialRampToValueAtTime(.001, next + .48);
+          b.connect(bf); bf.connect(bg); bg.connect(music); b.start(next + .25); b.stop(next + .5);
+          if (beatInBar === 3) {
+            const c = ctx.createBufferSource(); c.buffer = noiseBuf;
+            const cf = ctx.createBiquadFilter(); cf.type = "bandpass"; cf.frequency.value = 1500;
+            const cg = ctx.createGain(); cg.gain.setValueAtTime(.35, next); cg.gain.exponentialRampToValueAtTime(.001, next + .18);
+            c.connect(cf); cf.connect(cg); cg.connect(music); c.start(next); c.stop(next + .2);
+          }
+          next += .5; step++;
+        }
+      };
+      const timer = setInterval(tick, 100); tick();
+      // rain noise bed
+      const rainSrc = ctx.createBufferSource(); rainSrc.buffer = noiseBuf; rainSrc.loop = true;
+      const rf = ctx.createBiquadFilter(); rf.type = "bandpass"; rf.frequency.value = 2500; rf.Q.value = .4;
+      const rg = ctx.createGain(); rg.gain.value = 0;
+      rainSrc.connect(rf); rf.connect(rg); rg.connect(master); rainSrc.start();
+      A = { ctx, master, music, lp, noiseBuf, timer, rg };
+    } catch (_) {}
+  }
+  function mix(musicVol, cutoff, t = .8) {
+    if (!A) return;
+    try {
+      A.music.gain.setTargetAtTime(musicVol, A.ctx.currentTime, t / 3);
+      A.lp.frequency.setTargetAtTime(cutoff, A.ctx.currentTime, t / 3);
+    } catch (_) {}
+  }
+  function whoosh(vol) {
+    if (!A) return;
+    try {
+      const c = A.ctx, n = c.createBufferSource(); n.buffer = A.noiseBuf;
+      const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(600, c.currentTime); f.frequency.exponentialRampToValueAtTime(2400, c.currentTime + .12);
+      const g = c.createGain(); g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(vol, c.currentTime + .05); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .22);
+      n.connect(f); f.connect(g); g.connect(A.master); n.start(); n.stop(c.currentTime + .25);
+    } catch (_) {}
+  }
+  function thud() {
+    bagVel += .9;
+    if (!A) return;
+    try {
+      const c = A.ctx, o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(95, c.currentTime); o.frequency.exponentialRampToValueAtTime(45, c.currentTime + .12);
+      g.gain.setValueAtTime(.55, c.currentTime); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + .2);
+      o.connect(g); g.connect(A.master); o.start(); o.stop(c.currentTime + .22);
+    } catch (_) {}
+  }
 
-    // torso: hoodie
-    block(tx, ty, u * 1.3, u * 1.2, "#d6452f", "#a8321f");
-    ctx.fillStyle = "#a8321f"; ctx.fillRect(tx + u * .42, ty + u * .55, u * .46, u * .3);
+  // ---------- voice ----------
+  let tts = null, lineHit = null;
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (_) {}
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("tts").then((t) => {
+      tts = t;
+      if (t && t.onLine) t.onLine(({ id }) => { if (String(id).startsWith("h") && lineHit) lineHit(); });
+    }).catch(() => {});
+  }
+  function enVoice() {
+    try {
+      const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+      return vs.find((v) => /Daniel|Alex|Fred|Male|David|Mark|Guy|Arthur|Aaron/i.test(v.name)) || vs[0] || null;
+    } catch (_) { return null; }
+  }
+  function sayDevice(text, rate) {
+    return new Promise((resolve) => {
+      try {
+        const v = enVoice(); if (!v) { resolve(false); return; }
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = v; u.lang = v.lang; u.rate = rate; u.pitch = .85;
+        let done = false; const fin = (ok) => { if (!done) { done = true; resolve(ok); } };
+        u.onstart = () => { if (u._onstart) u._onstart(); };
+        u.onend = () => fin(true); u.onerror = () => fin(false);
+        sayDevice.last = u;
+        speechSynthesis.speak(u);
+        setTimeout(() => fin(true), 2500 + text.length * 120);
+      } catch (_) { resolve(false); }
+    });
+  }
+  async function say(text) {
+    if (!playing || !text) return;
+    if (tts) {
+      try { await tts.speak(text, { voice: "glassy", language: "en", rate: .92 }); return; }
+      catch (e) { if (e && e.code === "not_granted") tts = null; else return; }
+    }
+    await sayDevice(text, .95);
+  }
 
-    // head
-    const hx = tx + u * .25, hy = ty - u * .86 + bob * .5;
-    block(hx, hy, u * .8, u * .8, "#f1c27d", "#d9a865");
-    // headband
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(hx, hy + u * .1, u * .8, u * .12);
-    ctx.fillStyle = "#d6452f"; ctx.fillRect(hx + u * .8, hy + u * .1, u * .22, u * .07);
-    // face: determined
-    ctx.fillStyle = "#1b1b1b";
-    ctx.fillRect(hx + u * .2, hy + u * .34, u * .1, u * .12);
-    ctx.fillRect(hx + u * .5, hy + u * .34, u * .1, u * .12);
-    ctx.fillRect(hx + u * .14, hy + u * .27, u * .2, u * .04);
-    ctx.fillRect(hx + u * .46, hy + u * .27, u * .2, u * .04);
-    if (e > .3) { ctx.fillRect(hx + u * .3, hy + u * .58, u * .2, u * .1); } // "huss" mouth
-    else ctx.fillRect(hx + u * .3, hy + u * .6, u * .2, u * .04);
-
-    // front arm (right)
-    drawArm(tx + u * 1.28, ty + u * .18, u, eR, 1);
-
-    // speed lines
-    if (e > .55) {
-      ctx.strokeStyle = "rgba(255,255,255," + (.35 + .5 * (e - .55)) + ")";
-      ctx.lineWidth = 2;
-      const fy = ty + u * .3;
-      for (let i = 0; i < 4; i++) {
-        const yy = fy - u * .3 + i * u * .2;
-        ctx.beginPath(); ctx.moveTo(tx + u * 1.6 + i * 6, yy); ctx.lineTo(tx + u * 2.6 + e * u * .6, yy); ctx.stroke();
+  // Exactly three "Huss!" per group. Each one fires one move.
+  async function hussGroup(movesList) {
+    let n = 0;
+    const hit = () => {
+      if (n >= 3 || !playing) return;
+      act(movesList[n]); n++;
+      sub(Array(n).fill("Huss!").join(" "), true);
+    };
+    lineHit = hit;
+    if (tts) {
+      const lines = [0, 1, 2].map((k) => ({ text: "Huss!", voice: "glassy", language: "en", rate: 1.1, id: "h" + k + "_" + Date.now() }));
+      const safety = setTimeout(() => { if (n === 0) { hit(); } }, 1400);
+      try { await tts.speak(lines); } catch (e) { if (e && e.code === "not_granted") tts = null; }
+      clearTimeout(safety);
+    } else if (enVoice()) {
+      for (let k = 0; k < 3 && playing; k++) {
+        const p = sayDevice("Huss!", 1.25);
+        hit();
+        await p;
       }
     }
+    lineHit = null;
+    while (n < 3 && playing) { hit(); await wait(520); }
   }
 
-  // arm pivots at shoulder; guard = up and bent, punch = straight out to the right
-  function drawArm(sx, sy, u, e, dir) {
-    const guard = -150 * Math.PI / 180, hit = -90 * Math.PI / 180;
-    const a = guard + (hit - guard) * e;
-    const len = u * (.72 + .7 * e);
-    ctx.save();
-    ctx.translate(sx, sy);
-    ctx.rotate(a);
-    ctx.fillStyle = dir < 0 ? "#b5381f" : "#d6452f";
-    ctx.fillRect(-u * .2, 0, u * .4, len);
-    // glove
-    ctx.fillStyle = dir < 0 ? "#c9201c" : "#ff2d2a";
-    ctx.fillRect(-u * .27, len - u * .05, u * .54, u * .48);
-    ctx.fillStyle = "rgba(255,255,255,.35)";
-    ctx.fillRect(-u * .27, len - u * .05, u * .54, u * .08);
-    ctx.restore();
+  // ---------- the film ----------
+  const COMBOS = [
+    ["jabL", "crossR", "jabL"],
+    ["crossR", "jabL", "crossR"],
+    ["kickR", "kickL", "kickR"],
+    ["jabL", "crossR", "kickR"],
+  ];
+  const BEATS = [
+    { shot: "city", dur: 6.5, text: "In this town…", on: () => { mix(.35, 400); } },
+    { shot: "club", dur: 6, text: "everybody goes out partying.", on: () => mix(.9, 5000) },
+    { shot: "crowd", dur: 6, text: "Every. Single. Night.", on: () => mix(1, 8000) },
+    { shot: "roofWide", dur: 4.5, text: "Everybody…", on: () => mix(.45, 380) },
+    { shot: "front", dur: 4, text: "…except me." },
+    { shot: "side", dur: 4.2, huss: COMBOS[0] },
+    { shot: "over", dur: 5.5, text: "While they dance down there," },
+    { shot: "low", dur: 3.5, text: "I train up here." },
+    { shot: "orbit", dur: 4.5, huss: COMBOS[1] },
+    { shot: "city", dur: 6, text: "While they sleep until noon,", on: () => mix(.3, 380) },
+    { shot: "close", dur: 4.5, text: "I'm already back on this roof." },
+    { shot: "front", dur: 4.5, huss: COMBOS[2] },
+    { shot: "roofWide", dur: 3.5, text: "Rain?", on: () => { rainTarget = 1; } },
+    { shot: "low", dur: 3.5, text: "Doesn't matter." },
+    { shot: "side", dur: 4.5, huss: COMBOS[3] },
+    { shot: "over", dur: 5.5, text: "They say I'm missing out." },
+    { shot: "close", dur: 3.5, text: "Maybe." },
+    { shot: "orbit2", dur: 4.5, huss: COMBOS[0] },
+    { shot: "city", dur: 7, text: "Then the music stops. The lights go out.", on: () => { rainTarget = 0; dawnTarget = 1; mix(0, 300, 5); } },
+    { shot: "club", dur: 5.5, text: "Everybody goes home.", on: () => { crowdTarget = 0; } },
+    { shot: "front", dur: 4, text: "Except me." },
+    { shot: "low", dur: 4.5, huss: COMBOS[1] },
+    { shot: "dawn", dur: 7.5, text: "In this town, everybody goes out partying…" },
+    { shot: "roofWide", dur: 4.5, text: "…except me." },
+    { shot: "orbit", dur: 5, huss: COMBOS[3] },
+  ];
+  const TOTAL = BEATS.reduce((s, b) => s + b.dur, 0) + 4;
+
+  let playing = false, shot = "idle", shotT0 = performance.now(), shotDur = 1, filmT0 = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  function sub(text, huss) { subEl.classList.toggle("huss", !!huss); subEl.textContent = text || ""; }
+
+  async function cut(next, dur) {
+    fadeEl.style.transition = "opacity .18s"; fadeEl.style.opacity = ".9";
+    await wait(180);
+    shot = next; shotT0 = performance.now(); shotDur = dur;
+    fadeEl.style.opacity = "0";
   }
 
+  async function play() {
+    playing = true;
+    startEl.hidden = true; ctlEl.hidden = false;
+    audioStart();
+    rainTarget = 0; dawnTarget = 0; crowdTarget = 1; crowdAmt = 1; dawn = 0; rainAmt = 0;
+    filmT0 = performance.now();
+    for (const b of BEATS) {
+      if (!playing) return;
+      await cut(b.shot, b.dur);
+      if (b.on) b.on();
+      const t0 = performance.now();
+      if (b.huss) { sub("", true); await hussGroup(b.huss); }
+      else { sub(b.text); await say(b.text); }
+      const left = b.dur * 1000 - (performance.now() - t0);
+      if (left > 0) await wait(left);
+    }
+    if (!playing) return;
+    sub("");
+    fadeEl.style.transition = "opacity 2.2s"; fadeEl.style.opacity = "1";
+    await wait(2400);
+    finish();
+  }
+  function finish() {
+    playing = false;
+    try { tts && tts.stop(); speechSynthesis.cancel(); } catch (_) {}
+    sub(""); lineHit = null;
+    shot = "idle"; mix(.25, 380);
+    rainTarget = 0; crowdTarget = 1; dawnTarget = 0;
+    fadeEl.style.transition = "opacity 1s"; fadeEl.style.opacity = "0";
+    ctlEl.hidden = true; startEl.hidden = false;
+    $("playBtn").textContent = "▶ Play again";
+    progEl.style.width = "0";
+  }
+  $("playBtn").addEventListener("click", () => { if (!playing) play(); });
+  $("stopBtn").addEventListener("click", finish);
+
+  // ---------- frame loop ----------
+  const tmpC = new THREE.Color();
+  let last = performance.now();
   function frame(now) {
-    const beat = (now / 500) % 1;           // 120 bpm, the party below
-    const pulse = reduce ? .3 : Math.pow(1 - beat, 3);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const beat = (now / 500) % 1, pulse = Math.pow(1 - beat, 2.5);
 
-    // sky
-    const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, "#07061a"); g.addColorStop(.6, "#1d1240"); g.addColorStop(.72, "#3a1c52");
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    for (const s of stars) {
-      ctx.globalAlpha = .4 + .4 * Math.sin(now / 900 + s.ph);
-      ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r * 2, s.r * 2);
-    }
-    ctx.globalAlpha = 1;
-    // moon
-    ctx.fillStyle = "#fff6d8";
-    ctx.beginPath(); ctx.arc(W * .82, H * .16, Math.min(W, H) * .05, 0, Math.PI * 2); ctx.fill();
+    dawn += (dawnTarget - dawn) * dt * .25;
+    rainAmt += (rainTarget - rainAmt) * dt * .9;
+    crowdAmt += (crowdTarget - crowdAmt) * dt * .5;
+    const night = 1 - dawn;
 
-    // club beams
-    const base = H * .72;
-    for (const b of town) if (b.club) {
-      for (let k = 0; k < 2; k++) {
-        const ang = Math.sin(now / 700 + b.x + k * 2) * .6 - Math.PI / 2;
-        const cx = b.x + b.w / 2, cy = base - b.h;
-        ctx.fillStyle = party[(Math.floor(now / 500) + k + Math.floor(b.x)) % 5] + "33";
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(ang - .07) * H, cy + Math.sin(ang - .07) * H);
-        ctx.lineTo(cx + Math.cos(ang + .07) * H, cy + Math.sin(ang + .07) * H);
-        ctx.fill();
+    // sky + light over the night
+    skyU.top.value.setRGB(lerp(.02, .32, dawn), lerp(.016, .42, dawn), lerp(.06, .62, dawn));
+    skyU.bot.value.setRGB(lerp(.16, 1, dawn), lerp(.09, .6, dawn), lerp(.27, .42, dawn));
+    scene.fog.color.copy(FOG_NIGHT).lerp(FOG_DAWN, dawn);
+    scene.fog.density = .011 + rainAmt * .006 - dawn * .004;
+    starMat.opacity = .8 * night * (1 - rainAmt);
+    moon.material.opacity = 1; moon.visible = dawn < .8;
+    moonGlow.material.opacity = .55 * night;
+    sun.position.y = lerp(-40, 60, dawn); sunGlow.position.copy(sun.position);
+    sunGlow.material.opacity = .9 * dawn;
+    hemi.intensity = lerp(.22, .95, dawn) - rainAmt * .1;
+    hemi.color.setRGB(lerp(.4, 1, dawn), lerp(.44, .78, dawn), lerp(.75, .65, dawn));
+    key.color.setRGB(lerp(.66, 1, dawn), lerp(.72, .72, dawn), lerp(1, .5, dawn));
+    key.intensity = lerp(.6, 1.6, dawn);
+    key.position.set(lerp(-30, 60, dawn), lerp(60, 30, dawn), lerp(-40, 80, dawn));
+    R.toneMappingExposure = lerp(1.0, .95, dawn);
+    for (const m of winMats) m.emissiveIntensity = lerp(1, .12, dawn);
+    lamp.intensity = 2.4 * night + .4;
+    lampGlow.material.opacity = .8 * night;
+    for (const b of blinkers) b.material.opacity = (Math.sin(now / 400 + b.position.x) > .6 ? .95 : .05) * night;
+    groundMat.roughness = lerp(.92, .35, rainAmt); groundMat.metalness = lerp(.1, .5, rainAmt);
+    roofTop.material.roughness = lerp(.9, .25, rainAmt);
+
+    // party
+    const party = Math.max(0, crowdAmt);
+    beams.forEach((b, i) => {
+      b.rotation.z = Math.sin(now / 900 + i * 1.7) * .5;
+      b.rotation.x = Math.cos(now / 1100 + i) * .35;
+      b.material.opacity = (.08 + .08 * pulse) * party;
+      b.material.color.setHex(PARTY[(i + Math.floor(now / 2000)) % 5]);
+    });
+    partyLights.forEach((l, i) => { l.intensity = (1.5 + 3 * pulse) * party; l.color.setHex(PARTY[(i + Math.floor(now / 1000)) % 5]); });
+    signMat.opacity = party * (Math.random() < .015 ? .3 : 1);
+    signGlow.material.opacity = .5 * party;
+    doorGlow.material.color.setHex(PARTY[Math.floor(now / 500) % 5]).multiplyScalar(party);
+    rim.intensity = 1.2 * party * (.6 + .4 * pulse);
+    rim.color.setHex(PARTY[Math.floor(now / 1000) % 5]);
+    crowd.forEach((g, i) => {
+      const leave = clamp01((1 - crowdAmt) * 1.6 - (i % 10) / 16);
+      g.visible = leave < .98;
+      const ph = (beat + g.userData.ph) % 1;
+      g.position.y = Math.abs(Math.sin(ph * Math.PI)) * g.userData.amp * (1 - leave);
+      if (g.userData.hands) {
+        g.userData.arm1.rotation.z = lerp(2.7, .12, leave) + Math.sin(now / 250 + i) * .2;
+        g.userData["arm-1"].rotation.z = lerp(-2.7, -.12, leave) - Math.sin(now / 250 + i) * .2;
       }
-    }
-    // town
-    for (const b of town) {
-      ctx.fillStyle = "hsl(" + b.hue + ",30%,9%)";
-      ctx.fillRect(b.x, base - b.h, b.w, b.h);
-      for (const w of b.wins) {
-        const on = b.club || Math.sin(now / 1200 + w.ph) > -.2;
-        if (!on) continue;
-        ctx.fillStyle = b.club ? party[(w.c + Math.floor(now / 500)) % 5] : "#ffd77a";
-        ctx.globalAlpha = b.club ? .55 + .45 * pulse : .7;
-        ctx.fillRect(w.x, w.y, 8, 10);
+      if (leave > 0) { g.position.z -= dt * 1.2 * leave * (i % 2 ? 1 : -1) * .5; g.position.x += dt * 1.4 * leave * (i % 3 - 1); }
+    });
+
+    // rain
+    rainMat.opacity = .38 * rainAmt;
+    rain.visible = rainAmt > .02;
+    if (rain.visible) {
+      const p = rainGeo.attributes.position.array;
+      for (let i = 0; i < DROPS; i++) {
+        const k = i * 6;
+        let y = p[k + 1] - 34 * dt;
+        const onRoof = Math.abs(p[k]) < 7 && Math.abs(p[k + 2]) < 7;
+        if (y < (onRoof ? ROOF + .2 : 0)) y = ROOF + rnd(18, 26);
+        p[k + 1] = y; p[k + 4] = y + .7;
+        p[k + 3] = p[k] + .05;
       }
-      ctx.globalAlpha = 1;
+      rainGeo.attributes.position.needsUpdate = true;
+      rain.position.set(camera.position.x * .5, 0, camera.position.z * .5);
     }
-    // party glow from the streets
-    ctx.fillStyle = "rgba(255,62,165," + (.06 + .1 * pulse) + ")";
-    ctx.fillRect(0, base - 40, W, 40);
+    if (A) { try { A.rg.gain.setTargetAtTime(.12 * rainAmt, A.ctx.currentTime, .3); } catch (_) {} }
 
-    // rooftop
-    ctx.fillStyle = "#14121f"; ctx.fillRect(0, H * .78, W, H * .22);
-    ctx.fillStyle = "#24203a"; ctx.fillRect(0, H * .78, W, 6);
-    ctx.fillStyle = "#1c1930";
-    for (let x = 10; x < W; x += 60) ctx.fillRect(x, H * .78 - 18, 6, 18);
-    ctx.fillRect(0, H * .78 - 20, W, 4);
+    // fighter
+    if (!playing && !reduce && Math.random() < dt * .6) moves.push({ kind: ["jabL", "crossR"][Math.random() * 2 | 0], t0: now });
+    pose(now);
 
-    drawFighter(now);
+    // bag sways when hit
+    bagVel += -bagSwing * 9 * dt; bagVel *= (1 - 1.6 * dt); bagSwing += bagVel * dt;
+    const bagLen = 1.1;
+    bag.position.set(BAG_PIVOT.x, BAG_PIVOT.y - bagLen - .55, BAG_PIVOT.z + Math.sin(bagSwing) * (bagLen + .55));
+    bag.rotation.x = -bagSwing;
+    bagRope.position.set(BAG_PIVOT.x, BAG_PIVOT.y - bagLen / 2, BAG_PIVOT.z + Math.sin(bagSwing) * bagLen / 2);
+    bagRope.rotation.x = -bagSwing; bagRope.scale.y = bagLen;
 
-    // HUSS pops
-    const u = Math.min(W, H) * .085;
-    for (let i = hussPops.length - 1; i >= 0; i--) {
-      const p = hussPops[i], t = (now - p.t0) / 1000;
-      if (t > .9) { hussPops.splice(i, 1); continue; }
-      const s = 1 + t * .6;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - t / .9);
-      ctx.translate(W * .5 + u * 2.6 + p.dx, H * .78 - u * 3.2 + p.dy - t * 30);
-      ctx.scale(s, s);
-      ctx.font = "700 " + Math.round(u * .55) + "px 'Chakra Petch', system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.lineWidth = 5; ctx.strokeStyle = "#000"; ctx.strokeText("HUSS!", 0, 0);
-      ctx.fillStyle = "#ffcf3a"; ctx.fillText("HUSS!", 0, 0);
-      ctx.restore();
+    // breath
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const s = puffs[i], t = (now - s.userData.t0) / 1000;
+      if (t > 1.1) { scene.remove(s); s.material.dispose(); puffs.splice(i, 1); continue; }
+      s.position.z -= dt * .35; s.position.y += dt * .12;
+      const sc = .15 + t * .5; s.scale.set(sc, sc, 1);
+      s.material.opacity = .4 * (1 - t / 1.1) * lerp(1, .5, dawn);
     }
-    F.punches = F.punches.filter((p) => now - p.t0 < 600);
+
+    placeCamera(shot, (now - shotT0) / (shotDur * 1000), now);
+
+    if (playing) {
+      const el = (now - filmT0) / 1000;
+      progEl.style.width = Math.min(100, el / TOTAL * 100) + "%";
+      const s = Math.floor(el);
+      timeEl.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") + " / " + Math.floor(TOTAL / 60) + ":" + String(Math.round(TOTAL % 60)).padStart(2, "0");
+    }
+    R.render(scene, camera);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-
-  // ---------- muffled party bass ----------
-  function startBass() {
-    if (audio) { audio.ctx.resume?.(); return; }
-    try {
-      const ac = new (window.AudioContext || window.webkitAudioContext)();
-      const out = ac.createGain(); out.gain.value = .22;
-      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260;
-      lp.connect(out); out.connect(ac.destination);
-      let next = ac.currentTime + .05;
-      const tick = () => {
-        while (next < ac.currentTime + .3) {
-          const o = ac.createOscillator(), gg = ac.createGain();
-          o.frequency.setValueAtTime(110, next); o.frequency.exponentialRampToValueAtTime(45, next + .12);
-          gg.gain.setValueAtTime(.9, next); gg.gain.exponentialRampToValueAtTime(.001, next + .25);
-          o.connect(gg); gg.connect(lp); o.start(next); o.stop(next + .26);
-          next += .5;
-        }
-      };
-      audio = { ctx: ac, out, timer: setInterval(tick, 100) };
-      tick();
-    } catch (_) {}
-  }
-  function bassLevel(v) { try { audio && audio.out.gain.setTargetAtTime(v, audio.ctx.currentTime, .2); } catch (_) {} }
-
-  // ---------- the scene's script ----------
-  const LINES = [
-    { text: "In dieser Stadt gehen alle feiern …", kind: "say" },
-    { text: "… außer mir.", kind: "say" },
-    { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" },
-    { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" },
-  ];
-  const HUSS_ONLY = Array.from({ length: 6 }, () => ({ text: "Huss!", kind: "huss" }));
-
-  function show(line) {
-    capEl.classList.toggle("huss", line.kind === "huss");
-    capEl.textContent = line.kind === "huss" ? "Huss! Huss! Huss!" : line.text;
-    if (line.kind === "huss") punch();
-  }
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  function pickVoice() {
-    try {
-      const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
-      return vs.find(v => /Markus|Yannick|Viktor|male|männ/i.test(v.name)) ||
-             vs.find(v => /premium|enhanced|erweitert|neural|natural/i.test(v.name)) || vs[0] || null;
-    } catch (_) { return null; }
-  }
-
-  async function perform(lines) {
-    if (tts) {
-      let i = 0, heard = false;
-      const off = tts.onLine(({ id }) => { heard = true; const k = Number(String(id).slice(1)); show(lines[isNaN(k) ? i : k]); i++; });
-      try {
-        await tts.speak(lines.map((l, k) => ({
-          text: l.text, voice: "glassy", language: "de", id: "l" + k,
-          rate: l.kind === "huss" ? 1.35 : .9,
-        })));
-      } catch (e) { if (e && e.code === "not_granted") tts = null; }
-      finally { if (typeof off === "function") off(); }
-      if (heard) return;
-    }
-    if ("speechSynthesis" in window && pickVoice()) {
-      const v = pickVoice();
-      try { speechSynthesis.cancel(); } catch (_) {}
-      for (const l of lines) {
-        if (!running) return;
-        await new Promise((resolve) => {
-          try {
-            const u = new SpeechSynthesisUtterance(l.text);
-            u.lang = "de-DE"; u.voice = v;
-            u.rate = l.kind === "huss" ? 1.4 : .95; u.pitch = .8;
-            u.onstart = () => show(l);
-            u.onend = u.onerror = resolve;
-            speechSynthesis.speak(u);
-            setTimeout(resolve, 3500);
-          } catch (_) { show(l); setTimeout(resolve, 500); }
-        });
-      }
-      return;
-    }
-    for (const l of lines) { if (!running) return; show(l); await wait(l.kind === "huss" ? 380 : 1500); }
-  }
-
-  async function run() {
-    running = true;
-    playBtn.textContent = "■ Stopp";
-    startBass();
-    bassLevel(.22);
-    await perform(LINES);
-    while (looping && running) { bassLevel(.1); await perform(HUSS_ONLY); await wait(150); }
-    stop(true);
-  }
-  function stop(natural) {
-    running = false; looping = false;
-    loopBtn.setAttribute("aria-pressed", "false");
-    playBtn.textContent = "▶ Nochmal";
-    if (!natural) { try { tts?.stop(); speechSynthesis.cancel(); } catch (_) {} }
-    bassLevel(.08);
-  }
-
-  playBtn.addEventListener("click", () => { if (running) stop(false); else run(); });
-  loopBtn.addEventListener("click", () => {
-    looping = !looping;
-    loopBtn.setAttribute("aria-pressed", String(looping));
-    if (looping && !running) run();
-  });
-  cv.addEventListener("click", () => { punch(); });
-
-  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (_) {}
-  if (window.claude && typeof window.claude.use === "function") {
-    window.claude.use("tts").then((t) => { tts = t; }).catch(() => {});
-  }
-  // idle: he keeps training quietly until you press play
-  setInterval(() => { if (!running && !reduce) punch(true); }, 1400);
 })();
 </script>
