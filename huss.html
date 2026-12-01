@@ -1,196 +1,386 @@
-<title>Mechamaru Huss</title>
+<title>Huss Huss Huss</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
 <style>
-/* Layout: the same black Mechamaru screen. The orb in the middle, each "Huss!" punches it outward. Single dark look on purpose. */
+/* Layout: one full-screen night scene on a canvas. A lone blocky guy trains on a rooftop while the town parties behind him. Captions sit at the bottom. Single dark look on purpose. */
 :root {
-  --bg: #000;
-  --eye: #ff6a2b;
-  --eye-hi: #ffc78c;
-  --eye-lo: #8c2608;
-  --fg: #e6e2da;
-  --muted: #8f949c;
-  --faint: #4a4e55;
+  --bg: #07060f;
+  --fg: #f2efe8;
+  --muted: #a7a3b8;
+  --faint: #3b3850;
+  --hot: #ffcf3a;
   --display: "Chakra Petch", system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--muted); font-family: var(--display); overflow: hidden; }
-.stage {
-  height: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 40px;
+body { background: var(--bg); color: var(--fg); font-family: var(--display); overflow: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.ui {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: grid; gap: 14px; justify-items: center;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
 }
-.orb {
-  --size: min(58vw, 46vh, 300px);
-  --level: 0;
-  width: var(--size); height: var(--size);
-  position: relative; flex: none;
-  border: 0; padding: 0; background: none; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.orb:focus-visible { outline: 2px solid var(--eye); outline-offset: 12px; border-radius: 50%; }
-.glow, .core, .wave { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
-.glow {
-  background: var(--eye); filter: blur(42px);
-  opacity: calc(.16 + .4 * var(--level));
-  transform: scale(calc(1 + .6 * var(--level)));
-  transition: transform .09s ease-out, opacity .09s ease-out;
-}
-.core {
-  background: radial-gradient(circle at 50% 50%, var(--eye-hi) 0, var(--eye) 45%, var(--eye-lo) 100%);
-  box-shadow: 0 0 calc(20px + 50px * var(--level)) var(--eye);
-  transform: scale(calc(.58 + .42 * var(--level)));
-  transition: transform .09s ease-out, box-shadow .09s ease-out;
-}
-.orb.idle .core { animation: breathe 4.4s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { transform: scale(.56); } 50% { transform: scale(.62); } }
-.wave { border: 3px solid var(--eye); opacity: 0; transform: scale(.6); }
-.wave.go { animation: wave .9s cubic-bezier(.2,.7,.3,1) forwards; }
-@keyframes wave { 0% { opacity: .9; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.9); } }
-
-.word {
+.cap {
+  min-height: 2.6em;
+  max-width: 28ch;
+  text-align: center;
   font-weight: 700;
-  font-size: clamp(40px, 12vw, 76px);
-  letter-spacing: .06em;
-  color: var(--fg);
-  min-height: 1.2em;
-  display: flex; gap: .4em; justify-content: center; flex-wrap: wrap;
+  font-size: clamp(20px, 5vw, 30px);
+  line-height: 1.25;
+  text-shadow: 0 2px 0 #000, 0 0 14px #000;
+  text-wrap: balance;
 }
-.word span { opacity: .12; transition: opacity .15s, color .15s, transform .15s; display: inline-block; }
-.word span.on { opacity: 1; color: var(--eye-hi); transform: scale(1.12); text-shadow: 0 0 24px var(--eye); }
-.word span.done { opacity: .55; }
-.status { color: var(--eye); font-size: 14px; letter-spacing: .04em; min-height: 1.4em; text-align: center; }
-.row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.cap.huss { color: var(--hot); font-size: clamp(30px, 9vw, 56px); letter-spacing: .04em; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
 .btn {
   font: 500 15px/1 var(--display); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--fg); background: transparent;
+  color: var(--fg); background: rgba(7, 6, 15, .7);
   border: 1px solid var(--faint); border-radius: 999px; padding: 12px 20px; cursor: pointer;
 }
-.btn:hover { border-color: var(--eye); }
-.btn:focus-visible { outline: 2px solid var(--eye); outline-offset: 3px; }
-.btn[aria-pressed="true"] { border-color: var(--eye); color: var(--eye-hi); }
-.tag {
-  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 0; right: 0;
-  text-align: center; font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
-  color: var(--faint); pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) { .core, .wave { animation: none !important; } }
+.btn:hover { border-color: var(--hot); }
+.btn:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+.btn[aria-pressed="true"] { border-color: var(--hot); color: var(--hot); }
 </style>
 
-<div class="tag">Pocket Mechamaru</div>
-<div class="stage">
-  <button class="orb idle" id="orb" type="button" aria-label="Huss abspielen">
-    <span class="glow"></span>
-    <span class="wave" id="w1"></span>
-    <span class="wave" id="w2"></span>
-    <span class="core"></span>
-  </button>
-  <div class="word" id="word" aria-live="polite"><span>Huss!</span><span>Huss!</span><span>Huss!</span></div>
+<canvas id="cv" aria-label="Nachts auf einem Dach: Eine Blockfigur trainiert allein, während unten die Stadt feiert"></canvas>
+<div class="ui">
+  <div class="cap" id="cap" aria-live="polite">In dieser Stadt gehen alle feiern …</div>
   <div class="row">
-    <button class="btn" id="play" type="button">Huss huss huss</button>
-    <button class="btn" id="loop" type="button" aria-pressed="false">Endlos</button>
+    <button class="btn" id="play" type="button">▶ Abspielen</button>
+    <button class="btn" id="loop" type="button" aria-pressed="false">Endlos huss</button>
   </div>
-  <div class="status" id="status">Moin. Tippe auf den Kreis.</div>
 </div>
 
 <script>
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const orb = $("orb"), statusEl = $("status"), words = [...$("word").children];
-  const waves = [$("w1"), $("w2")];
-  let tts = null, running = false, looping = false, waveIx = 0;
+  const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+  const capEl = document.getElementById("cap"), playBtn = document.getElementById("play"), loopBtn = document.getElementById("loop");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, dpr = 1, town = [], stars = [];
+  let tts = null, running = false, looping = false, audio = null;
 
-  const setLevel = (v) => orb.style.setProperty("--level", Math.max(0, Math.min(1, v)).toFixed(3));
+  // ---------- scene ----------
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function build() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    town = [];
+    let x = -20;
+    const base = H * .72;
+    while (x < W + 20) {
+      const w = rnd(40, 110), h = rnd(H * .12, H * .42);
+      const club = Math.random() < .18;
+      const wins = [];
+      for (let yy = base - h + 14; yy < base - 14; yy += 18)
+        for (let xx = x + 8; xx < x + w - 12; xx += 16)
+          if (Math.random() < .55) wins.push({ x: xx, y: yy, c: Math.floor(rnd(0, 5)), ph: rnd(0, 6) });
+      town.push({ x, w, h, club, wins, hue: rnd(240, 275) });
+      x += w + rnd(2, 10);
+    }
+    stars = Array.from({ length: 70 }, () => ({ x: rnd(0, W), y: rnd(0, H * .45), r: rnd(.4, 1.4), ph: rnd(0, 6) }));
+  }
+  addEventListener("resize", build);
+  build();
+
+  const party = ["#ff3ea5", "#3ef0ff", "#b26bff", "#ffe14a", "#5bff8a"];
+
+  // Fighter state
+  const F = { punches: [], side: 0, bob: 0 };
+  const hussPops = [];
+  function punch(quiet) {
+    F.side = 1 - F.side;
+    F.punches.push({ side: F.side, t0: performance.now() });
+    if (!quiet) hussPops.push({ t0: performance.now(), dx: rnd(-10, 10), dy: rnd(-14, 6) });
+  }
+  function ext(side, now) {
+    let e = 0;
+    for (const p of F.punches) {
+      if (p.side !== side) continue;
+      const t = (now - p.t0) / 1000;
+      let v = t < .09 ? t / .09 : t < .16 ? 1 : 1 - (t - .16) / .22;
+      v = Math.max(0, Math.min(1, v));
+      e = Math.max(e, 1 - Math.pow(1 - v, 3));
+    }
+    return e;
+  }
+
+  function block(x, y, w, h, fill, edge) {
+    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h);
+    if (edge) { ctx.fillStyle = edge; ctx.fillRect(x, y + h - Math.max(2, h * .12), w, Math.max(2, h * .12)); }
+  }
+
+  function drawFighter(now) {
+    const u = Math.min(W, H) * .085;
+    const gx = W * .5, gy = H * .78;
+    const eL = ext(0, now), eR = ext(1, now);
+    const e = Math.max(eL, eR);
+    const bob = reduce ? 0 : Math.sin(now / 160) * u * .04;
+    const lean = e * u * .18;
+
+    // shadow
+    ctx.fillStyle = "rgba(0,0,0,.45)";
+    ctx.beginPath(); ctx.ellipse(gx, gy + 2, u * 1.3, u * .18, 0, 0, Math.PI * 2); ctx.fill();
+
+    // legs (fighting stance)
+    block(gx - u * .62, gy - u * 1.15, u * .48, u * 1.15, "#2b2f45", "#1a1d2c");
+    block(gx + u * .14, gy - u * 1.15, u * .48, u * 1.15, "#2b2f45", "#1a1d2c");
+    block(gx - u * .7, gy - u * .2, u * .58, u * .2, "#f4f4f4");
+    block(gx + u * .1, gy - u * .2, u * .58, u * .2, "#f4f4f4");
+
+    const ty = gy - u * 1.15 - u * 1.2 + bob;
+    const tx = gx - u * .65 + lean;
+
+    // back arm (left), drawn behind torso
+    drawArm(tx + u * .02, ty + u * .18, u, eL, -1);
+
+    // torso: hoodie
+    block(tx, ty, u * 1.3, u * 1.2, "#d6452f", "#a8321f");
+    ctx.fillStyle = "#a8321f"; ctx.fillRect(tx + u * .42, ty + u * .55, u * .46, u * .3);
+
+    // head
+    const hx = tx + u * .25, hy = ty - u * .86 + bob * .5;
+    block(hx, hy, u * .8, u * .8, "#f1c27d", "#d9a865");
+    // headband
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(hx, hy + u * .1, u * .8, u * .12);
+    ctx.fillStyle = "#d6452f"; ctx.fillRect(hx + u * .8, hy + u * .1, u * .22, u * .07);
+    // face: determined
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fillRect(hx + u * .2, hy + u * .34, u * .1, u * .12);
+    ctx.fillRect(hx + u * .5, hy + u * .34, u * .1, u * .12);
+    ctx.fillRect(hx + u * .14, hy + u * .27, u * .2, u * .04);
+    ctx.fillRect(hx + u * .46, hy + u * .27, u * .2, u * .04);
+    if (e > .3) { ctx.fillRect(hx + u * .3, hy + u * .58, u * .2, u * .1); } // "huss" mouth
+    else ctx.fillRect(hx + u * .3, hy + u * .6, u * .2, u * .04);
+
+    // front arm (right)
+    drawArm(tx + u * 1.28, ty + u * .18, u, eR, 1);
+
+    // speed lines
+    if (e > .55) {
+      ctx.strokeStyle = "rgba(255,255,255," + (.35 + .5 * (e - .55)) + ")";
+      ctx.lineWidth = 2;
+      const fy = ty + u * .3;
+      for (let i = 0; i < 4; i++) {
+        const yy = fy - u * .3 + i * u * .2;
+        ctx.beginPath(); ctx.moveTo(tx + u * 1.6 + i * 6, yy); ctx.lineTo(tx + u * 2.6 + e * u * .6, yy); ctx.stroke();
+      }
+    }
+  }
+
+  // arm pivots at shoulder; guard = up and bent, punch = straight out to the right
+  function drawArm(sx, sy, u, e, dir) {
+    const guard = -150 * Math.PI / 180, hit = -90 * Math.PI / 180;
+    const a = guard + (hit - guard) * e;
+    const len = u * (.72 + .7 * e);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(a);
+    ctx.fillStyle = dir < 0 ? "#b5381f" : "#d6452f";
+    ctx.fillRect(-u * .2, 0, u * .4, len);
+    // glove
+    ctx.fillStyle = dir < 0 ? "#c9201c" : "#ff2d2a";
+    ctx.fillRect(-u * .27, len - u * .05, u * .54, u * .48);
+    ctx.fillStyle = "rgba(255,255,255,.35)";
+    ctx.fillRect(-u * .27, len - u * .05, u * .54, u * .08);
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const beat = (now / 500) % 1;           // 120 bpm, the party below
+    const pulse = reduce ? .3 : Math.pow(1 - beat, 3);
+
+    // sky
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#07061a"); g.addColorStop(.6, "#1d1240"); g.addColorStop(.72, "#3a1c52");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    for (const s of stars) {
+      ctx.globalAlpha = .4 + .4 * Math.sin(now / 900 + s.ph);
+      ctx.fillStyle = "#fff"; ctx.fillRect(s.x, s.y, s.r * 2, s.r * 2);
+    }
+    ctx.globalAlpha = 1;
+    // moon
+    ctx.fillStyle = "#fff6d8";
+    ctx.beginPath(); ctx.arc(W * .82, H * .16, Math.min(W, H) * .05, 0, Math.PI * 2); ctx.fill();
+
+    // club beams
+    const base = H * .72;
+    for (const b of town) if (b.club) {
+      for (let k = 0; k < 2; k++) {
+        const ang = Math.sin(now / 700 + b.x + k * 2) * .6 - Math.PI / 2;
+        const cx = b.x + b.w / 2, cy = base - b.h;
+        ctx.fillStyle = party[(Math.floor(now / 500) + k + Math.floor(b.x)) % 5] + "33";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang - .07) * H, cy + Math.sin(ang - .07) * H);
+        ctx.lineTo(cx + Math.cos(ang + .07) * H, cy + Math.sin(ang + .07) * H);
+        ctx.fill();
+      }
+    }
+    // town
+    for (const b of town) {
+      ctx.fillStyle = "hsl(" + b.hue + ",30%,9%)";
+      ctx.fillRect(b.x, base - b.h, b.w, b.h);
+      for (const w of b.wins) {
+        const on = b.club || Math.sin(now / 1200 + w.ph) > -.2;
+        if (!on) continue;
+        ctx.fillStyle = b.club ? party[(w.c + Math.floor(now / 500)) % 5] : "#ffd77a";
+        ctx.globalAlpha = b.club ? .55 + .45 * pulse : .7;
+        ctx.fillRect(w.x, w.y, 8, 10);
+      }
+      ctx.globalAlpha = 1;
+    }
+    // party glow from the streets
+    ctx.fillStyle = "rgba(255,62,165," + (.06 + .1 * pulse) + ")";
+    ctx.fillRect(0, base - 40, W, 40);
+
+    // rooftop
+    ctx.fillStyle = "#14121f"; ctx.fillRect(0, H * .78, W, H * .22);
+    ctx.fillStyle = "#24203a"; ctx.fillRect(0, H * .78, W, 6);
+    ctx.fillStyle = "#1c1930";
+    for (let x = 10; x < W; x += 60) ctx.fillRect(x, H * .78 - 18, 6, 18);
+    ctx.fillRect(0, H * .78 - 20, W, 4);
+
+    drawFighter(now);
+
+    // HUSS pops
+    const u = Math.min(W, H) * .085;
+    for (let i = hussPops.length - 1; i >= 0; i--) {
+      const p = hussPops[i], t = (now - p.t0) / 1000;
+      if (t > .9) { hussPops.splice(i, 1); continue; }
+      const s = 1 + t * .6;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - t / .9);
+      ctx.translate(W * .5 + u * 2.6 + p.dx, H * .78 - u * 3.2 + p.dy - t * 30);
+      ctx.scale(s, s);
+      ctx.font = "700 " + Math.round(u * .55) + "px 'Chakra Petch', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.lineWidth = 5; ctx.strokeStyle = "#000"; ctx.strokeText("HUSS!", 0, 0);
+      ctx.fillStyle = "#ffcf3a"; ctx.fillText("HUSS!", 0, 0);
+      ctx.restore();
+    }
+    F.punches = F.punches.filter((p) => now - p.t0 < 600);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- muffled party bass ----------
+  function startBass() {
+    if (audio) { audio.ctx.resume?.(); return; }
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = .22;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260;
+      lp.connect(out); out.connect(ac.destination);
+      let next = ac.currentTime + .05;
+      const tick = () => {
+        while (next < ac.currentTime + .3) {
+          const o = ac.createOscillator(), gg = ac.createGain();
+          o.frequency.setValueAtTime(110, next); o.frequency.exponentialRampToValueAtTime(45, next + .12);
+          gg.gain.setValueAtTime(.9, next); gg.gain.exponentialRampToValueAtTime(.001, next + .25);
+          o.connect(gg); gg.connect(lp); o.start(next); o.stop(next + .26);
+          next += .5;
+        }
+      };
+      audio = { ctx: ac, out, timer: setInterval(tick, 100) };
+      tick();
+    } catch (_) {}
+  }
+  function bassLevel(v) { try { audio && audio.out.gain.setTargetAtTime(v, audio.ctx.currentTime, .2); } catch (_) {} }
+
+  // ---------- the scene's script ----------
+  const LINES = [
+    { text: "In dieser Stadt gehen alle feiern …", kind: "say" },
+    { text: "… außer mir.", kind: "say" },
+    { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" },
+    { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" }, { text: "Huss!", kind: "huss" },
+  ];
+  const HUSS_ONLY = Array.from({ length: 6 }, () => ({ text: "Huss!", kind: "huss" }));
+
+  function show(line) {
+    capEl.classList.toggle("huss", line.kind === "huss");
+    capEl.textContent = line.kind === "huss" ? "Huss! Huss! Huss!" : line.text;
+    if (line.kind === "huss") punch();
+  }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-  // One "Huss!": the orb punches out, a ring flies off, the word lights up.
-  function punch(i) {
-    words.forEach((w, k) => { w.classList.toggle("on", k === i); if (k < i) w.classList.add("done"); });
-    const w = waves[waveIx++ % 2];
-    w.classList.remove("go"); void w.offsetWidth; w.classList.add("go");
-    setLevel(1);
-    setTimeout(() => setLevel(.45), 110);
-    setTimeout(() => setLevel(.1), 260);
-  }
-  function reset() {
-    words.forEach((w) => w.classList.remove("on", "done"));
-    setLevel(0);
-  }
 
   function pickVoice() {
     try {
       const vs = speechSynthesis.getVoices().filter(v => /^de/i.test(v.lang));
-      return vs.find(v => /premium|enhanced|erweitert|neural|natural/i.test(v.name)) ||
-             vs.find(v => /Anna|Petra|Helena|Markus|Yannick|Viktor/i.test(v.name)) || vs[0] || null;
+      return vs.find(v => /Markus|Yannick|Viktor|male|männ/i.test(v.name)) ||
+             vs.find(v => /premium|enhanced|erweitert|neural|natural/i.test(v.name)) || vs[0] || null;
     } catch (_) { return null; }
   }
 
-  // Same voice as the Mechamaru preview: Claude's "glassy" voice, else the best German device voice.
-  async function hussOnce() {
-    reset();
+  async function perform(lines) {
     if (tts) {
-      let i = 0;
-      const off = tts.onLine(() => punch(i++));
+      let i = 0, heard = false;
+      const off = tts.onLine(({ id }) => { heard = true; const k = Number(String(id).slice(1)); show(lines[isNaN(k) ? i : k]); i++; });
       try {
-        await tts.speak([0, 1, 2].map((k) => ({ text: "Huss!", voice: "glassy", language: "de", id: "h" + k })));
-      } catch (e) {
-        if (e && e.code === "not_granted") { tts = null; }
-        else if (e && e.code !== "busy" && e.code !== "rate_limited") { looping = false; }
-      } finally { if (typeof off === "function") off(); }
-      if (i === 0) await silentHuss();
-      return;
+        await tts.speak(lines.map((l, k) => ({
+          text: l.text, voice: "glassy", language: "de", id: "l" + k,
+          rate: l.kind === "huss" ? 1.35 : .9,
+        })));
+      } catch (e) { if (e && e.code === "not_granted") tts = null; }
+      finally { if (typeof off === "function") off(); }
+      if (heard) return;
     }
-    if ("speechSynthesis" in window) {
-      try { speechSynthesis.cancel(); } catch (_) {}
+    if ("speechSynthesis" in window && pickVoice()) {
       const v = pickVoice();
-      for (let k = 0; k < 3; k++) {
+      try { speechSynthesis.cancel(); } catch (_) {}
+      for (const l of lines) {
+        if (!running) return;
         await new Promise((resolve) => {
           try {
-            const u = new SpeechSynthesisUtterance("Huss!");
-            u.lang = "de-DE"; if (v) u.voice = v; u.rate = 1.05;
-            u.onstart = () => punch(k);
+            const u = new SpeechSynthesisUtterance(l.text);
+            u.lang = "de-DE"; u.voice = v;
+            u.rate = l.kind === "huss" ? 1.4 : .95; u.pitch = .8;
+            u.onstart = () => show(l);
             u.onend = u.onerror = resolve;
             speechSynthesis.speak(u);
-            setTimeout(resolve, 1400);
-          } catch (_) { punch(k); setTimeout(resolve, 420); }
+            setTimeout(resolve, 3500);
+          } catch (_) { show(l); setTimeout(resolve, 500); }
         });
-        await wait(120);
       }
       return;
     }
-    await silentHuss();
+    for (const l of lines) { if (!running) return; show(l); await wait(l.kind === "huss" ? 380 : 1500); }
   }
-  async function silentHuss() { for (let k = 0; k < 3; k++) { punch(k); await wait(480); } }
 
   async function run() {
-    if (running) { looping = false; try { tts?.stop(); speechSynthesis.cancel(); } catch (_) {} return; }
     running = true;
-    orb.classList.remove("idle");
-    statusEl.textContent = looping ? "Huss huss huss … (tippe zum Stoppen)" : "";
-    do {
-      await hussOnce();
-      await wait(looping ? 700 : 400);
-    } while (looping);
-    running = false;
-    reset();
-    orb.classList.add("idle");
-    statusEl.textContent = "Nochmal? Tippe auf den Kreis.";
+    playBtn.textContent = "■ Stopp";
+    startBass();
+    bassLevel(.22);
+    await perform(LINES);
+    while (looping && running) { bassLevel(.1); await perform(HUSS_ONLY); await wait(150); }
+    stop(true);
+  }
+  function stop(natural) {
+    running = false; looping = false;
+    loopBtn.setAttribute("aria-pressed", "false");
+    playBtn.textContent = "▶ Nochmal";
+    if (!natural) { try { tts?.stop(); speechSynthesis.cancel(); } catch (_) {} }
+    bassLevel(.08);
   }
 
-  orb.addEventListener("click", run);
-  $("play").addEventListener("click", () => { if (!running) run(); });
-  $("loop").addEventListener("click", (e) => {
+  playBtn.addEventListener("click", () => { if (running) stop(false); else run(); });
+  loopBtn.addEventListener("click", () => {
     looping = !looping;
-    e.currentTarget.setAttribute("aria-pressed", String(looping));
+    loopBtn.setAttribute("aria-pressed", String(looping));
     if (looping && !running) run();
   });
+  cv.addEventListener("click", () => { punch(); });
 
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (_) {}
   if (window.claude && typeof window.claude.use === "function") {
     window.claude.use("tts").then((t) => { tts = t; }).catch(() => {});
   }
+  // idle: he keeps training quietly until you press play
+  setInterval(() => { if (!running && !reduce) punch(true); }, 1400);
 })();
 </script>
