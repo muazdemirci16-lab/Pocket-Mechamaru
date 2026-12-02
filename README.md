@@ -15,3 +15,7 @@ Sprachen: Deutsch, English, Türkçe.
 ## Mechamaru-App (iPad, mit Sprache)
 
 `MechamaruAssistent.swiftpm` ist eine echte iPad-App ohne Eingabefeld: nur ein leuchtender Kreis. Du sprichst, der Kreis wächst mit deiner Stimme, Mechamaru denkt mit Claude und antwortet laut, und der Kreis bewegt sich mit seiner Stimme. Lange auf den Kreis drücken öffnet die Einstellungen. In Swift Playgrounds öffnen und auf ▶︎ tippen. Beim ersten Start einen eigenen API-Schlüssel von console.anthropic.com eingeben.
+
+## Roblox Battleground
+
+`roblox-battleground/` ist ein Battleground-Kampfspiel für Roblox mit eigenem Schwertkämpfer. Es wird ohne Roblox Studio gebaut und per Open Cloud API hochgeladen. Details stehen in `roblox-battleground/README.md`.
