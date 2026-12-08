@@ -23,3 +23,7 @@ Sprachen: Deutsch, English, Türkçe.
 ## Inkhead 3D (SwiftUI-App)
 
 `Inkhead3D.swiftpm` ist Inkhead als echte App in 3D (SwiftUI + SceneKit): Das Tintenfass und alle sechs Bosse sind 3D-Figuren mit Cartoon-Schattierung und schwarzen Tusche-Umrissen. Gekämpft wird in der Seitenansicht in 3D-Arenen; die Weltkarte mit den drei Inseln ist begehbar und die Kamera folgt von schräg oben. Steuerung mit Touch (Kreis + Tasten), Tastatur oder Gamecontroller. In Swift Playgrounds (iPad oder Mac) öffnen und auf ▶︎ tippen.
+
+## Inkhead 3D (Browser, realistisch)
+
+`inkhead3d.html` ist Inkhead in realistischem 3D (three.js) und läuft direkt im Browser, auch auf dem iPhone. Die erste Insel, die **Papierwiesen**, ist riesig (über einen Kilometer breit) und frei begehbar: Hügel, Wälder, ein schneebedeckter Berg, ein Tintensee und ein Dorf mit dem Tintenladen. Man läuft in der Verfolger-Kamera herum, mit Minikarte und Rennen. Brücken zur Kaffeeküste und zum Schreibtisch-Gipfel entstehen, sobald die Bosse der vorigen Insel besiegt sind. Die sechs Bosskämpfe finden in beleuchteten 3D-Arenen mit Schatten und Spiegelungen statt.
