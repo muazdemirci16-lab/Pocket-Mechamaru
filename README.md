@@ -33,6 +33,6 @@ Sprachen: Deutsch, English, Türkçe.
 - **Tutorial:** Beim ersten Start kämpfst du gegen Professor Plumps, einen leichten Übungsboss mit Lektionen in Textform (laufen, springen, schießen, zielen, Dash, ducken, parieren, Spezialangriff).
 - **Kämpfe:** Seitenansicht wie im Zeichentrickfilm, mit schwarzen Umrissen und Filmkorn. Die Bosse sind schneller und zäher, dazu Bildschirm-Blitze, Wackeln und mehr Effekte.
 - **Run & Gun:** Drei Lauf-Level (Wiesenlauf, Kaffeeklatsch-Rennen, Federkiel-Sprint) mit Plattformen, Tintenpfützen, Kanonen, fliegenden Papiervögeln, hüpfenden Zuckerwürfeln und je drei versteckten Münzen.
-- **Story:** Beim ersten Start erzählen vier kurze Seiten, wie König Klecks die Farben und Inkheads Schwester Tinta raubt.
-- **Level wählen:** Im Titelmenü und im Pausenmenü lässt sich jedes Level direkt starten, auch der Endboss König Klecks.
+- **Story:** Beim ersten Start erzählen vier kurze Seiten, wie Ink Evil die Farben und Inkheads Schwester Tinta raubt.
+- **Level wählen:** Im Titelmenü und im Pausenmenü lässt sich jedes Level direkt starten, auch der Endboss Ink Evil.
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse haben mehr Leben und greifen öfter an.
