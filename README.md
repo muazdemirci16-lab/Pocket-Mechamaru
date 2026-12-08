@@ -15,3 +15,7 @@ Sprachen: Deutsch, English, Türkçe.
 ## Mechamaru-App (iPad, mit Sprache)
 
 `MechamaruAssistent.swiftpm` ist eine echte iPad-App ohne Eingabefeld: nur ein leuchtender Kreis. Du sprichst, der Kreis wächst mit deiner Stimme, Mechamaru denkt mit Claude und antwortet laut, und der Kreis bewegt sich mit seiner Stimme. Lange auf den Kreis drücken öffnet die Einstellungen. In Swift Playgrounds öffnen und auf ▶︎ tippen. Beim ersten Start einen eigenen API-Schlüssel von console.anthropic.com eingeben.
+
+## Inkhead
+
+`inkhead.html` ist **Inkhead**, ein Boss-Kampf-Spiel im Zeichentrick-Stil der 1930er: Ein lebendes Tintenfass mit Feder kämpft auf drei Inseln gegen sechs eigene Bosse (Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge, Bleistift-Baron und König Klecks). Mit Weltkarte, Laden, Parieren, Spezialkarten und Noten. Läuft auf dem Handy (Steuerkreuz und Tasten) und mit Tastatur.
