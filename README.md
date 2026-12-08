@@ -28,7 +28,8 @@ Sprachen: Deutsch, English, Türkçe.
 
 `inkhead3d.html` ist Inkhead in 3D (three.js) und läuft direkt im Browser, auch auf dem iPhone.
 
-- **Insel:** Die erste Insel, die Papierwiesen, ist riesig. Die Kamera schaut wie eine Drohne gerade von oben. Auf der Insel gibt es nur den Joystick (ganz nach außen schieben = rennen); in einen leuchtenden Ring laufen startet den Kampf oder öffnet den Laden. Unterwegs gibt es Dorfbewohner, die mit dir reden, Markt, Felder, Windmühle, Schafe, Zeltlager, Boote und Vögel.
+- **Start:** Ein Theater mit roten Vorhängen, davor die beiden Tintenköpfe und darüber „Inkhead“. Ein Tipp irgendwo öffnet den Vorhang, und das Tutorial beginnt direkt auf der Bühne (mit der Frage: weitermachen oder überspringen).
+- **Insel:** Die erste Insel, die Papierwiesen, ist überschaubar. Die Kamera schaut wie eine Drohne gerade von oben. Auf der Insel gibt es nur den Joystick (ganz nach außen schieben = rennen); in einen leuchtenden Ring laufen startet den Kampf oder öffnet den Laden. Einige Dorfbewohner (mit Münze über dem Kopf) schenken dir Münzen für den Laden. Der Tintensee ist gesperrt, bis Radier-Rudi besiegt ist, und der Gipfel mit der Schatzkiste, bis Madame Krake besiegt ist.
 - **Tutorial:** Beim ersten Start kämpfst du gegen Professor Plumps, einen leichten Übungsboss mit Lektionen in Textform (laufen, springen, schießen, zielen, Dash, ducken, parieren, Spezialangriff).
 - **Kämpfe:** Seitenansicht wie im Zeichentrickfilm, mit schwarzen Umrissen und Filmkorn. Die Bosse sind schneller und zäher, dazu Bildschirm-Blitze, Wackeln und mehr Effekte.
 - **Run & Gun:** Drei Lauf-Level (Wiesenlauf, Kaffeeklatsch-Rennen, Federkiel-Sprint) mit Plattformen, Tintenpfützen, Kanonen, fliegenden Papiervögeln, hüpfenden Zuckerwürfeln und je drei versteckten Münzen.
