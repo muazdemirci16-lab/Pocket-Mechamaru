@@ -19,3 +19,7 @@ Sprachen: Deutsch, English, Türkçe.
 ## Inkhead
 
 `inkhead.html` ist **Inkhead**, ein Boss-Kampf-Spiel im Zeichentrick-Stil der 1930er: Ein lebendes Tintenfass mit Feder kämpft auf drei Inseln gegen sechs eigene Bosse (Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge, Bleistift-Baron und König Klecks). Mit Weltkarte, Laden, Parieren, Spezialkarten und Noten. Läuft auf dem Handy (Steuerkreuz und Tasten) und mit Tastatur.
+
+## Inkhead 3D (SwiftUI-App)
+
+`Inkhead3D.swiftpm` ist Inkhead als echte App in 3D (SwiftUI + SceneKit): Das Tintenfass und alle sechs Bosse sind 3D-Figuren mit Cartoon-Schattierung und schwarzen Tusche-Umrissen. Gekämpft wird in der Seitenansicht in 3D-Arenen; die Weltkarte mit den drei Inseln ist begehbar und die Kamera folgt von schräg oben. Steuerung mit Touch (Kreis + Tasten), Tastatur oder Gamecontroller. In Swift Playgrounds (iPad oder Mac) öffnen und auf ▶︎ tippen.
