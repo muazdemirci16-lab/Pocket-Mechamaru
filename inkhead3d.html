@@ -27,6 +27,7 @@ body{font:16px/1.4 Bitter,Georgia,serif;color:var(--paper)}
 .cardm{width:20px;height:30px;border:2.5px solid var(--ink);border-radius:3px;background:#3a2b20;position:relative;overflow:hidden}
 .cardm i{position:absolute;left:0;right:0;bottom:0;background:var(--red)}
 .cardm.full i{background:var(--paper)}
+#goal{top:max(44px,calc(env(safe-area-inset-top) + 36px));left:max(16px,env(safe-area-inset-left));font:800 15px Bitter;color:var(--paper);text-shadow:2px 2px 0 var(--ink);background:rgba(29,23,18,.55);border-radius:10px;padding:4px 10px}
 #coins{top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));font:800 20px Bitter;text-shadow:2px 2px 0 var(--ink)}
 #mini{top:max(10px,env(safe-area-inset-top));right:max(70px,calc(env(safe-area-inset-right) + 70px));width:150px;height:150px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.5)}
 #banner{inset:0;display:grid;place-items:center;text-align:center;padding:0 5vw}
@@ -94,7 +95,7 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 <div id="stage"></div><div id="film"></div><div id="grain"></div><div id="flash"></div>
 <div id="hud" class="ov" hidden><div id="hp">HP 3</div><div id="cardsBox" style="display:flex;gap:4px"></div><div id="rgc" hidden></div></div>
 <div id="tut" class="ov" hidden><small id="tutN"></small><span id="tutT"></span></div>
-<div id="coins" class="ov" hidden></div>
+<div id="coins" class="ov" hidden></div><div id="goal" class="ov" hidden></div>
 <canvas id="mini" class="ov" width="300" height="300" hidden></canvas>
 <div id="banner" class="ov" hidden><div><b id="bannerT"></b><small id="bannerS"></small></div></div>
 <div id="prompt" class="ov" hidden></div><div id="say" class="ov" hidden></div>
@@ -121,7 +122,7 @@ const V=new THREE.Vector3();
 
 /* ---------- save ---------- */
 const SKEY='inkhead3d-v2';
-let S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:10,pz:165,rgc:{},tut:0,gifts:{},chest:0};
+let S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.beaten)S=Object.assign(S,s)}catch(e){}
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 
@@ -264,8 +265,8 @@ function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf
 function fbm(x,z,o=5){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,z*f);f*=2.03;a*=.5}return s}
 const gauss=(x,z,cx,cz,s)=>{const dx=x-cx,dz=z-cz;return Math.exp(-(dx*dx+dz*dz)/(2*s*s))};
 const ISL=[{x:0,z:0,R:270,name:'Papierwiesen'},{x:60,z:-560,R:180,name:'Kaffeeküste'},{x:360,z:-800,R:180,name:'Schreibtisch-Gipfel'}];
-const LOC=[{id:'laden',x:30,z:140,isl:0,fh:7,s:20},{id:'rudi',x:-150,z:30,isl:0,fh:9,s:30},{id:'krake',x:115,z:35,isl:0,fh:2.6,s:14},
- {id:'tut',x:-25,z:175,isl:0,fh:6,s:12},{id:'lauf1',x:-80,z:105,isl:0,fh:8,s:16},{id:'lauf2',x:90,z:-620,isl:1,fh:6,s:16},{id:'lauf3',x:410,z:-740,isl:2,fh:8,s:16},
+const LOC=[{id:'laden',x:30,z:140,isl:0,fh:7,s:20},{id:'rudi',x:-65,z:100,isl:0,fh:9,s:26},{id:'krake',x:115,z:35,isl:0,fh:2.6,s:14},
+ {id:'tut',x:-25,z:175,isl:0,fh:6,s:12},{id:'lauf1',x:-100,z:45,isl:0,fh:8,s:16},{id:'lauf2',x:90,z:-620,isl:1,fh:6,s:16},{id:'lauf3',x:410,z:-740,isl:2,fh:8,s:16},
  {id:'bohne',x:0,z:-550,isl:1,fh:6,s:28},{id:'zucker',x:120,z:-575,isl:1,fh:6,s:28},{id:'baron',x:320,z:-780,isl:2,fh:8,s:28},{id:'klecks',x:430,z:-850,isl:2,fh:10,s:32}];
 const LID=id=>LOC.find(L=>L.id==id);
 // places on the first island that stay closed until a boss is beaten
@@ -288,7 +289,7 @@ function coastPoint(a,b){const dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);let las
 const BR=[[0,1],[1,2]].map(([i,j])=>{const A=coastPoint(ISL[i],ISL[j]),B=coastPoint(ISL[j],ISL[i]),dx=B[0]-A[0],dz=B[1]-A[1],L=Math.hypot(dx,dz);
  return{x1:A[0]-dx/L*8,z1:A[1]-dz/L*8,x2:B[0]+dx/L*8,z2:B[1]+dz/L*8,h1:Math.max(2,terrainH(A[0],A[1])),h2:Math.max(2,terrainH(B[0],B[1])),to:j}});
 function bridgeY(b,t){return lerp(b.h1,b.h2,t)+3+5*Math.sin(Math.PI*clamp(t,0,1))}
-const PATHS=[[10,130,-25,175],[10,130,-80,105],[-80,105,-150,30],[10,130,115,35],[10,130,BR[0].x1,BR[0].z1],[BR[0].x2,BR[0].z2,0,-550],[0,-550,120,-575],[120,-575,90,-620],[120,-575,BR[1].x1,BR[1].z1],[BR[1].x2,BR[1].z2,320,-780],[320,-780,430,-850],[320,-780,410,-740]];
+const PATHS=[[10,130,-25,175],[10,130,-65,100],[-65,100,-100,45],[10,130,115,35],[10,130,BR[0].x1,BR[0].z1],[BR[0].x2,BR[0].z2,0,-550],[0,-550,120,-575],[120,-575,90,-620],[120,-575,BR[1].x1,BR[1].z1],[BR[1].x2,BR[1].z2,320,-780],[320,-780,430,-850],[320,-780,410,-740]];
 function segDist(x,z,x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,k=clamp(((x-x1)*dx+(z-z1)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-x1-dx*k,z-z1-dz*k)}
 function pathDist(x,z){let d=1e9;for(const p of PATHS)d=Math.min(d,segDist(x,z,p[0],p[1],p[2],p[3])+fbm(x*.05,z*.05,2)*4);return d}
 
@@ -341,7 +342,7 @@ function makeNPC(kind,col,hat){const g=new THREE.Group(),b=new THREE.Group();g.a
 function sheepMesh(){const g=new THREE.Group();add(g,new THREE.IcosahedronGeometry(.55,1),new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:1,flatShading:true}),[0,.75,0],{s:[1,.85,1.3]});add(g,G.S(.22,12,10),M(0x1d1712,.6),[0,.85,.7],{s:[1,1,1.2]});for(const[x,z]of[[-.25,.35],[.25,.35],[-.25,-.35],[.25,-.35]])add(g,G.Cy(.05,.05,.45,6),M(0x1d1712,.6),[x,.22,z]);g.scale.setScalar(2.8);return g}
 function buildLife(sc){const g=new THREE.Group();sc.add(g);W.life=g;W.npcs=[];W.animals=[];W.birds=[];W.boats=[];
  const rr=seeded(5);
- const homes=[[10,130,42,18],[-25,175,12,3],[-150,30,22,5],[-80,105,14,3],[0,-550,22,5],[120,-575,22,4],[320,-780,22,4],[430,-850,18,3]];
+ const homes=[[10,130,42,18],[-25,175,12,3],[-65,100,20,5],[-100,45,14,3],[0,-550,22,5],[120,-575,22,4],[320,-780,22,4],[430,-850,18,3]];
  for(const f of FIELDS)homes.push([f.x,f.z,Math.max(f.w,f.d)/2+4,2]);
  for(const[hx,hz,hr,n]of homes)for(let i=0;i<n;i++){const kind=Math.floor(rr()*4),col=NPCC[Math.floor(rr()*NPCC.length)],hat=rr()<.6?NPCC[Math.floor(rr()*NPCC.length)]:0;const o=makeNPC(kind,col,hat);
   let x=hx,z=hz;for(let k=0;k<20;k++){const a=rr()*TAU,r=rr()*hr;x=hx+Math.cos(a)*r;z=hz+Math.sin(a)*r;if(terrainH(x,z)>2.6)break}
@@ -446,9 +447,9 @@ function buildWorld(){
  // hero + camera
  W.hero=makeHero();W.hero.root.scale.setScalar(3);sc.add(W.hero.root);
  water.userData.keep=1;toonify(sc);toonify(W.hero.root,.06);toonify(W.locGroup,.12);toonify(W.bridges,.1);
- W.cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.3,6000);W.cam.up.set(0,0,-1);
+ W.cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.3,6000);
  W.p={x:S.px,z:S.pz,y:0,vy:0,head:Math.PI,run:0,speed:0,gr:true};
- if(groundAt(W.p.x,W.p.z)<0){W.p.x=10;W.p.z=165}
+ if(groundAt(W.p.x,W.p.z)<0){W.p.x=8;W.p.z=150}
  W.p.y=groundAt(W.p.x,W.p.z);camYaw=0;
  W.grass=null;W.grassAt=null;grassAround(sc);
  W.mini=miniBase();
@@ -542,22 +543,32 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),n=300;g.clearRect(0,0
  g.fillStyle='#efe1bf';g.font='bold 22px Bitter';g.textAlign='center';g.fillText('N',n/2,24)}
 
 let near=null,stepT=0;
+function nextGoal(){const p=W.p;let best=null,bd=1e9;for(const L of LOC){const d=BOSS[L.id];if(!d||d.rg||d.tut||S.beaten[L.id]||!locOpen(L))continue;const dd=Math.hypot(L.x-p.x,L.z-p.z);if(dd<bd){bd=dd;best=L}}
+ if(!best)for(const b of BR)if(islOpen(b.to)){const L=LOC.find(l=>l.isl==b.to&&!S.beaten[l.id]&&BOSS[l.id]&&!BOSS[l.id].rg);if(L){best=L;bd=Math.hypot(L.x-p.x,L.z-p.z)}}
+ return best?{L:best,d:bd}:null}
+function updGoal(dt){if(!W.arrow){const sh=new THREE.Shape();sh.moveTo(0,2.2);sh.lineTo(1.5,0);sh.lineTo(.5,0);sh.lineTo(.5,-1.6);sh.lineTo(-.5,-1.6);sh.lineTo(-.5,0);sh.lineTo(-1.5,0);sh.closePath();
+  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xffd84a,emissive:0xff9a20,emissiveIntensity:.9,roughness:.4}));m.rotation.x=-Math.PI/2;W.arrow=new THREE.Group();W.arrow.add(m);W.scene.add(W.arrow)}
+ const g=nextGoal(),p=W.p,el=$('goal');
+ if(!g){W.arrow.visible=false;el.hidden=true;return}
+ el.hidden=false;el.textContent='Nächster Boss: '+BOSS[g.L.id].name+' · '+Math.round(g.d)+' m';
+ W.arrow.visible=g.d>16;const a=Math.atan2(g.L.x-p.x,g.L.z-p.z),r=5+Math.sin(W.t*5)*.6;W.arrow.position.set(p.x+Math.sin(a)*r,groundAt(p.x+Math.sin(a)*r,p.z+Math.cos(a)*r)+.4,p.z+Math.cos(a)*r);W.arrow.rotation.y=a+Math.PI}
 function updWorld(dt){const p=W.p;
  let ix=stickX||((K.right?1:0)-(K.left?1:0)),iz=stickY||((K.down?1:0)-(K.up?1:0));const im=Math.min(1,Math.hypot(ix,iz));
  const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),rx=-fz,rz=fx;
  let mx=fx*(-iz)+rx*ix,mz=fz*(-iz)+rz*ix;const mm=Math.hypot(mx,mz);
- const sprint=K.dash||(stickX||stickY?im>.93:false),sp=(sprint?26:14)*im;
+ const sprint=K.dash||(stickX||stickY?im>.95:false),sp=(sprint?13:7.5)*im;
  if(mm>.05){mx/=mm;mz/=mm;const nx=p.x+mx*sp*dt,nz=p.z+mz*sp*dt,gh=groundAt(nx,nz);
   const okAt=(x,z)=>groundAt(x,z)>-.8&&!blockedAt(x,z);if(gh-p.y<3.5&&okAt(nx,nz)){p.x=nx;p.z=nz}else if(okAt(nx,p.z)){p.x=nx}else if(okAt(p.x,nz)){p.z=nz}
   const target=Math.atan2(mx,mz);let d=target-p.head;d=Math.atan2(Math.sin(d),Math.cos(d));p.head+=d*Math.min(1,dt*10);
-  p.run+=dt*(sprint?16:11);stepT-=dt;if(stepT<=0&&p.gr){stepT=sprint?.2:.3;sfx('step')}}
+  p.run+=dt*(sprint?13:9);stepT-=dt;if(stepT<=0&&p.gr){stepT=sprint?.2:.3;sfx('step')}}
  p.speed=sp*(mm>.05?1:0);
  const gnd=groundAt(p.x,p.z);
  if(E.jump&&p.gr&&!touch){p.vy=12;p.gr=false;sfx('jump')}
  if(!p.gr||p.y>gnd+.05){p.vy-=30*dt;p.y+=p.vy*dt;if(p.y<=gnd){p.y=gnd;p.vy=0;p.gr=true}else p.gr=false}else{p.y=gnd;p.vy=0;p.gr=true}
  W.hero.root.position.set(p.x,p.y,p.z);poseWalk(W.hero,p.head,p.run,p.speed,!p.gr);
  // camera
- const z=W.zoom||1;V.set(p.x,p.y+38*z,p.z);if(W.cam.position.distanceTo(V)>40)W.cam.position.copy(V);else W.cam.position.lerp(V,Math.min(1,dt*8));W.cam.lookAt(W.cam.position.x,W.cam.position.y-10,W.cam.position.z);
+ const z=W.zoom||1;V.set(p.x,p.y+24*z,p.z+19*z);V.y=Math.max(V.y,terrainH(V.x,V.z)+6);if(W.cam.position.distanceTo(V)>40)W.cam.position.copy(V);else W.cam.position.lerp(V,Math.min(1,dt*6));W.cam.lookAt(W.cam.position.x,W.cam.position.y-24*z,W.cam.position.z-19*z);
+ updGoal(dt);
  W.sun.position.set(p.x+W.sunDir.x*200,p.y+W.sunDir.y*200,p.z+W.sunDir.z*200);W.sun.target.position.set(p.x,p.y,p.z);
  W.water.material.normalMap.offset.set(W.t*.004,W.t*.003);
  for(const c of W.clouds){c.position.x+=dt*3;if(c.position.x>1800)c.position.x=-1800}
@@ -988,7 +999,7 @@ function showPanel(html,acts){card.innerHTML=html;pActs=acts||{};panel.hidden=fa
 const hidePanel=()=>{panel.hidden=true};
 function markSel(){[...card.querySelectorAll('.b:not(:disabled)')].forEach((b,i)=>b.classList.toggle('sel',i==pSel&&!touch))}
 function panelKeys(){const bs=[...card.querySelectorAll('.b:not(:disabled)')];if(!bs.length)return;if(E.right||E.down){pSel=(pSel+1)%bs.length;markSel()}if(E.left||E.up){pSel=(pSel-1+bs.length)%bs.length;markSel()}if(E.jump||E.act)bs[Math.min(pSel,bs.length-1)].click()}
-function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}$('dashBtn').textContent=w?'Rennen':'Dash';$('ctl').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
+function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}$('dashBtn').textContent=w?'Rennen':'Dash';$('ctl').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
 function toWorld(){mode='world';F=null;hidePanel();mTempo=.24;setUI()}
 function startFight(id){new Fight(id);mode='fight';hidePanel();mTempo=.18;lastHud='';setUI()}
 const WEP={klecks:{name:'Klecks-Spritzer',desc:'Schnelle Tintentropfen mit großer Reichweite.',price:0},streu:{name:'Streufeder',desc:'Drei Tropfen im Fächer. Stark aus der Nähe, kurze Reichweite.',price:2},such:{name:'Suchfeder',desc:'Die Tropfen finden ihr Ziel von selbst, sind aber schwächer.',price:3},herz:{name:'Extra-Herz',desc:'Talisman: ein Leben mehr, dafür 15 % weniger Schaden.',price:3,charm:1}};
@@ -997,7 +1008,7 @@ function helpHtml(){return touch?`<p class="small" style="margin-top:1em"><b>Auf
 function title(){mode='title';F=null;hidePanel();setUI();T.go=false;T.done=false;T.open=.16;T.buddy.root.visible=true;T.buddy.root.scale.setScalar(1.35);T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.rotation.y=0;T.hero.root.position.x=-1.25;fitTitle();$('titleOv').hidden=false;$('titleOv').classList.remove('out')}
 function startCurtain(){if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
 addEventListener('pointerdown',startCurtain);addEventListener('keydown',startCurtain);
-function newGame(){S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:10,pz:165,rgc:{},tut:0,gifts:{},chest:0};IH.S=S;persist();W.p.x=10;W.p.z=165;W.p.y=groundAt(10,165);refreshWorld();title()}
+function newGame(){S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0};IH.S=S;persist();W.p.x=8;W.p.z=150;W.p.y=groundAt(8,150);refreshWorld();title()}
 function afterCurtain(){$('titleOv').hidden=true;
  if(!S.tut){startFight('tut');flash('#fff',.5);showPanel(`<h2>Willkommen auf der Bühne!</h2><p>Professor Plumps zeigt dir jetzt Schritt für Schritt, wie man kämpft: laufen, springen, schießen, ducken, Dash, parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Weitermachen</button><button class="b alt" data-a="skip">Überspringen</button></div>`,{go:()=>{hidePanel();setUI()},skip:()=>{S.tut=1;persist();toWorld()}});setUI()}
  else showPanel(`<h2>Inkhead</h2><p><strong>König Klecks hat alle Farben der Welt aufgesaugt.</strong> Hilf Inkhead, sie zurückzuholen!</p><div class="row"><button class="b" data-a="play">Weiterspielen</button><button class="b alt" data-a="tut">Tutorial</button><button class="b alt" data-a="new">Neues Spiel</button></div>${helpHtml()}`,
