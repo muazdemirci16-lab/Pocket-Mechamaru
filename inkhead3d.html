@@ -32,6 +32,8 @@ body{font:16px/1.4 Bitter,Georgia,serif;color:var(--paper)}
 #mini{top:max(10px,env(safe-area-inset-top));right:max(70px,calc(env(safe-area-inset-right) + 70px));width:150px;height:150px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.5)}
 #banner{inset:0;display:grid;place-items:center;text-align:center;padding:0 5vw}
 #banner b{display:block;font:400 clamp(38px,8vw,80px)/1 Limelight,serif;color:#ffd84a;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--ink)}
+#banner b.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(0)}}
 #banner small{display:block;font:800 clamp(16px,2.6vw,24px) Bitter;text-shadow:2px 2px 0 var(--ink);margin-top:8px}
 #prompt{left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:9px 18px;font:800 17px Bitter;white-space:nowrap;box-shadow:4px 4px 0 #000}
 body.touch #prompt{bottom:auto;top:max(14px,env(safe-area-inset-top))}
@@ -301,7 +303,7 @@ const BOSS={rudi:{name:'Radier-Rudi',sub:'der Radiergummi-Rüpel',isl:0,arena:'w
  zucker:{name:'Die Zucker-Zwillinge',sub:'Krümel & Kristall',isl:1,arena:'kueche',hp:1800,par:110,ph:[.5,.2],col:0xe9e4da},
  baron:{name:'Bleistift-Baron',sub:'General der spitzen Feder',isl:2,arena:'schreibtisch',hp:1850,par:115,ph:[.55,.25],col:0xe8b93a},
  klecks:{name:'König Klecks',sub:'Herrscher über alle Farben',isl:2,arena:'thron',hp:2600,par:140,ph:[.65,.3],col:0x2a2140},
- tut:{name:'Professor Plumps',sub:'der gutmütige Übungs-Klecks',isl:0,arena:'buehne',hp:520,par:150,ph:[.5],col:0xb08a5a,tut:1},
+ tut:{name:'Professor Plumps',sub:'der gutmütige Übungs-Klecks',isl:0,arena:'buehne',hp:400,par:150,ph:[.5],col:0xb08a5a,tut:1},
  lauf1:{name:'Wiesenlauf',sub:'Run & Gun durch die Papierwiesen',isl:0,arena:'wiese',len:140,par:70,col:0x3f9a3f,rg:1,diff:1,foes:['blob','flyer','blob','turret']},
  lauf2:{name:'Kaffeeklatsch-Rennen',sub:'Run & Gun durchs Café',isl:1,arena:'cafe',len:160,par:80,col:0xd07a30,rg:1,diff:1.2,foes:['blob','hopper','flyer','hopper']},
  lauf3:{name:'Federkiel-Sprint',sub:'Run & Gun über den Schreibtisch',isl:2,arena:'schreibtisch',len:180,par:90,col:0x3a6ac8,rg:1,diff:1.4,foes:['hopper','flyer','blob','flyer'],rain:1}};
@@ -806,15 +808,14 @@ function arena(sc,a,L=0){const ground=(mat,w=80+L,d=62)=>{if(L&&mat.map)mat.map.
   for(let i=0;i<16;i++){const l=.8+(i*29%60)/40;add(sc,G.Cap(.18,l),M(0x0d0a14,.1),[i*1.3-10,9.5-l/2,-3])}}}
 
 const TUT=[
- {k:'move',kb:'Lauf mit ← und → hin und her.',tc:'Schieb den Kreis nach links und rechts, um zu laufen.',done:f=>f.tMove>1.2},
- {k:'jump',kb:'Spring mit Z. Länger drücken = höher springen.',tc:'Tipp auf „Springen“. Länger drücken = höher springen.',done:f=>f.jumps>=2},
- {k:'shoot',kb:'Halte X gedrückt und schieß auf Professor Plumps!',tc:'Inkhead schießt von selbst („Feuer“ schaltet das an und aus). Triff Professor Plumps!',done:f=>f.hitsT>=20},
- {k:'aim',kb:'Halte ↑ zusammen mit X: So schießt du nach oben. Mit C bleibst du stehen und zielst schräg.',tc:'Schieb den Kreis nach oben: Jetzt schießt du nach oben.',done:f=>f.upShots>=10},
- {k:'dash',kb:'Shift ist der Dash: ein blitzschneller Satz nach vorn, auch in der Luft. Probier ihn zweimal.',tc:'„Dash“ lässt dich blitzschnell nach vorn sausen, auch in der Luft. Probier es zweimal.',done:f=>f.dashes>=2},
- {k:'duck',kb:'Achtung, Tropfen! Duck dich mit ↓ darunter durch.',tc:'Achtung, Tropfen! Schieb den Kreis nach unten, um dich zu ducken.',done:f=>f.duckOk>=2},
- {k:'parry',kb:'Pinke Sachen kannst du parieren: Spring hoch und drück in der Luft nochmal Z, wenn du das Pinke berührst!',tc:'Pinke Sachen kannst du parieren: Spring und tipp in der Luft nochmal auf „Springen“, wenn du das Pinke berührst!',done:f=>f.parries>=1},
- {k:'ex',kb:'Treffer und Paraden füllen die Karten oben links. Drück V für einen Spezialschuss!',tc:'Treffer und Paraden füllen die Karten oben links. Tipp auf „EX“ für einen Spezialschuss!',done:f=>f.exUsed>=1},
- {k:'fight',kb:'Jetzt im Ernst: Besiege Professor Plumps! Mit 5 vollen Karten gibt es die Tintenflut.',tc:'Jetzt im Ernst: Besiege Professor Plumps! Mit 5 vollen Karten gibt es die Tintenflut.',done:()=>false}];
+ {k:'move',kb:'Lauf mit ← → und spring mit Z!',tc:'Schieb den Kreis zum Laufen und tipp auf „Springen“!',done:f=>f.tMove>.5&&f.jumps>=1},
+ {k:'shoot',kb:'Halte X und schieß auf Professor Plumps! Mit ↑ schießt du nach oben.',tc:'Inkhead schießt von selbst. Triff Professor Plumps! Kreis nach oben = nach oben schießen.',done:f=>f.hitsT>=8},
+ {k:'dash',kb:'Shift = Dash: ein blitzschneller Satz nach vorn. Probier es!',tc:'„Dash“ = ein blitzschneller Satz nach vorn. Probier es!',done:f=>f.dashes>=1},
+ {k:'hop',kb:'Achtung, er springt auf dich! Lauf weg oder dash unter ihm durch.',tc:'Achtung, er springt auf dich! Lauf weg oder dash unter ihm durch.',done:f=>f.hopsDodged>=1},
+ {k:'duck',kb:'Tropfen! Duck dich mit ↓ darunter durch.',tc:'Tropfen! Kreis nach unten = ducken.',done:f=>f.duckOk>=1},
+ {k:'parry',kb:'Pinkes kannst du parieren: Spring und drück in der Luft nochmal Z, wenn du es berührst!',tc:'Pinkes kannst du parieren: Spring und tipp in der Luft nochmal „Springen“, wenn du es berührst!',done:f=>f.parries>=1},
+ {k:'ex',kb:'Volle Karten oben links = Spezialschuss mit V!',tc:'Volle Karten oben links = Spezialschuss mit „EX“!',done:f=>f.exUsed>=1},
+ {k:'fight',kb:'Jetzt im Ernst: Besiege Professor Plumps!',tc:'Jetzt im Ernst: Besiege Professor Plumps!',done:()=>false}];
 class Plumps extends Boss{constructor(f){super(f,'tut');this.x=5.2;this.c=2;this.n=0;this.w=3;const b=this.b=new THREE.Group();this.root.add(b);
   const ink=new THREE.MeshPhysicalMaterial({color:0x3a3070,roughness:.2,clearcoat:.8});
   for(const d of[-1,1]){limb(b,[d*.45,.5,0],[d*.6,.1,0],.12);shoe(b,d*.62,.1,.15)}
@@ -825,18 +826,21 @@ class Plumps extends Boss{constructor(f){super(f,'tut');this.x=5.2;this.c=2;this
   add(b,G.Cap(.09,.4),0xf3e8cf,[-.22,1.6,1.2],{r:[0,0,1.3]});add(b,G.Cap(.09,.4),0xf3e8cf,[.22,1.6,1.2],{r:[0,0,-1.3]});
   add(b,G.B(1.3,.1,1.3),M(0x1d1712,.6),[0,3.32,0],{r:[0,.6,0]});add(b,G.Cy(.42,.47,.3,16),M(0x1d1712,.6),[0,3.15,0]);add(b,G.Cy(.02,.02,.6,6),M(0xd8a640,.3,1),[.45,3.05,.45]);
   [this.aL,this.aR]=this.arms(b,1.2,1.7,1,.11);add(this.aL,G.Cy(.035,.035,1.6,6),M(0x8a5a32,.6),[-.9,-.4,.2],{r:[0,0,.9]})}
- update(dt){const f=this.f,k=(TUT[f.step]||{}).k;this.arm-=dt;this.c-=dt;
+ update(dt){const f=this.f,k=(TUT[f.step]||{}).k,dir=Math.sign(f.px-this.x)||-1,mx=this.x+dir*1;this.arm-=dt;this.c-=dt;
+  if(this.hop){this.stepHop(dt,()=>{if(f.inv<=0)f.hopsDodged++;for(const d of[-1,1])f.shoot('crumb',this.x+d*1.2,.2,d*4,0,{r:.18,spin:-d*8})});return}
+  this.sq+=(1-this.sq)*dt*8;
+  this.hp2=(this.hp2??(k=='hop'?.8:4))-dt;
+  if(k!='move'&&k!='parry'&&k!='ex'&&this.hp2<=0){this.hp2=k=='hop'?2.6:k=='fight'?(this.phase?3:4):5.5;this.startHop(1.05,4.6,-6.5,6.5);this.arm=.4;return}
   this.v=(this.v??1.5)-dt;
-  if(['move','jump','shoot','aim','ex'].includes(k)&&this.v<=0){this.n++;this.v=k=='move'?2.4:2;this.arm=.3;sfx('spit');
-   if(this.n%3==0)f.lob('crumb',this.x-1,2.6,clamp(f.px+rnd(-1,1),-7,3),1.2,{r:.22,spin:6});
-   else{const a=f.angleTo(this.x-1,1.9);f.shoot('ink',this.x-1,1.9,Math.cos(a)*4.2,Math.sin(a)*4.2,{r:.2})}}
-  if((k=='jump'||k=='dash')&&(this.w2=(this.w2??2.5)-dt)<=0){this.w2=3.2;f.hazard('inkwave',this.x-1.6,0,.73,.55,3.4,-4.2);sfx('splash')}
-  if(k=='duck'&&this.c<=0){this.c=1.6;f.shoot('ink',this.x-1,.95,-5,0,{r:.2});f.es[f.es.length-1].tduck=1;this.arm=.3;sfx('spit')}
-  if(k=='parry'&&this.c<=0){this.c=2.4;f.shoot('ink',clamp(f.px+rnd(-.5,1.5),-6,3),8.5,0,-2.2,{r:.25,pink:true})}
-  if(k=='fight'){if(this.c<=0){this.n++;this.c=this.phase?1.4:1.8;if(this.n%3==0)f.lob('crumb',this.x-1,2.5,clamp(f.px,-7,3),1.1,{r:.22,pink:true,spin:6});else{const a=f.angleTo(this.x-1,1.9);f.shoot('ink',this.x-1,1.9,Math.cos(a)*4.8,Math.sin(a)*4.8,{r:.2})}this.arm=.3;sfx('spit')}
-   if(this.phase>0){this.w-=dt;if(this.w<=0){this.w=3.4;f.hazard('inkwave',this.x-1.6,0,.73,.6,3.2,-4.6);sfx('splash')}}}}
- hits(){return[{x:this.x,y:1.55,r:1.25}]}
- sync(){const t=this.f.t;this.root.position.set(this.x,0,0);this.b.scale.set(1+Math.sin(t*3)*.02,1-Math.sin(t*3)*.02,1);this.aL.rotation.z=this.arm>0?-1.8:Math.sin(t*2)*.3;this.aR.rotation.z=-Math.sin(t*2)*.2}}
+  if(['move','shoot','dash','ex'].includes(k)&&this.v<=0){this.n++;this.v=2.2;this.arm=.3;sfx('spit');
+   if(this.n%3==0)f.lob('crumb',mx,2.6,clamp(f.px+rnd(-1,1),-7,7),1.2,{r:.22,spin:6});
+   else{const a=f.angleTo(mx,1.9);f.shoot('ink',mx,1.9,Math.cos(a)*4.2,Math.sin(a)*4.2,{r:.2})}}
+  if(k=='duck'&&this.c<=0){this.c=1.6;f.shoot('ink',mx,.95,dir*5,0,{r:.2});f.es[f.es.length-1].tduck=dir;this.arm=.3;sfx('spit')}
+  if(k=='parry'&&this.c<=0){this.c=2;f.shoot('ink',clamp(f.px+rnd(-1,1),-6,6),8.5,0,-2.2,{r:.25,pink:true})}
+  if(k=='fight'){if(this.c<=0){this.n++;this.c=this.phase?1.4:1.8;if(this.n%3==0)f.lob('crumb',mx,2.5,clamp(f.px,-7,7),1.1,{r:.22,pink:true,spin:6});else{const a=f.angleTo(mx,1.9);f.shoot('ink',mx,1.9,Math.cos(a)*4.8,Math.sin(a)*4.8,{r:.2})}this.arm=.3;sfx('spit')}
+   if(this.phase>0){this.w-=dt;if(this.w<=0){this.w=3.4;f.hazard('inkwave',dir<0?this.x-1.6:this.x+.9,0,.73,.6,3.2,dir*4.6);sfx('splash')}}}}
+ hits(){return[{x:this.x,y:this.y+1.55,r:1.25}]}
+ sync(){const t=this.f.t;this.root.position.set(this.x,this.y,0);this.b.scale.set((1+Math.sin(t*3)*.02)*(2-this.sq),(1-Math.sin(t*3)*.02)*this.sq,1);this.aL.rotation.z=this.arm>0?-1.8:Math.sin(t*2)*.3;this.aR.rotation.z=-Math.sin(t*2)*.2}}
 BOSSCLS.tut=Plumps;
 function foeMesh(type,pink){const n=new THREE.Group();
  if(type=='blob'){add(n,G.S(.42,24,16),pink?M(0xff5fa8,.3):inkMat,[0,.42,0],{s:[1,.9,.9]});makeEye(n,[-.15,.52,.3],.13);makeEye(n,[.1,.52,.33],.13);add(n,G.Cy(.18,.2,.1,12),M(0xc8362b,.6),[0,.84,0])}
@@ -847,8 +851,8 @@ function foeMesh(type,pink){const n=new THREE.Group();
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 class Fight{
  constructor(id){F=this;this.id=id;this.d=BOSS[id];this.lv=this.d.rg?this.d:null;this.tut=!!this.d.tut;this.aggro=this.tut?1:1.2;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
-  this.t=0;this.intro=2.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
-  Object.assign(this,{tMove:0,jumps:0,hitsT:0,upShots:0,dashes:0,duckOk:0,step:0,stepOk:0,plats:[],foes:[],coinsL:[],got:[],puddles:[],kills:0,spT:2,rainT:3});
+  this.t=0;this.intro=3.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
+  Object.assign(this,{hopsDodged:0,tMove:0,jumps:0,hitsT:0,upShots:0,dashes:0,duckOk:0,step:0,stepOk:0,plats:[],foes:[],coinsL:[],got:[],puddles:[],kills:0,spT:2,rainT:3});
   this.heart=S.charm=='herz';Object.assign(this,{px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:this.heart?4:3});
   arena(this.scene,this.d.arena,this.lv?this.lv.len:0);
   this.cam=new THREE.PerspectiveCamera(16,innerWidth/innerHeight,.5,6000);this.fitCam();
@@ -920,7 +924,7 @@ class Fight{
   this.updPlayer(dt);const b=this.boss,L=this.lv;
   if(b){if(this.intro<=0&&!this.ko&&b.hp>0)b.update(dt*this.aggro);b.flash-=dt}
   this.shake=Math.max(0,this.shake-dt*.7);
-  if(this.tut&&this.intro<=0&&!this.ko){const st=TUT[this.step];if(this.stepOk>0){this.stepOk-=dt;if(this.stepOk<=0)this.step=Math.min(TUT.length-1,this.step+1)}else if(st.done(this)){this.stepOk=1.1;sfx('coin')}if(TUT[this.step].k=='ex'&&this.cards<1&&!this.exUsed)this.cards=1.2}
+  if(this.tut&&this.intro<=0&&!this.ko){const st=TUT[this.step];if(this.stepOk>0){this.stepOk-=dt;if(this.stepOk<=0)this.step=Math.min(TUT.length-1,this.step+1)}else if(st.done(this)){this.stepOk=.6;sfx('coin')}if(TUT[this.step].k=='ex'&&this.cards<1&&!this.exUsed)this.cards=1.2}
   if(L){this.camX+=(clamp(this.px+2.2,0,L.len-2)-this.camX)*Math.min(1,dt*4);
    if(this.intro<=0&&!this.ko){this.spT-=dt;if(this.spT<=0&&this.camX<L.len-12){const t=L.foes[Math.floor(rnd(0,L.foes.length))];if(t!='turret'){const f=this.addFoe(t,this.camX+this.halfW+1.5,t=='flyer'?rnd(2.6,5.4):0)}this.spT=rnd(1.2,2.2)/L.diff}
     if(L.rain){this.rainT-=dt;if(this.rainT<=0){this.rainT=rnd(1.4,2.2);const cx=this.camX+rnd(-5,7);this.warnGround(cx,.73,.75,()=>this.shoot('pdown',cx,9.5,0,-15.8,{r:.2,ground:true}))}}
@@ -942,7 +946,7 @@ class Fight{
    for(const mo of this.mobs)if(Math.abs(mo.x-fl.x)<.9)mo.hp=0;for(const o of foes)if(Math.abs(o.x-fl.x)<1)o.hp=0;if(Math.abs(fl.x-cx)>HW+3){this.scene.remove(fl.m);this.flood=null}}
   for(const e of this.es){e.vy-=e.g*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;e.rot+=e.spin*dt;e.life-=dt;
    if(e.ground&&e.y-e.r<=0&&!e.dead){e.dead=true;e.land&&e.land(e);this.burst(e.x,.08,6,e.pink?0xff5fa8:(e.kind=='sugar'?0xffffff:0x3a2b20),2.5,.09)}
-   if(e.tduck&&!e.passed&&e.x<this.px-.4){e.passed=1;if(this.duck&&this.inv<=0)this.duckOk++}
+   if(e.tduck&&!e.passed&&(e.tduck<0?e.x<this.px-.4:e.x>this.px+.4)){e.passed=1;if(this.duck&&this.inv<=0)this.duckOk++}
    if(e.dead||this.hp<=0)continue;
    if(e.pink&&this.parryT>0&&cHit(e.x,e.y,e.r+.23,pb)){e.dead=true;this.parried(e.x,e.y);continue}
    if(cHit(e.x,e.y,e.r,pb))this.hurt()}
@@ -988,8 +992,8 @@ const cardsBox=$('cardsBox');for(let i=0;i<5;i++){const c=document.createElement
 let lastHud='';
 function hud(){const f=F,key=f.hp+'|'+Math.round(f.cards*10)+'|'+f.got.length;$('rgc').hidden=!f.lv;$('rgc').textContent='¢ '+f.got.length+'/3';if(key!==lastHud){lastHud=key;$('hp').textContent='HP '+Math.max(0,f.hp);$('hp').classList.toggle('low',f.hp<=1);[...cardsBox.children].forEach((c,i)=>{const v=clamp(f.cards-i,0,1);c.firstChild.style.height=v*100+'%';c.classList.toggle('full',v>=1)})}
  const tt=$('tut');if(f.tut&&f.intro<=0&&!f.ko&&f.dead<0){const st=TUT[f.step];tt.hidden=false;tt.classList.toggle('ok',f.stepOk>0);$('tutN').textContent=st.k=='fight'?'LETZTE LEKTION':'LEKTION '+(f.step+1)+' VON '+(TUT.length-1);$('tutT').textContent=f.stepOk>0?'Super! Genau so.':(touch?st.tc:st.kb)}else tt.hidden=true;
- let b='',s='';if(f.intro>1.1){b=f.d.name;s=f.d.sub}else if(f.intro>0)b=f.lv?'Lauf los!':'Kleckst los!';else if(f.ko)b=f.lv?'GESCHAFFT!':'AUSGEKLECKST!';else if(f.dead>.2)b='Ausgelaufen …';
- $('banner').hidden=!b;$('bannerT').textContent=b;$('bannerS').textContent=s}
+ let b='',s='';if(f.intro>2.1){b=f.d.name;s=f.d.sub}else if(f.intro>1)b='READY?';else if(f.intro>0)b="LET'S DRIP!";else if(f.ko)b=f.lv?'FINISHED!':'INKED OUT!';else if(f.dead>.2)b='Ausgelaufen …';
+ $('banner').hidden=!b;if($('bannerT').textContent!==b){const t=$('bannerT');t.textContent=b;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');if(b=='READY?')sfx('ding');if(b=="LET'S DRIP!")sfx('parry')}$('bannerS').textContent=s}
 
 /* ---------- scenes & panels ---------- */
 let mode='title',pausedFrom=null;
