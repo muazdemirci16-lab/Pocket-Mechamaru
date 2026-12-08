@@ -992,8 +992,8 @@ const cardsBox=$('cardsBox');for(let i=0;i<5;i++){const c=document.createElement
 let lastHud='';
 function hud(){const f=F,key=f.hp+'|'+Math.round(f.cards*10)+'|'+f.got.length;$('rgc').hidden=!f.lv;$('rgc').textContent='¢ '+f.got.length+'/3';if(key!==lastHud){lastHud=key;$('hp').textContent='HP '+Math.max(0,f.hp);$('hp').classList.toggle('low',f.hp<=1);[...cardsBox.children].forEach((c,i)=>{const v=clamp(f.cards-i,0,1);c.firstChild.style.height=v*100+'%';c.classList.toggle('full',v>=1)})}
  const tt=$('tut');if(f.tut&&f.intro<=0&&!f.ko&&f.dead<0){const st=TUT[f.step];tt.hidden=false;tt.classList.toggle('ok',f.stepOk>0);$('tutN').textContent=st.k=='fight'?'LETZTE LEKTION':'LEKTION '+(f.step+1)+' VON '+(TUT.length-1);$('tutT').textContent=f.stepOk>0?'Super! Genau so.':(touch?st.tc:st.kb)}else tt.hidden=true;
- let b='',s='';if(f.intro>2.1){b=f.d.name;s=f.d.sub}else if(f.intro>1)b='READY?';else if(f.intro>0)b="LET 'ER RIP!";else if(f.ko)b=f.lv?'FINISHED!':'INKED OUT!';else if(f.dead>.2)b='Ausgelaufen …';
- $('banner').hidden=!b;if($('bannerT').textContent!==b){const t=$('bannerT');t.textContent=b;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');if(b=='READY?')sfx('ding');if(b=="LET 'ER RIP!")sfx('parry')}$('bannerS').textContent=s}
+ let b='',s='';if(f.intro>2.1){b=f.d.name;s=f.d.sub}else if(f.intro>1)b='READY?';else if(f.intro>0)b="LE'DE RIP!";else if(f.ko)b=f.lv?'FINISHED!':'INKED OUT!';else if(f.dead>.2)b='Ausgelaufen …';
+ $('banner').hidden=!b;if($('bannerT').textContent!==b){const t=$('bannerT');t.textContent=b;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');if(b=='READY?')sfx('ding');if(b=="LE'DE RIP!")sfx('parry')}$('bannerS').textContent=s}
 
 /* ---------- scenes & panels ---------- */
 let mode='title',pausedFrom=null;
