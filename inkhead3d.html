@@ -45,6 +45,14 @@ body.touch #prompt{bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .card h1{font:400 clamp(40px,8vw,74px)/1 Limelight,serif;margin:0 0 .15em;color:var(--red);text-shadow:3px 3px 0 var(--ink)}
 .card h2{font:400 clamp(26px,4.4vw,40px)/1.05 Limelight,serif;margin:0 0 .3em}
 .card p{margin:.4em 0}
+.card.dark{background:#0d0b0a;color:#efe1bf;border-color:#efe1bf;box-shadow:0 0 0 5px #0d0b0a,0 0 0 7px #efe1bf,10px 10px 0 7px rgba(0,0,0,.6);animation:tcIn .45s cubic-bezier(.2,1.4,.4,1)}
+.card.dark h2{color:#ffd84a;font-size:clamp(30px,5.5vw,52px);text-shadow:3px 3px 0 #6a1f20;margin:.1em 0}
+.tc{border:2px solid rgba(239,225,191,.6);outline:1px solid rgba(239,225,191,.35);outline-offset:4px;border-radius:8px;padding:clamp(8px,2vw,18px)}
+.tcs{font:800 12px Bitter,serif;letter-spacing:.18em;text-transform:uppercase;opacity:.75}.tcsub{font-style:italic;opacity:.9}
+.tcq{margin-top:.8em;font:400 clamp(16px,2.4vw,22px) Limelight,serif;letter-spacing:.06em}
+.card.dark .b.dif{background:#0d0b0a;color:#efe1bf;border-color:#efe1bf;box-shadow:3px 3px 0 #efe1bf;min-width:110px}.card.dark .b.dif.on{background:#c8362b;color:#fff}
+.card.dark .b.alt{background:transparent;color:#efe1bf;border-color:rgba(239,225,191,.6);box-shadow:none}
+@keyframes tcIn{from{transform:scale(.6) rotate(-3deg);opacity:0}}
 .story{display:flex;gap:16px;align-items:center;text-align:left;margin:.3em 0 .6em}.story svg{flex:0 0 min(50%,340px);width:min(50%,340px);height:auto;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);filter:sepia(.18)}.story p{margin:0}
 @media (max-aspect-ratio:1/1){.story{flex-direction:column}.story svg{flex-basis:auto;width:100%}}
 .story .bob{animation:sbob 1s ease-in-out infinite}.story .bob.slow{animation-duration:2.2s}.story .shake{animation:sshake .3s linear infinite}.story .twinkle{animation:stw 1.2s ease-in-out infinite}
@@ -70,7 +78,12 @@ kbd{font:700 .85em Bitter;border:2px solid var(--ink);border-radius:5px;padding:
 body.touch #ctl{display:flex}
 #ctl>*{pointer-events:auto}
 #pad{width:140px;height:140px;border-radius:50%;border:3px solid rgba(239,225,191,.7);background:radial-gradient(circle,rgba(239,225,191,.14),rgba(239,225,191,.05));position:relative;touch-action:none}
-#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-shadow:0 3px 0 #000;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at var(--hx,50%) var(--hy,38%),#fffaf0 0 18%,var(--paper) 45%,#cdb98a 100%);border:3px solid var(--ink);box-shadow:var(--sx,0px) var(--sy,3px) 0 #000;pointer-events:none;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}
+#knob.drag{transition:none}
+#pad{transition:transform .2s ease-out}#pad.drag{transition:none}
+#pad::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from calc(var(--a,0deg) - 35deg),rgba(255,216,74,.9) 0 70deg,transparent 70deg);-webkit-mask:radial-gradient(circle,transparent 60%,#000 62%);mask:radial-gradient(circle,transparent 60%,#000 62%);opacity:var(--o,0);transition:opacity .15s}
+#padZone{display:none;position:fixed;left:0;bottom:0;width:46vw;height:72vh;touch-action:none}
+body.touch #padZone{display:block}
 #btns{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:60px 60px;gap:10px;grid-template-areas:"ex dash shot" "jump jump jump"}
 .tb{border-radius:50%;border:3px solid var(--paper);background:rgba(29,23,18,.7);color:var(--paper);font:800 12px Bitter;display:grid;place-items:center;touch-action:none;padding:0}
 .tb.on{background:var(--red)}
@@ -107,6 +120,7 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 <div id="banner" class="ov" hidden><div><b id="bannerT"></b><small id="bannerS"></small></div></div>
 <div id="prompt" class="ov" hidden></div><div id="say" class="ov" hidden></div>
 <button id="pause" hidden aria-label="Pause">II</button>
+<div id="padZone"></div>
 <div id="ctl">
  <div id="pad"><div id="knob"></div></div>
  <div id="btns">
@@ -146,12 +160,19 @@ if(touch)markTouch();
 addEventListener('touchstart',()=>{const was=touch;markTouch();initAudio();if(!was&&F)F.fitCam()},{passive:true});
 addEventListener('pointerdown',initAudio);
 const pad=$('pad'),knob=$('knob');let padId=null,stickX=0,stickY=0;
-function padSet(e){const r=pad.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const m=Math.hypot(dx,dy);if(m>R){dx*=R/m;dy*=R/m}
- knob.style.transform=`translate(${dx}px,${dy}px)`;stickX=dx/R;stickY=dy/R;const dz=.32;setK('left',stickX<-dz);setK('right',stickX>dz);setK('up',stickY<-dz);setK('down',stickY>dz)}
-function padEnd(){padId=null;knob.style.transform='';stickX=stickY=0;['left','right','up','down'].forEach(k=>setK(k,0))}
+let padOff=[0,0];
+function padMoveTo(e){pad.classList.add('drag');pad.style.transform='';const r=pad.getBoundingClientRect(),R=r.width/2,cx=clamp(e.clientX,R+6,innerWidth*.46),cy=clamp(e.clientY,R+6,innerHeight-R-6);padOff=[cx-(r.left+R),cy-(r.top+R)];pad.style.transform=`translate(${padOff[0]}px,${padOff[1]}px)`}
+function padSet(e){const r=pad.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const m=Math.hypot(dx,dy);
+ if(m>R*1.35){const k=(m-R*1.35)/m;padOff[0]+=dx*k;padOff[1]+=dy*k;pad.style.transform=`translate(${padOff[0]}px,${padOff[1]}px)`;dx-=dx*k;dy-=dy*k}
+ const m2=Math.hypot(dx,dy);if(m2>R){dx*=R/m2;dy*=R/m2}knob.classList.add('drag');
+ knob.style.transform=`translate(${dx}px,${dy}px) scale(${1-Math.min(1,m2/R)*.06})`;knob.style.setProperty('--hx',50-dx/R*22+'%');knob.style.setProperty('--hy',38-dy/R*22+'%');knob.style.setProperty('--sx',-dx/R*4+'px');knob.style.setProperty('--sy',3-dy/R*4+'px');
+ pad.style.setProperty('--a',Math.atan2(dx,-dy)*180/Math.PI+'deg');pad.style.setProperty('--o',m2>R*.32?1:0);stickX=dx/R;stickY=dy/R;const dz=.32;setK('left',stickX<-dz);setK('right',stickX>dz);setK('up',stickY<-dz);setK('down',stickY>dz)}
+function padEnd(){padId=null;knob.classList.remove('drag');pad.classList.remove('drag');knob.style.transform='';pad.style.transform='';padOff=[0,0];pad.style.setProperty('--o',0);['--hx','--hy','--sx','--sy'].forEach(v=>knob.style.removeProperty(v));stickX=stickY=0;['left','right','up','down'].forEach(k=>setK(k,0))}
 pad.addEventListener('pointerdown',e=>{padId=e.pointerId;pad.setPointerCapture(e.pointerId);padSet(e);e.preventDefault()});
 pad.addEventListener('pointermove',e=>{if(e.pointerId===padId)padSet(e)});
 pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);
+{const z=$('padZone');z.addEventListener('pointerdown',e=>{if(padId!==null)return;padId=e.pointerId;z.setPointerCapture(e.pointerId);padMoveTo(e);padSet(e);e.preventDefault()});
+ z.addEventListener('pointermove',e=>{if(e.pointerId===padId)padSet(e)});z.addEventListener('pointerup',e=>{if(e.pointerId===padId)padEnd()});z.addEventListener('pointercancel',e=>{if(e.pointerId===padId)padEnd()})}
 for(const b of document.querySelectorAll('.tb[data-k]')){const k=b.dataset.k;const off=()=>{setK(k,0);b.classList.remove('down')};
  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setK(k,1);b.classList.add('down')});
  b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
@@ -168,7 +189,19 @@ let ac=null,mg=null,muted=false,mNext=0,mStep=0,mTempo=.22;
 const mtof=m=>440*2**((m-69)/12),PROG=[[48,52,55,58],[45,49,52,55],[50,53,57,60],[43,47,50,53]];
 function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.5;mg.connect(ac.destination);setInterval(music,60)}catch(e){ac=null}}
 function tone(f,t,d,type,v,slide){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.03)}
+let NB=null;function noise(t,d,v,hp){if(!NB){NB=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+ const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=NB;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(mg);s.start(t);s.stop(t+d+.02)}
+const FCH=[[38,[50,53,57]],[38,[50,53,57]],[43,[55,58,62]],[45,[57,61,64,67]],[38,[50,53,57]],[46,[58,62,65,68]],[45,[57,61,64,67]],[38,[50,53,57]]];
+const FMEL=[74,0,77,74,81,0,79,77, 76,77,76,74,73,0,74,0, 79,0,82,79,86,0,84,82, 81,0,79,0,76,77,79,81, 86,0,84,81,77,0,81,0, 82,0,80,77,74,0,77,0, 76,0,79,0,82,81,79,76, 74,0,0,69,74,0,0,0];
+function fightMusic(now){const tm=F&&F.dk=='experte'?.145:.16;
+ while(mNext<now+.25){const st=mStep%128,bar=Math.floor(st/8)%8,s=st%8,[root,ch]=FCH[bar],nxt=FCH[(bar+1)%8][0],t=mNext+(s%2?tm*.34:0),sec=st>=64;
+  if(s%2==0){const q=s/2,bn=[root,root+(ch[1]-ch[0]==4?4:3),root+7,nxt+(nxt>root+7?-1:1)][q];tone(mtof(bn),t,tm*1.8,'triangle',.2)}
+  if(s==0||s==4)tone(110,t,.18,'sine',.32,.35);if(s==2||s==6)noise(t,.14,.13,1200);noise(t,.04,s%2?.035:.02,7000);
+  if(s==1||s==5||(sec&&s==7))for(const n of ch)tone(mtof(n),t,.09,'square',.016);
+  const m=FMEL[st%64];if(m&&!(F&&(F.ko||F.dead>=0))){const o=sec?12:0;tone(mtof(m+o-12),t,tm*1.5,sec?'sawtooth':'square',sec?.03:.038);if(sec)tone(mtof(m-12),t,tm*1.4,'triangle',.03)}
+  mNext+=tm;mStep++}}
 function music(){if(!ac||muted||ac.state!=='running')return;const now=ac.currentTime;if(mNext<now)mNext=now+.05;
+ if(mode=='fight')return fightMusic(now);
  while(mNext<now+.25){const bar=Math.floor(mStep/8)%4,s=mStep%8,ch=PROG[bar],t=mNext+(s%2?mTempo*.3:0);
   if(s%2==0)tone(mtof(ch[s/2]-12),t,mTempo*1.7,'triangle',.18);
   if(s==2||s==6)for(const n of ch.slice(1))tone(mtof(n),t,.1,'square',.015);
@@ -264,7 +297,10 @@ function poseFight(h,o){poseBase(h);h.arm.visible=true;h.idle.visible=false;h.bo
  else if(o.mv&&!o.duck)runCycle(h,o.run*13,1);
  else{h.legs[0].rotation.x=h.legs[1].rotation.x=0;const br=Math.sin(o.t*3.2);h.body.scale.set(1-br*.012,1+br*.02,1);h.head.position.y=1.02+br*.015;h.qu.rotation.z=h.quB+Math.sin(o.t*2)*.06}
  if(o.duck)h.body.scale.set(1.1,.62,1);else if(o.dash){h.body.scale.set(1.25,.82,1);h.body.rotation.x=.4;h.qu.rotation.z=h.quB-.7}
- h.arm.position.set(o.face*.06,(o.duck?.5:.85)+h.body.position.y,.3);h.arm.rotation.z=Math.atan2(o.ay,o.ax)}
+ if(o.land>0&&!o.duck){const k=o.land/.16;h.body.scale.set(1+.22*k,1-.25*k,1);h.legs[0].rotation.x=-.3*k;h.legs[1].rotation.x=.3*k}
+ if(o.turn>0){const k=o.turn/.12;h.body.scale.x*=1-.25*k;h.body.scale.y*=1+.08*k}
+ if(o.hurt>0){h.body.rotation.x=-.55*o.hurt;h.head.rotation.z=.35*o.hurt*Math.sin(o.t*40);h.body.scale.set(1.12,.9,1)}
+ const rc=Math.min(1,o.rec||0)*.07;h.arm.position.set(o.face*(.06-rc),(o.duck?.5:.85)+h.body.position.y,.3);h.arm.rotation.z=Math.atan2(o.ay,o.ax)+(o.rec>0?.12*Math.min(1,o.rec):0)}
 function poseWalk(h,angle,run,speed,air){poseBase(h);h.arm.visible=false;h.idle.visible=true;h.body.rotation.y=angle;h.body.scale.set(1,1,1);h.qu.rotation.z=h.quB;
  if(air){h.legs[0].rotation.x=.7;h.legs[1].rotation.x=-.3;h.body.scale.set(.94,1.08,1)}
  else if(speed>.5)runCycle(h,run,Math.min(1,speed*.09));
@@ -872,19 +908,20 @@ function foeMesh(type,pink){const n=new THREE.Group();
  else if(type=='turret'){add(n,G.Cy(.55,.65,.9,20),new THREE.MeshStandardMaterial({map:corkTex,roughness:.95}),[0,.45,0]);add(n,G.Cy(.22,.27,1.1,16),M(0x2a2320,.5),[-.55,.95,0],{r:[0,0,Math.PI/2-.35]});makeEye(n,[-.2,.6,.55],.16);makeEye(n,[.2,.6,.55],.16)}
  else{const c=sugarCube(.8,false);c.position.y=.4;n.add(c);makeEye(c,[-.16,.08,.41],.11);makeEye(c,[.16,.08,.41],.11)}
  return toonify(n,.045)}
+const DIFF={leicht:{n:'Leicht',sp:.8,hp:.75,ghost:8,plus:1},normal:{n:'Normal',sp:1,hp:1.05,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:1.35,ghost:16,plus:0}};
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 class Fight{
- constructor(id){F=this;this.id=id;this.d=BOSS[id];this.lv=this.d.rg?this.d:null;this.tut=!!this.d.tut;this.aggro=this.tut?.9:1;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
+ constructor(id){F=this;this.id=id;this.d=BOSS[id];this.tut=!!this.d.tut;this.dk=this.tut?'normal':(DIFF[S.diff]?S.diff:'normal');const DF=DIFF[this.dk];this.lv=this.d.rg?Object.assign({},this.d,{diff:this.d.diff*DF.sp}):null;this.aggro=this.tut?.9:DF.sp;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
   this.t=0;this.intro=3.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
   Object.assign(this,{hopsDodged:0,tMove:0,jumps:0,hitsT:0,upShots:0,dashes:0,duckOk:0,step:0,stepOk:0,plats:[],foes:[],coinsL:[],got:[],puddles:[],kills:0,spT:2,rainT:3});
-  this.heart=S.charm=='herz';Object.assign(this,{flip:-1,stepN:0,px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:this.heart?4:3});
+  this.heart=S.charm=='herz';Object.assign(this,{flip:-1,stepN:0,px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:(this.heart?4:3)+DF.plus});
   arena(this.scene,this.d.arena,this.lv?this.lv.len:0);
   this.cam=new THREE.PerspectiveCamera(16,innerWidth/innerHeight,.5,6000);this.fitCam();
   this.hero=makeHero();this.scene.add(this.hero.root);
   this.ring=add(this.scene,G.T(.8,.05),new THREE.MeshBasicMaterial({color:0xff5fa8}),[0,0,0],{cs:false});this.ring.visible=false;
-  if(this.lv){this.boss=null;this.buildLevel()}else if(this.d.gh){this.boss=null;this.buildGhosts()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*1.05);this.scene.add(this.boss.root)}
+  if(this.lv){this.boss=null;this.buildLevel()}else if(this.d.gh){this.boss=null;this.buildGhosts()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*DF.hp);this.scene.add(this.boss.root)}
   toonify(this.scene);toonify(this.hero.root,.06);if(this.boss)toonify(this.boss.root,.06);this.sync()}
- buildGhosts(){this.gh=this.d;this.ghosts=[];this.ghT=2.2;this.ghN=0;this.ghPar=0;this.bellT=-1;this.bellSw=0;this.px=-3.5;
+ buildGhosts(){this.gh=Object.assign({},this.d,{goal:DIFF[this.dk].ghost});this.ghosts=[];this.ghT=2.2;this.ghN=0;this.ghPar=0;this.bellT=-1;this.bellSw=0;this.px=-3.5;
   const g=new THREE.Group();g.position.set(-7.3,0,-.3);this.scene.add(g);const wood=M(0x5a3e28,.8);
   for(const x of[-1.2,1.2])add(g,G.Cy(.13,.16,4.4,10),wood,[x,2.2,0]);add(g,G.B(3,.28,.34),wood,[0,4.4,0]);
   const piv=new THREE.Group();piv.position.set(0,4.25,0);g.add(piv);
@@ -893,7 +930,7 @@ class Fight{
  spawnGhost(){if(!ghostProto.k){ghostProto.k=ghostMesh(false);ghostProto.p=ghostMesh(true)}
   const pink=this.ghN<2?this.ghN==1:Math.random()<.45,pr=clamp(this.ghPar/this.gh.goal,0,1);this.ghN++;
   const y0=pink?rnd(1.5,2.6):[.48,1.15,rnd(2.3,3)][Math.floor(rnd(0,3))],m=(pink?ghostProto.p:ghostProto.k).clone();this.scene.add(m);
-  this.ghosts.push({m,pink,x:this.halfW+1,y0,y:y0,vx:-(rnd(2.4,3)+pr*1.1),t:rnd(0,3),wf:rnd(2,3.2),wa:pink?.35:(y0<1.3?.06:.25),dead:0});sfx('ghost')}
+  this.ghosts.push({m,pink,x:this.halfW+1,y0,y:y0,vx:-(rnd(2.4,3)+pr*1.1)*this.aggro,t:rnd(0,3),wf:rnd(2,3.2),wa:pink?.35:(y0<1.3?.06:.25),dead:0});sfx('ghost')}
  ringBell(){if(this.bellT>=0)return;this.bellT=0;this.bellSw=1;sfx('bell');this.shake=.6;flash('#ffd84a',.55)}
  fitCam(){const a=innerWidth/innerHeight,c=this.cam,half=Math.max(touch?5.6:4.6,9.1/a),bottom=touch?-2.5:-1.3;this.halfW=half*a;this.camH=1.1;c.aspect=a;c.fov=2*Math.atan(half/40)*180/Math.PI;c.updateProjectionMatrix();c.projectionMatrix.elements[9]=(bottom+half-this.camH)/half;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
  buildLevel(){const L=this.lv,rr=seeded(L.len*7+Math.round(L.diff*13)),R=(a,b)=>a+rr()*(b-a);const cands=[];let x=10;
@@ -946,7 +983,7 @@ class Fight{
    this.pvy-=40*dt;this.px+=this.pvx*dt;this.py+=this.pvy*dt;if(this.pvx){this.run+=dt;this.tMove+=dt}}
   this.px=this.lv?clamp(this.px,Math.max(-7.6,this.camX-this.halfW+.4),this.lv.len+4):clamp(this.px,-7.6,7.6);
   const fl=this.floorAt(this.px,prevY);
-  if(this.py<=fl&&this.pvy<=0){this.py=fl;this.pvy=0;if(!this.gr){this.gr=true;this.airDash=true;this.parryUsed=false;this.flip=-1;this.burst(this.px,fl+.05,5,0xd8c8a0,1.6,.09)}}else if(this.py>fl+.01)this.gr=false;
+  if(this.py<=fl&&this.pvy<=0){this.py=fl;this.pvy=0;if(!this.gr){this.gr=true;this.airDash=true;this.parryUsed=false;this.flip=-1;this.landT=.16;this.burst(this.px,fl+.05,5,0xd8c8a0,1.6,.09)}}else if(this.py>fl+.01)this.gr=false;
   let ax=(K.right?1:0)-(K.left?1:0),ay=K.up?1:(K.down&&(!this.gr||K.lock)?-1:0);if(this.duck){ax=this.face;ay=0}if(!ax&&!ay)ax=this.face;const m=Math.hypot(ax,ay);this.ax=ax/m;this.ay=ay/m;
   if(this.intro>0||this.ko)return;
   if(!this.gh&&(K.shoot||(touch&&auto))&&this.cd<=0&&this.dashT<=0)this.fire();
@@ -957,6 +994,7 @@ class Fight{
   if(this.dead>=0){this.dead+=dt;if(this.dead>3){this.outcome='lose';return}}
   if(this.intro>0)this.intro-=dt;else if(!this.ko)this.time+=dt;
   this.updPlayer(dt);const b=this.boss,L=this.lv;
+  this.landT=Math.max(0,(this.landT||0)-dt);this.turnT=Math.max(0,(this.turnT||0)-dt);if(this.face!=this.lastFace){this.lastFace=this.face;this.turnT=.12}
   if(this.flip>=0){this.flip+=dt;if(this.flip>.46)this.flip=-1;else if(Math.random()<.7)this.burst(this.px,this.py+.8,1,0xff5fa8,1,.07)}
   if(this.gr&&this.pvx&&!this.duck&&this.hp>0){const n=Math.floor(this.run*13/Math.PI);if(n!=this.stepN){this.stepN=n;this.burst(this.px-this.face*.2,.06+this.py,2,0xd8c8a0,1.2,.07);if(n%2)sfx('step')}}
   if(b){if(this.intro<=0&&!this.ko&&b.hp>0)b.update(dt*this.aggro);b.flash-=dt}
@@ -1024,9 +1062,9 @@ class Fight{
   const glow=new THREE.Mesh(new THREE.SphereGeometry(.75,16,12),new THREE.MeshBasicMaterial({color:0xbfe0ff,transparent:true,opacity:.18,depthWrite:false}));glow.position.y=.35;g.add(glow);
   g.userData={mts:[mt,em,hm,glow.material],base:[.85,1,1,.18],x:this.px,y:this.py};this.soul=g;this.scene.add(g)}
  sync(){const h=this.hero,fp=this.flip>=0?Math.min(1,this.flip/.42):0,th=this.face*TAU*(fp*fp*(3-2*fp)),pc=.85;h.root.rotation.z=th;h.root.position.set(this.px+pc*Math.sin(th),this.py+pc-pc*Math.cos(th),0);
-  if(this.soul){const g=this.soul,d=this.dead,u=g.userData,a=d<.25?d/.25:d>2.3?Math.max(0,1-(d-2.3)/.6):1;g.position.set(u.x+Math.sin(d*3.2)*.35,u.y+.5+d*d*.55+d*1.1,.4);g.rotation.z=Math.sin(d*3.2+1)*.18;g.scale.setScalar(1.6*(.6+.4*Math.min(1,d*3)));u.mts.forEach((m,i)=>m.opacity=u.base[i]*a)}poseFight(h,{flip:this.flip,mv:!!this.pvx&&this.gr,vy:this.pvy,face:this.face,run:this.run,duck:this.duck,air:!this.gr,ax:this.ax,ay:this.ay,t:this.t,dash:this.dashT>0});
+  if(this.soul){const g=this.soul,d=this.dead,u=g.userData,a=d<.25?d/.25:d>2.3?Math.max(0,1-(d-2.3)/.6):1;g.position.set(u.x+Math.sin(d*3.2)*.35,u.y+.5+d*d*.55+d*1.1,.4);g.rotation.z=Math.sin(d*3.2+1)*.18;g.scale.setScalar(1.6*(.6+.4*Math.min(1,d*3)));u.mts.forEach((m,i)=>m.opacity=u.base[i]*a)}poseFight(h,{land:this.landT,turn:this.turnT,rec:this.gh?0:Math.max(0,this.cd)/.1,hurt:this.hp>0&&this.inv>.9?(this.inv-.9)/.4:0,flip:this.flip,mv:!!this.pvx&&this.gr,vy:this.pvy,face:this.face,run:this.run,duck:this.duck,air:!this.gr,ax:this.ax,ay:this.ay,t:this.t,dash:this.dashT>0});
   h.root.visible=this.dead<0&&!(this.hp>0&&this.inv>0&&Math.floor(this.inv*14)%2);this.ring.visible=this.parryT>0;this.ring.position.set(this.px,this.py+.7,0);
-  const b=this.boss;if(b){b.sync();b.look();if(b.flash>0)b.root.position.x+=Math.sin(this.t*90)*.07;if(this.ko&&!this.lv){b.root.position.x+=rnd(-.06,.06);const s=Math.max(.01,1-this.koT/2.4);b.root.scale.setScalar(s)}}
+  const b=this.boss;if(b){b.sync();b.look();if(!this.ko){const br=Math.sin(this.t*3.4);b.root.scale.set(1-br*.015,1+br*.025,1);if(b.flash>0)b.root.scale.multiply(new THREE.Vector3(1.06,.94,1))}if(b.flash>0)b.root.position.x+=Math.sin(this.t*90)*.07;if(this.ko&&!this.lv){b.root.position.x+=rnd(-.06,.06);const s=Math.max(.01,1-this.koT/2.4);b.root.scale.setScalar(s)}}
   for(const o of this.foes){o.m.position.set(o.x,o.type=='blob'?Math.abs(Math.sin(o.t*9))*.12:o.y,.1);if(o.type=='flyer')o.m.rotation.z=Math.sin(o.t*3)*.25;if(o.type=='hopper')o.m.scale.y=o.gr?.85+.15*Math.min(1,o.cd*3):1.1}
   for(const s of this.shots){s.m.position.set(s.x,s.y,.1);s.m.rotation.z=Math.atan2(s.vy,s.vx)}
   for(const e of this.es){e.m.position.set(e.x,e.y,0);if(e.kind=='pencil'||e.kind=='pdown')e.m.rotation.set(0,0,Math.atan2(e.vy,e.vx));else e.m.rotation.set(e.rot*.6,e.rot*.3,e.rot)}
@@ -1050,14 +1088,14 @@ function hud(){const f=F,key=f.hp+'|'+Math.round(f.cards*10)+'|'+f.got.length;$(
 /* ---------- scenes & panels ---------- */
 let mode='title',pausedFrom=null;
 const panel=$('panel'),card=$('card');let pActs={},pSel=0;
-function showPanel(html,acts){card.innerHTML=html;pActs=acts||{};panel.hidden=false;pSel=0;
+function showPanel(html,acts){card.innerHTML=html;card.classList.toggle('dark',html.startsWith('<div class="tc"'));pActs=acts||{};panel.hidden=false;pSel=0;
  card.querySelectorAll('.b').forEach(b=>b.addEventListener('click',()=>{initAudio();const a=b.dataset.a;if(pActs[a])pActs[a]();else if(pActs['*'])pActs['*'](a)}));markSel()}
 const hidePanel=()=>{panel.hidden=true};
 function markSel(){[...card.querySelectorAll('.b:not(:disabled)')].forEach((b,i)=>b.classList.toggle('sel',i==pSel&&!touch))}
 function panelKeys(){const bs=[...card.querySelectorAll('.b:not(:disabled)')];if(!bs.length)return;if(E.right||E.down){pSel=(pSel+1)%bs.length;markSel()}if(E.left||E.up){pSel=(pSel-1+bs.length)%bs.length;markSel()}if(E.jump||E.act)bs[Math.min(pSel,bs.length-1)].click()}
-function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}$('dashBtn').textContent=w?'Rennen':'Dash';$('ctl').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
+function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}$('dashBtn').textContent=w?'Rennen':'Dash';$('ctl').style.visibility=$('padZone').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
 function toWorld(){mode='world';F=null;hidePanel();mTempo=.24;setUI()}
-function startFight(id){new Fight(id);mode='fight';hidePanel();mTempo=.18;lastHud='';setUI()}
+function startFight(id){new Fight(id);mode='fight';hidePanel();mTempo=.18;mStep=0;lastHud='';setUI()}
 const WEP={klecks:{name:'Klecks-Spritzer',desc:'Schnelle Tintentropfen mit großer Reichweite.',price:0},streu:{name:'Streufeder',desc:'Drei Tropfen im Fächer. Stark aus der Nähe, kurze Reichweite.',price:2},such:{name:'Suchfeder',desc:'Die Tropfen finden ihr Ziel von selbst, sind aber schwächer.',price:3},herz:{name:'Extra-Herz',desc:'Talisman: ein Leben mehr, dafür 15 % weniger Schaden.',price:3,charm:1}};
 function helpHtml(){return touch?`<p class="small" style="margin-top:1em"><b>Auf der Insel:</b> Kreis = laufen (ganz nach außen schieben = rennen), mit dem Finger hoch/runter wischen = zoomen. Einfach in einen leuchtenden Ring laufen, um einen Kampf oder den Laden zu betreten.<br><b>Im Kampf:</b> Kreis = laufen und zielen, <b>Springen</b> (in der Luft auf <span style="color:#d0367f;font-weight:800">Pinkes</span> = Parieren), <b>Dash</b>, <b>EX</b> = Spezial (5 Karten = Tintenflut), <b>Feuer</b> = Dauerfeuer an/aus.</p>`
  :`<p class="small" style="margin-top:1em"><b>Insel:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> laufen · Maus hoch/runter ziehen = zoomen · <kbd>Shift</kbd> rennen · <kbd>Leertaste</kbd> springen · <kbd>Enter</kbd> betreten<br><b>Kampf:</b> Pfeile · <kbd>Z</kbd> springen/Parieren · <kbd>X</kbd> schießen · <kbd>Shift</kbd> Dash · <kbd>V</kbd> Spezial · <kbd>C</kbd> zielen · <kbd>Esc</kbd> Pause</p>`}
@@ -1148,9 +1186,11 @@ function afterCurtain(){$('titleOv').hidden=true;
  else showPanel(`<h2>Inkhead</h2><p><strong>Ink Evil hat alle Farben der Welt aufgesaugt.</strong> Hilf Inkhead, sie zurückzuholen!</p><div class="row"><button class="b" data-a="play">Weiterspielen</button><button class="b alt" data-a="st">Story</button><button class="b alt" data-a="new">Neues Spiel</button></div>${helpHtml()}`,
   {play:toWorld,st:()=>story(afterCurtain),new:()=>showPanel(`<h2>Wirklich neu anfangen?</h2><p>Alle Siege, Noten und Münzen werden gelöscht.</p><div class="row"><button class="b" data-a="yes">Ja, neu</button><button class="b alt" data-a="no">Nein</button></div>`,{yes:newGame,no:afterCurtain})})}
 function tutIntro(){showPanel(`<h2>Erst mal üben!</h2><p>Boxi zeigt dir in einem leichten Kampf Schritt für Schritt, wie alles geht: laufen, springen, schießen, ducken, Dash, Parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Tutorial starten</button><button class="b alt" data-a="skip">Überspringen</button></div>`,{go:()=>startFight('tut'),skip:()=>{S.tut=1;persist();toWorld()}})}
-function bossCard(id){const d=BOSS[id],g=S.beaten[id];mode='world';
- showPanel(`<h2>${d.name}</h2><p><em>${d.sub}</em></p><p class="small">${d.rg?'Run & Gun · ':d.gh?'Parier-Level · ':d.tut?'Tutorial · ':''}${ISL[d.isl].name}${g?` · beste Note: <strong>${g}</strong>`:''}${d.rg?` · Münzen: ${[0,1,2].filter(i=>S.rgc[id+i]).length}/3`:''}</p><p class="small">Waffe: ${WEP[S.weapon].name}${S.charm?' · Talisman: '+WEP[S.charm].name:''}</p>
- <div class="row"><button class="b" data-a="go">${d.rg?'Loslaufen!':d.gh?'Los!':'Kämpfen!'}</button><button class="b alt" data-a="back">Zurück</button></div>`,{go:()=>startFight(id),back:toWorld});setUI()}
+function bossCard(id){const d=BOSS[id],g=S.beaten[id],cur=DIFF[S.diff]?S.diff:'normal';mode='world';
+ showPanel(`<div class="tc"><div class="tcs">${d.rg?'Run & Gun':d.gh?'Parier-Level':'Bosskampf'} · ${ISL[d.isl].name}</div><h2>${d.name}</h2><p class="tcsub">„${d.sub}“</p>
+ <div class="tcq">Wähle deine Schwierigkeit</div><div class="row">${Object.entries(DIFF).map(([k,v])=>`<button class="b dif${k==cur?' on':''}" data-a="d_${k}">${v.n}</button>`).join('')}</div>
+ <p class="small">${g?`Beste Note: <strong>${g}</strong> · `:''}${d.rg?`Münzen: ${[0,1,2].filter(i=>S.rgc[id+i]).length}/3 · `:''}Waffe: ${WEP[S.weapon].name}${S.charm?' · '+WEP[S.charm].name:''}</p>
+ <div class="row"><button class="b alt" data-a="back">Zurück</button></div></div>`,{back:toWorld,'*':a=>{if(a.startsWith('d_')){S.diff=a.slice(2);persist();startFight(id)}}});pSel=Object.keys(DIFF).indexOf(cur);markSel();setUI()}
 function openShop(){const it=Object.entries(WEP).map(([k,w])=>{const own=S.owned[k],eq=w.charm?S.charm==k:S.weapon==k;
   return`<div class="item"><div><strong>${w.name}</strong><br><span class="small">${w.desc}</span></div>${own?`<button class="b ${eq?'alt':''}" data-a="eq:${k}">${eq?(w.charm?'Ablegen':'Ausgerüstet'):'Ausrüsten'}</button>`:`<button class="b" data-a="buy:${k}" ${S.coins<w.price?'disabled':''}>${w.price} Münzen</button>`}</div>`}).join('');
  showPanel(`<h2>Tintenladen</h2><p class="small">Du hast ${S.coins} Münzen. Jeder neue Sieg bringt 2.</p><div class="items">${it}</div><div class="row"><button class="b alt" data-a="back">Zurück</button></div>`,
@@ -1168,7 +1208,7 @@ function finish(win){const f=F,d=f.d,id=f.id;
  const opened=first&&((id=='rudi'||id=='krake')&&islOpen(1)||(id=='bohne'||id=='zucker')&&islOpen(2));
  const end=id=='klecks';
  const head=f.tut?'Tutorial geschafft!':f.lv?d.name+' geschafft!':`Sieg über ${d.name.replace(/^Die /,'die ')}!`;
- showPanel(`<h2>${head}</h2>${f.tut?'<p>Boxi ist stolz auf dich. Jetzt raus auf die riesigen Papierwiesen! Die Fahnen zeigen dir, wo die Bosse warten.</p>':''}<div class="stats"><span>Zeit</span><span>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</span><span>Leben übrig</span><span>${f.hp}</span><span>Paraden</span><span>${f.parries}</span>${f.lv?`<span>Münzen gefunden</span><span>${f.got.length}/3</span><span>Gegner erledigt</span><span>${f.kills}</span>`:`<span>Spezialkarten</span><span>${f.exUsed}</span>`}${coins?`<span>Münzen</span><span>+${coins}</span>`:''}</div><div class="small">Note</div><div class="grade">${g}</div>${opened?'<p><strong>Eine neue Brücke ist fertig!</strong> Die nächste Insel ist offen.</p>':''}
+ showPanel(`<h2>${head}</h2>${f.tut?'<p>Boxi ist stolz auf dich. Jetzt raus auf die riesigen Papierwiesen! Die Fahnen zeigen dir, wo die Bosse warten.</p>':''}<div class="stats"><span>Schwierigkeit</span><span>${DIFF[f.dk].n}</span><span>Zeit</span><span>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</span><span>Leben übrig</span><span>${f.hp}</span><span>Paraden</span><span>${f.parries}</span>${f.lv?`<span>Münzen gefunden</span><span>${f.got.length}/3</span><span>Gegner erledigt</span><span>${f.kills}</span>`:`<span>Spezialkarten</span><span>${f.exUsed}</span>`}${coins?`<span>Münzen</span><span>+${coins}</span>`:''}</div><div class="small">Note</div><div class="grade">${g}</div>${opened?'<p><strong>Eine neue Brücke ist fertig!</strong> Die nächste Insel ist offen.</p>':''}
  <div class="row"><button class="b" data-a="${end?'end':'map'}">${end?'Weiter':f.tut?'Auf die Insel!':'Zur Insel'}</button><button class="b alt" data-a="retry">Nochmal</button></div>`,{map:toWorld,retry:()=>startFight(id),end:()=>showPanel(`<h1>Die Farbe ist zurück!</h1><p>Ink Evil ist ausgekleckst und <b>Tinta ist frei!</b> Die beiden Tintenfässer geben auf den Papierwiesen wieder ihre Abendshow.</p><p class="small">Du kannst jeden Boss nochmal spielen und deine Noten verbessern.</p><div class="row"><button class="b" data-a="map">Zur Insel</button></div>`,{map:toWorld})});setUI()}
 
 /* ---------- loop ---------- */
@@ -1184,7 +1224,7 @@ function frame(now){const dt=Math.min(1/30,(now-last)/1000);last=now;W.t=(W.t||0
  for(const k in E)delete E[k];requestAnimationFrame(frame)}
 {const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);const gr=$('grain');gr.style.backgroundImage=`url(${c.toDataURL()})`;setInterval(()=>{gr.style.transform=`translate(${rnd(-40,40)|0}px,${rnd(-40,40)|0}px)`},70)}
 setTimeout(()=>{try{buildWorld();buildTitle();$('loading').hidden=true;title();requestAnimationFrame(frame)}catch(e){$('loadT').textContent='Fehler: '+e.message;throw e}},50);
-window.IH={get F(){return F},S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
+window.IH={get F(){return F},bossCard,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
 }
 </script>
 </body>

@@ -36,4 +36,7 @@ Sprachen: Deutsch, English, Türkçe.
 - **Story:** Beim ersten Start erzählen vier kurze bebilderte Seiten (nicht überspringbar, danach folgt direkt das Pflicht-Tutorial), wie Ink Evil die Farben und Inkheads Schwester Tinta raubt.
 - **Animationen:** Lauf-Zyklus mit Vorlage, Hüpfen, Kopf- und Federwippen und Staubwölkchen; Parieren ist ein Rückwärtssalto.
 - **Die Geisterglocke:** Parier-Level auf der ersten Insel. Schwarzen Geistern ausweichen, pinke parieren, bevor sie die Glocke berühren (12 Paraden zum Sieg).
+- **Schwierigkeit:** Vor jedem Level erscheint eine schwarze Titelkarte mit Leicht, Normal oder Experte.
+- **Kampfmusik:** Eigene Swing-Musik mit Walking-Bass, Schlagzeug, Klavier und Melodie.
+- **Joystick:** Erscheint dort, wo der Daumen aufsetzt, und folgt dem Finger in jede Richtung.
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse sind fair eingestellt, Inkhead läuft im Kampf schneller.
