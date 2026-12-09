@@ -34,5 +34,4 @@ Sprachen: Deutsch, English, Türkçe.
 - **Kämpfe:** Seitenansicht wie im Zeichentrickfilm, mit schwarzen Umrissen und Filmkorn. Die Bosse sind schneller und zäher, dazu Bildschirm-Blitze, Wackeln und mehr Effekte.
 - **Run & Gun:** Drei Lauf-Level (Wiesenlauf, Kaffeeklatsch-Rennen, Federkiel-Sprint) mit Plattformen, Tintenpfützen, Kanonen, fliegenden Papiervögeln, hüpfenden Zuckerwürfeln und je drei versteckten Münzen.
 - **Story:** Beim ersten Start erzählen vier kurze bebilderte Seiten (nicht überspringbar, danach folgt direkt das Pflicht-Tutorial), wie Ink Evil die Farben und Inkheads Schwester Tinta raubt.
-- **Level wählen:** Im Titelmenü und im Pausenmenü lässt sich jedes Level direkt starten, auch der Endboss Ink Evil.
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse sind fair eingestellt, Inkhead läuft im Kampf schneller.
