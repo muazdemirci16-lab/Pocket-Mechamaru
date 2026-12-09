@@ -309,7 +309,7 @@ const BOSS={rudi:{name:'Radier-Rudi',sub:'der Radiergummi-Rüpel',isl:0,arena:'w
  zucker:{name:'Die Zucker-Zwillinge',sub:'Krümel & Kristall',isl:1,arena:'kueche',hp:1800,par:110,ph:[.5,.2],col:0xe9e4da},
  baron:{name:'Bleistift-Baron',sub:'General der spitzen Feder',isl:2,arena:'schreibtisch',hp:1850,par:115,ph:[.55,.25],col:0xe8b93a},
  klecks:{name:'Ink Evil',sub:'Herrscher über alle Farben',isl:2,arena:'thron',hp:2600,par:140,ph:[.65,.3],col:0x2a2140},
- tut:{name:'Professor Plumps',sub:'der gutmütige Übungs-Klecks',isl:0,arena:'buehne',hp:400,par:150,ph:[.5],col:0xb08a5a,tut:1},
+ tut:{name:'Boxi',sub:'der lebende Boxsack',isl:0,arena:'buehne',hp:400,par:150,ph:[.5],col:0xb08a5a,tut:1},
  lauf1:{name:'Wiesenlauf',sub:'Run & Gun durch die Papierwiesen',isl:0,arena:'wiese',len:140,par:70,col:0x3f9a3f,rg:1,diff:1,foes:['blob','flyer','blob','turret']},
  lauf2:{name:'Kaffeeklatsch-Rennen',sub:'Run & Gun durchs Café',isl:1,arena:'cafe',len:160,par:80,col:0xd07a30,rg:1,diff:1.2,foes:['blob','hopper','flyer','hopper']},
  lauf3:{name:'Federkiel-Sprint',sub:'Run & Gun über den Schreibtisch',isl:2,arena:'schreibtisch',len:180,par:90,col:0x3a6ac8,rg:1,diff:1.4,foes:['hopper','flyer','blob','flyer'],rain:1}};
@@ -323,9 +323,9 @@ const FIELDS=(()=>{const rr=seeded(77),out=[],types=['wheat','cabbage','pumpkin'
   if(ok)for(const L of LOC)if(Math.hypot(x-L.x,z-L.z)<38)ok=false;if(ok)for(const b of BARR)if(Math.hypot(x-b.x,z-b.z)<b.r+16)ok=false;if(ok&&Math.hypot(x-10,z-130)<52)ok=false;if(ok)for(const f of out)if(Math.abs(x-f.x)<(w+f.w)/2+8&&Math.abs(z-f.z)<(d+f.d)/2+8)ok=false;
   if(ok)out.push({x,z,w,d,type:types[out.length%types.length]})}return out})();
 const inField=(x,z,m=0)=>FIELDS.some(f=>Math.abs(x-f.x)<f.w/2+m&&Math.abs(z-f.z)<f.d/2+m);
-const LINES=['Hallo, Inkhead! Schön, dass du da bist!','Ink Evil hat meine Lieblingsfarbe geklaut: Himmelblau!','Radier-Rudi wohnt im Westen. Pass auf seine Krümel auf!','Im Tintensee lebt Madame Krake. Nachts singt sie.','Warst du schon im Tintenladen? Der hat neue Federn!','Pinke Sachen kann man parieren. Sagt jedenfalls Professor Plumps.','Die Brücke zur Kaffeeküste kommt erst, wenn Rudi und Krake besiegt sind.','Meine Schafe sind heute wieder total flauschig.','Auf dem Schreibtisch-Gipfel soll ein Bleistift-General wohnen …','Heute ist Markttag! Kürbisse, frisch vom Feld!','Im Wiesenlauf wimmelt es von Tintenklecksen. Lauf schnell!','Kaffee? Nein danke, ich bin schon wach genug.','Früher war hier alles so bunt …','Die Ernte ist gut dieses Jahr. Nur die Farbe fehlt.','Pass auf dich auf, kleiner Klecks!','Ich bin nur ein einfacher Bleistift. Aber ich glaub an dich!'];
+const LINES=['Hallo, Inkhead! Schön, dass du da bist!','Ink Evil hat meine Lieblingsfarbe geklaut: Himmelblau!','Radier-Rudi wohnt im Westen. Pass auf seine Krümel auf!','Im Tintensee lebt Madame Krake. Nachts singt sie.','Warst du schon im Tintenladen? Der hat neue Federn!','Pinke Sachen kann man parieren. Sagt jedenfalls Boxi.','Die Brücke zur Kaffeeküste kommt erst, wenn Rudi und Krake besiegt sind.','Meine Schafe sind heute wieder total flauschig.','Auf dem Schreibtisch-Gipfel soll ein Bleistift-General wohnen …','Heute ist Markttag! Kürbisse, frisch vom Feld!','Im Wiesenlauf wimmelt es von Tintenklecksen. Lauf schnell!','Kaffee? Nein danke, ich bin schon wach genug.','Früher war hier alles so bunt …','Die Ernte ist gut dieses Jahr. Nur die Farbe fehlt.','Pass auf dich auf, kleiner Klecks!','Ich bin nur ein einfacher Bleistift. Aber ich glaub an dich!'];
 const GIFTS=[{n:1,line:'Du siehst aus, als bräuchtest du Taschengeld. Hier, eine Münze!'},{n:1,line:'Für den Tintenladen! Kauf dir was Schönes.'},{n:1,line:'Ich hab beim Kuchenwettbewerb gewonnen. Nimm eine Münze!'},
- {n:1,need:'tut',line:'Professor Plumps hat erzählt, wie gut du warst! Eine Münze für dich.',wait:'Übe erst bei Professor Plumps auf der Bühne, dann hab ich was für dich.'},
+ {n:1,need:'tut',line:'Boxi hat erzählt, wie gut du warst! Eine Münze für dich.',wait:'Übe erst bei Boxi auf der Bühne, dann hab ich was für dich.'},
  {n:2,need:'rudi',line:'Du hast Radier-Rudi besiegt! Zwei Münzen für dich!',wait:'Besieg Radier-Rudi im Westen, dann bekommst du zwei Münzen von mir.'},
  {n:2,need:'krake',line:'Madame Krake ist ausgekleckst? Hier, zwei Münzen!',wait:'Wenn du Madame Krake im Tintensee besiegst, gibt es zwei Münzen.'}];
 let sayLock=0;function showSay(t,sec){const sy=$('say');sy.hidden=false;sy.textContent=t;sayLock=(W.t||0)+sec}
@@ -815,23 +815,26 @@ function arena(sc,a,L=0){const ground=(mat,w=80+L,d=62)=>{if(L&&mat.map)mat.map.
 
 const TUT=[
  {k:'move',kb:'Lauf mit ← → und spring mit Z!',tc:'Schieb den Kreis zum Laufen und tipp auf „Springen“!',done:f=>f.tMove>.5&&f.jumps>=1},
- {k:'shoot',kb:'Halte X und schieß auf Professor Plumps! Mit ↑ schießt du nach oben.',tc:'Inkhead schießt von selbst. Triff Professor Plumps! Kreis nach oben = nach oben schießen.',done:f=>f.hitsT>=8},
+ {k:'shoot',kb:'Halte X und schieß auf Boxi! Mit ↑ schießt du nach oben.',tc:'Inkhead schießt von selbst. Triff Boxi! Kreis nach oben = nach oben schießen.',done:f=>f.hitsT>=8},
  {k:'dash',kb:'Shift = Dash: ein blitzschneller Satz nach vorn. Probier es!',tc:'„Dash“ = ein blitzschneller Satz nach vorn. Probier es!',done:f=>f.dashes>=1},
  {k:'hop',kb:'Achtung, er springt auf dich! Lauf weg oder dash unter ihm durch.',tc:'Achtung, er springt auf dich! Lauf weg oder dash unter ihm durch.',done:f=>f.hopsDodged>=1},
  {k:'duck',kb:'Tropfen! Duck dich mit ↓ darunter durch.',tc:'Tropfen! Kreis nach unten = ducken.',done:f=>f.duckOk>=1},
  {k:'parry',kb:'Pinkes kannst du parieren: Spring und drück in der Luft nochmal Z, wenn du es berührst!',tc:'Pinkes kannst du parieren: Spring und tipp in der Luft nochmal „Springen“, wenn du es berührst!',done:f=>f.parries>=1},
  {k:'ex',kb:'Volle Karten oben links = Spezialschuss mit V!',tc:'Volle Karten oben links = Spezialschuss mit „EX“!',done:f=>f.exUsed>=1},
- {k:'fight',kb:'Jetzt im Ernst: Besiege Professor Plumps!',tc:'Jetzt im Ernst: Besiege Professor Plumps!',done:()=>false}];
+ {k:'fight',kb:'Jetzt im Ernst: Besiege Boxi!',tc:'Jetzt im Ernst: Besiege Boxi!',done:()=>false}];
 class Plumps extends Boss{constructor(f){super(f,'tut');this.x=5.2;this.c=2;this.n=0;this.w=3;const b=this.b=new THREE.Group();this.root.add(b);
-  const ink=new THREE.MeshPhysicalMaterial({color:0x3a3070,roughness:.2,clearcoat:.8});
-  for(const d of[-1,1]){limb(b,[d*.45,.5,0],[d*.6,.1,0],.12);shoe(b,d*.62,.1,.15)}
-  add(b,G.Cy(1.15,1.25,1.9,32),ink,[0,1.45,0]);add(b,G.Cy(1.26,1.26,.45,32),M(0xf3e8cf,.8),[0,1.2,0]);
-  const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.38),new THREE.MeshStandardMaterial({map:TEX.sign('ÜBUNG','#f3e8cf','#1d1712'),roughness:.6}));lab.position.set(0,1.2,1.27);b.add(lab);
-  add(b,G.Cy(.55,.65,.5,24),ink,[0,2.6,0]);add(b,G.Cy(.5,.55,.45,20),new THREE.MeshStandardMaterial({map:corkTex,roughness:.95}),[0,3,0]);
-  this.eye(b,[-.38,1.95,1.12],.24);this.eye(b,[.38,1.95,1.12],.24);for(const x of[-.38,.38])add(b,G.T(.29,.035),M(0xd8a640,.25,1),[x,1.95,1.2]);add(b,G.B(.22,.04,.04),M(0xd8a640,.25,1),[0,1.98,1.22]);
-  add(b,G.Cap(.09,.4),0xf3e8cf,[-.22,1.6,1.2],{r:[0,0,1.3]});add(b,G.Cap(.09,.4),0xf3e8cf,[.22,1.6,1.2],{r:[0,0,-1.3]});
-  add(b,G.B(1.3,.1,1.3),M(0x1d1712,.6),[0,3.32,0],{r:[0,.6,0]});add(b,G.Cy(.42,.47,.3,16),M(0x1d1712,.6),[0,3.15,0]);add(b,G.Cy(.02,.02,.6,6),M(0xd8a640,.3,1),[.45,3.05,.45]);
-  [this.aL,this.aR]=this.arms(b,1.2,1.7,1,.11);add(this.aL,G.Cy(.035,.035,1.6,6),M(0x8a5a32,.6),[-.9,-.4,.2],{r:[0,0,.9]})}
+  const red=M(0xc0281f,.5),tan=M(0x6b3420,.6);this.legs=[];
+  for(const d of[-1,1]){const g=new THREE.Group();g.position.set(d*.42,.62,0);b.add(g);limb(g,[0,0,0],[d*.12,-.5,0],.13);shoe(g,d*.14,-.52,.15,1.1);this.legs.push(g)}
+  add(b,G.Cap(1,1.25),red,[0,1.85,0]);
+  for(const y of[1.05,2.75])add(b,G.T(1.0,.07),tan,[0,y,0],{r:[Math.PI/2,0,0]});
+  add(b,G.T(1.01,.09),M(0xf3e8cf,.7),[0,2.45,0],{r:[Math.PI/2,0,0]});add(b,G.B(.12,.45,.06),M(0xf3e8cf,.7),[.25,2.25,-.98],{r:[0,0,.4]});add(b,G.B(.12,.45,.06),M(0xf3e8cf,.7),[-.15,2.25,-.98],{r:[0,0,-.3]});
+  add(b,G.Cy(.4,.55,.25,20),tan,[0,3.45,0]);for(let k=0;k<3;k++)add(b,G.T(.13,.04),M(0xb8b8c0,.25,1),[0,3.68+k*.2,0],{r:[0,k%2?Math.PI/2:0,0]});
+  const lab=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.36),new THREE.MeshStandardMaterial({map:TEX.sign('BOXI','#f3e8cf','#1d1712'),roughness:.6}));lab.position.set(0,1.5,1.02);b.add(lab);
+  this.eye(b,[-.34,2.12,.93],.23);this.eye(b,[.34,2.12,.93],.23);
+  add(b,G.B(.34,.07,.04),0x1d1712,[-.36,2.4,.95],{r:[0,0,-.3]});add(b,G.B(.34,.07,.04),0x1d1712,[.36,2.4,.95],{r:[0,0,.3]});
+  add(b,G.T(.22,.045,Math.PI),0x1d1712,[0,1.92,.99],{r:[0,0,Math.PI]});
+  add(b,G.B(.3,.08,.04),M(0xf0d2a0,.8),[.62,1.85,.8],{r:[0,.6,.7]});add(b,G.B(.3,.08,.04),M(0xf0d2a0,.8),[.62,1.85,.8],{r:[0,.6,-.7]});
+  [this.aL,this.aR]=this.arms(b,1.0,2.0,1,.11);for(const[g,d]of[[this.aL,-1],[this.aR,1]])add(g,G.S(.32,16,12),M(0xd2281e,.4),[d*.5,-.92,.16],{s:[1,1.1,1.2]})}
  update(dt){const f=this.f,k=(TUT[f.step]||{}).k,dir=Math.sign(f.px-this.x)||-1,mx=this.x+dir*1;this.arm-=dt;this.c-=dt;
   if(this.hop){this.stepHop(dt,()=>{if(f.inv<=0)f.hopsDodged++;for(const d of[-1,1])f.shoot('crumb',this.x+d*1.2,.2,d*4,0,{r:.18,spin:-d*8})});return}
   this.sq+=(1-this.sq)*dt*8;
@@ -846,7 +849,7 @@ class Plumps extends Boss{constructor(f){super(f,'tut');this.x=5.2;this.c=2;this
   if(k=='fight'){if(this.c<=0){this.n++;this.c=this.phase?1.4:1.8;if(this.n%3==0)f.lob('crumb',mx,2.5,clamp(f.px,-7,7),1.1,{r:.22,pink:true,spin:6});else{const a=f.angleTo(mx,1.9);f.shoot('ink',mx,1.9,Math.cos(a)*4.8,Math.sin(a)*4.8,{r:.2})}this.arm=.3;sfx('spit')}
    if(this.phase>0){this.w-=dt;if(this.w<=0){this.w=3.4;f.hazard('inkwave',dir<0?this.x-1.6:this.x+.9,0,.73,.6,3.2,dir*4.6);sfx('splash')}}}}
  hits(){return[{x:this.x,y:this.y+1.55,r:1.25}]}
- sync(){const t=this.f.t;this.root.position.set(this.x,this.y,0);this.b.scale.set((1+Math.sin(t*3)*.02)*(2-this.sq),(1-Math.sin(t*3)*.02)*this.sq,1);this.aL.rotation.z=this.arm>0?-1.8:Math.sin(t*2)*.3;this.aR.rotation.z=-Math.sin(t*2)*.2}}
+ sync(){const t=this.f.t;this.root.position.set(this.x,this.y,0);this.b.scale.set((1+Math.sin(t*3)*.02)*(2-this.sq),(1-Math.sin(t*3)*.02)*this.sq,1);this.aL.rotation.z=this.arm>0?-1.8:Math.sin(t*2)*.3;this.aR.rotation.z=-Math.sin(t*2)*.2;const kd=Math.sign(this.f.px-this.x)||-1,kick=this.arm>0&&this.n%2;this.legs[kd<0?0:1].rotation.z=kick?kd*1.3:0;this.legs[kd<0?1:0].rotation.z=0;if(kick)this.aL.rotation.z=Math.sin(t*2)*.3}}
 BOSSCLS.tut=Plumps;
 function foeMesh(type,pink){const n=new THREE.Group();
  if(type=='blob'){add(n,G.S(.42,24,16),pink?M(0xff5fa8,.3):inkMat,[0,.42,0],{s:[1,.9,.9]});makeEye(n,[-.15,.52,.3],.13);makeEye(n,[.1,.52,.33],.13);add(n,G.Cy(.18,.2,.1,12),M(0xc8362b,.6),[0,.84,0])}
@@ -1027,7 +1030,7 @@ function title(){mode='title';F=null;hidePanel();setUI();T.go=false;T.done=false
 function startCurtain(){if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
 addEventListener('pointerdown',startCurtain);addEventListener('keydown',startCurtain);
 function newGame(){S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0};IH.S=S;persist();W.p.x=8;W.p.z=150;W.p.y=groundAt(8,150);refreshWorld();title()}
-const LEVELS=[['Insel 1 · Papierwiesen',[['rudi'],['krake'],['lauf1']]],['Insel 2 · Kaffeeküste',[['bohne'],['zucker'],['lauf2']]],['Insel 3 · Schreibtisch-Gipfel',[['baron'],['lauf3']]],['Tutorial & Finale',[['tut','Tutorial: Plumps'],['klecks','ENDBOSS: Ink Evil']]]];
+const LEVELS=[['Insel 1 · Papierwiesen',[['rudi'],['krake'],['lauf1']]],['Insel 2 · Kaffeeküste',[['bohne'],['zucker'],['lauf2']]],['Insel 3 · Schreibtisch-Gipfel',[['baron'],['lauf3']]],['Tutorial & Finale',[['tut','Tutorial: Boxi'],['klecks','ENDBOSS: Ink Evil']]]];
 function levelSelect(back){let h='<div class="lvsel"><h2>Level wählen</h2>';
  for(const[g,l]of LEVELS){h+=`<div class="lvh">${g}</div><div class="lvgrid">`;for(const[id,n]of l){const d=BOSS[id];h+=`<button class="b ${id=='klecks'?'end':'alt'}" data-a="L_${id}">${n||d.name}${S.beaten&&S.beaten[id]?' ✓':''}</button>`}h+='</div>'}
  h+='<div class="row"><button class="b alt" data-a="back">Zurück</button></div></div>';
@@ -1035,7 +1038,7 @@ function levelSelect(back){let h='<div class="lvsel"><h2>Level wählen</h2>';
 const STORY=[['Es war einmal …','… auf den bunten <b>Papierwiesen</b>: zwei kleine Tintenfässer, <b style="color:#1d4fd8">Inkhead</b> und seine Schwester <b style="color:#b0123a">Tinta</b>. Jeden Abend spielten sie im alten Theater eine Show, und alle kamen zum Zuschauen.'],
  ['Ink Evil','Doch eines Abends tropfte es von der Decke. <b>Ink Evil</b> kam herab, saugte alle Farben der Welt auf – und Tinta gleich mit! Dann verschwand er hinauf zum <b>Schreibtisch-Gipfel</b>.'],
  ['Fünf Wächter','Seine fünf Helfer bewachen nun die Inseln: Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge und der Bleistift-Baron. Jede Brücke bleibt zu, bis ihr Wächter besiegt ist.'],
- ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Er holt die Farben zurück und befreit Tinta! Aber zuerst übt er noch kurz mit dem alten <b>Professor Plumps</b> auf der Bühne …']];
+ ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Er holt die Farben zurück und befreit Tinta! Aber zuerst trainiert er noch kurz mit <b>Boxi</b>, dem lebenden Boxsack, auf der Bühne …']];
 /* ---------- story pictures ---------- */
 const SO='#1d1712';
 function sJar(x,y,s,ink,o={}){const f=o.flip?-1:1,ay=o.armsUp?-62:-29,ax=o.shoot?30:25;
@@ -1070,16 +1073,16 @@ function sEvil(x,y,s){return `<g class="bob slow"><g transform="translate(${x} $
  <path d="M-22 -26L-4 -20M22 -26L4 -20" stroke-width="5"/>
  <path d="M-20 14Q0 30 20 14Q0 22 -20 14Z" fill="#efe3c4"/><path d="M-10 17V21M0 19V24M10 17V21" stroke-width="2"/>
  </g></g>`}
-function sPlumps(x,y,s){return `<g class="bob slow"><g transform="translate(${x} ${y}) scale(${s})" stroke="${SO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
- <path d="M-14 -4V-22M14 -4V-22" stroke-width="7"/><ellipse cx="-16" cy="-4" rx="12" ry="6" fill="${SO}"/><ellipse cx="16" cy="-4" rx="12" ry="6" fill="${SO}"/>
- <path d="M-40 -46L-72 -78" stroke-width="5"/><path d="M-72 -78L-112 -96" stroke="#8a5a30" stroke-width="4"/><circle cx="-72" cy="-78" r="8" fill="#fff"/>
- <path d="M40 -46L58 -30" stroke-width="5"/><circle cx="60" cy="-28" r="8" fill="#fff"/>
- <rect x="-42" y="-94" width="84" height="74" rx="16" fill="#3a3070"/><rect x="-32" y="-102" width="64" height="12" rx="5" fill="#2a2350"/>
- <rect x="-44" y="-58" width="88" height="20" rx="3" fill="#f3e8cf"/><text x="0" y="-43" text-anchor="middle" font="800 13px Bitter,serif" font-family="Bitter,serif" font-weight="800" font-size="13" fill="${SO}" stroke="none">ÜBUNG</text>
- <ellipse cx="-14" cy="-78" rx="8" ry="10" fill="#fff"/><ellipse cx="14" cy="-78" rx="8" ry="10" fill="#fff"/><g fill="${SO}" stroke="none"><circle cx="-12" cy="-76" r="3.5"/><circle cx="16" cy="-76" r="3.5"/></g>
- <circle cx="-14" cy="-78" r="12" fill="none" stroke="#d8a640" stroke-width="2.5"/><circle cx="14" cy="-78" r="12" fill="none" stroke="#d8a640" stroke-width="2.5"/>
- <path d="M-2 -66Q-14 -70 -22 -60Q-10 -62 0 -62Q10 -62 22 -60Q14 -70 2 -66Z" fill="#f3e8cf" stroke-width="2"/>
- <path d="M-38 -114L0 -128L38 -114L0 -100Z" fill="${SO}"/><rect x="-22" y="-112" width="44" height="12" fill="${SO}"/><path d="M0 -114L30 -106V-92" stroke="#d8a640" stroke-width="2.5" fill="none"/>
+function sBag(x,y,s){return `<g class="bob slow"><g transform="translate(${x} ${y}) scale(${s})" stroke="${SO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M-18 -26L-30 -4M16 -26L46 -40" stroke-width="7"/><ellipse cx="-32" cy="-4" rx="13" ry="6" fill="#6b3420"/><ellipse cx="50" cy="-42" rx="13" ry="6" fill="#6b3420" transform="rotate(-30 50 -42)"/>
+ <path d="M0 -150V-132" stroke="#9a9aa4" stroke-width="4" stroke-dasharray="5 3"/>
+ <rect x="-40" y="-136" width="80" height="116" rx="38" fill="#c0281f"/><path d="M-39 -112H39M-39 -42H39" stroke="#6b3420" stroke-width="5"/>
+ <path d="M-40 -98H40" stroke="#f3e8cf" stroke-width="7"/><path d="M38 -98l14 6M38 -98l12 -8" stroke="#f3e8cf" stroke-width="4"/>
+ <rect x="-26" y="-64" width="52" height="15" rx="3" fill="#f3e8cf" stroke-width="2"/><text x="0" y="-52" text-anchor="middle" font-family="Bitter,serif" font-weight="800" font-size="12" fill="${SO}" stroke="none">BOXI</text>
+ <path d="M-22 -92L-6 -86M22 -92L6 -86" stroke-width="4"/>
+ <ellipse cx="-12" cy="-80" rx="7" ry="9" fill="#fff"/><ellipse cx="12" cy="-80" rx="7" ry="9" fill="#fff"/><g fill="${SO}" stroke="none"><circle cx="-14" cy="-78" r="3.5"/><circle cx="10" cy="-78" r="3.5"/></g>
+ <path d="M-9 -70Q0 -63 9 -70" fill="none"/><path d="M18 -70l10 6M18 -64l10 -6" stroke="#f0d2a0" stroke-width="4"/>
+ <path d="M-36 -86L-58 -100" stroke-width="5"/><circle cx="-64" cy="-104" r="13" fill="#d2281e"/><path d="M36 -80L50 -70" stroke-width="5"/><circle cx="56" cy="-66" r="13" fill="#d2281e"/>
  </g></g>`}
 const STORYPIC=[
  ()=>`${sStage()}<path d="M100 0L60 150H150Z M220 0L170 150H260Z" fill="#fff6c0" opacity=".28"/>${sJar(120,148,.82,'#1a1650',{armsUp:1})}${sJar(200,148,.82,'#8a1030',{armsUp:1,flip:1,bow:1,pants:'#3a4a8a'})}
@@ -1106,15 +1109,15 @@ const STORYPIC=[
   <g font-family="Bitter,serif" font-weight="800" font-size="10" fill="${SO}" text-anchor="middle"><text x="70" y="182">Papierwiesen</text><text x="170" y="126">Kaffeeküste</text><text x="266" y="90">Schreibtisch-Gipfel</text></g>`,
  ()=>`${sStage()}${sCurtains(30)}${sJar(86,150,.78,'#1a1650',{shoot:1})}
   <g fill="#1a1650" stroke="${SO}" stroke-width="2" class="fly"><circle cx="120" cy="117" r="4"/><circle cx="138" cy="117" r="4"/><circle cx="156" cy="117" r="4"/></g>
-  ${sPlumps(238,150,.85)}<g stroke="${SO}" stroke-width="2.5"><path d="M150 30H262V58H210L200 68V58H150Z" fill="#fff"/></g>
+  ${sBag(228,150,.82)}<g stroke="${SO}" stroke-width="2.5"><path d="M150 30H262V58H210L200 68V58H150Z" fill="#fff"/></g>
   <text x="206" y="49" text-anchor="middle" font-family="Bitter,serif" font-weight="800" font-size="12" fill="${SO}">Zeig, was du kannst!</text>${sFoot()}${sAudience()}`];
-function story(done,i=0){const[t,x]=STORY[i],last=i==STORY.length-1;showPanel(`<div class="small">Kapitel ${i+1} von ${STORY.length}</div><h2>${t}</h2><div class="story"><svg viewBox="0 0 320 190" role="img" aria-label="${t}">${STORYPIC[i]()}</svg><p>${x}</p></div><div class="row"><button class="b" data-a="n">${last?'Los geht’s!':'Weiter'}</button>${last?'':'<button class="b alt" data-a="s">Story überspringen</button>'}</div>`,{n:()=>last?done():story(done,i+1),s:done});setUI()}
+function story(done,i=0){const[t,x]=STORY[i],last=i==STORY.length-1;showPanel(`<div class="small">Kapitel ${i+1} von ${STORY.length}</div><h2>${t}</h2><div class="story"><svg viewBox="0 0 320 190" role="img" aria-label="${t}">${STORYPIC[i]()}</svg><p>${x}</p></div><div class="row"><button class="b" data-a="n">${last?'Los geht’s!':'Weiter'}</button></div>`,{n:()=>last?done():story(done,i+1)});setUI()}
 function afterCurtain(){$('titleOv').hidden=true;
  if(!S.tut&&!S.story){S.story=1;persist();return story(afterCurtain)}
- if(!S.tut){startFight('tut');flash('#fff',.5);showPanel(`<h2>Willkommen auf der Bühne!</h2><p>Professor Plumps zeigt dir jetzt Schritt für Schritt, wie man kämpft: laufen, springen, schießen, ducken, Dash, parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Weitermachen</button><button class="b alt" data-a="skip">Überspringen</button><button class="b alt" data-a="lv">Level wählen</button></div>`,{go:()=>{hidePanel();setUI()},skip:()=>{S.tut=1;persist();toWorld()},lv:()=>levelSelect(afterCurtain)});setUI()}
+ if(!S.tut){startFight('tut');flash('#fff',.5);setUI()}
  else showPanel(`<h2>Inkhead</h2><p><strong>Ink Evil hat alle Farben der Welt aufgesaugt.</strong> Hilf Inkhead, sie zurückzuholen!</p><div class="row"><button class="b" data-a="play">Weiterspielen</button><button class="b alt" data-a="lv">Level wählen</button><button class="b alt" data-a="st">Story</button><button class="b alt" data-a="new">Neues Spiel</button></div>${helpHtml()}`,
   {play:toWorld,lv:()=>levelSelect(afterCurtain),st:()=>story(afterCurtain),new:()=>showPanel(`<h2>Wirklich neu anfangen?</h2><p>Alle Siege, Noten und Münzen werden gelöscht.</p><div class="row"><button class="b" data-a="yes">Ja, neu</button><button class="b alt" data-a="no">Nein</button></div>`,{yes:newGame,no:afterCurtain})})}
-function tutIntro(){showPanel(`<h2>Erst mal üben!</h2><p>Professor Plumps zeigt dir in einem leichten Kampf Schritt für Schritt, wie alles geht: laufen, springen, schießen, ducken, Dash, Parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Tutorial starten</button><button class="b alt" data-a="skip">Überspringen</button></div>`,{go:()=>startFight('tut'),skip:()=>{S.tut=1;persist();toWorld()}})}
+function tutIntro(){showPanel(`<h2>Erst mal üben!</h2><p>Boxi zeigt dir in einem leichten Kampf Schritt für Schritt, wie alles geht: laufen, springen, schießen, ducken, Dash, Parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Tutorial starten</button><button class="b alt" data-a="skip">Überspringen</button></div>`,{go:()=>startFight('tut'),skip:()=>{S.tut=1;persist();toWorld()}})}
 function bossCard(id){const d=BOSS[id],g=S.beaten[id];mode='world';
  showPanel(`<h2>${d.name}</h2><p><em>${d.sub}</em></p><p class="small">${d.rg?'Run & Gun · ':d.tut?'Tutorial · ':''}${ISL[d.isl].name}${g?` · beste Note: <strong>${g}</strong>`:''}${d.rg?` · Münzen: ${[0,1,2].filter(i=>S.rgc[id+i]).length}/3`:''}</p><p class="small">Waffe: ${WEP[S.weapon].name}${S.charm?' · Talisman: '+WEP[S.charm].name:''}</p>
  <div class="row"><button class="b" data-a="go">${d.rg?'Loslaufen!':'Kämpfen!'}</button><button class="b alt" data-a="back">Zurück</button></div>`,{go:()=>startFight(id),back:toWorld});setUI()}
@@ -1122,7 +1125,7 @@ function openShop(){const it=Object.entries(WEP).map(([k,w])=>{const own=S.owned
   return`<div class="item"><div><strong>${w.name}</strong><br><span class="small">${w.desc}</span></div>${own?`<button class="b ${eq?'alt':''}" data-a="eq:${k}">${eq?(w.charm?'Ablegen':'Ausgerüstet'):'Ausrüsten'}</button>`:`<button class="b" data-a="buy:${k}" ${S.coins<w.price?'disabled':''}>${w.price} Münzen</button>`}</div>`}).join('');
  showPanel(`<h2>Tintenladen</h2><p class="small">Du hast ${S.coins} Münzen. Jeder neue Sieg bringt 2.</p><div class="items">${it}</div><div class="row"><button class="b alt" data-a="back">Zurück</button></div>`,
   {back:toWorld,'*':a=>{const[op,k]=a.split(':'),w=WEP[k];if(op=='buy'&&S.coins>=w.price){S.coins-=w.price;S.owned[k]=1;sfx('coin')}if(op=='eq'){if(w.charm)S.charm=S.charm==k?'':k;else S.weapon=k}persist();openShop()}});setUI()}
-function openPause(){pausedFrom=mode;showPanel(`<h2>Pause</h2><div class="row"><button class="b" data-a="go">Weiter</button>${mode=='fight'?'<button class="b alt" data-a="re">Neu starten</button><button class="b alt" data-a="map">Zur Insel</button>':'<button class="b alt" data-a="title">Titelbild</button>'}<button class="b alt" data-a="lv">Level wählen</button><button class="b alt" data-a="snd">Ton ${muted?'an':'aus'}</button></div>`+helpHtml(),
+function openPause(){pausedFrom=mode;showPanel(`<h2>Pause</h2><div class="row"><button class="b" data-a="go">Weiter</button>${mode=='fight'?'<button class="b alt" data-a="re">Neu starten</button>'+(F.tut&&!S.tut?'':'<button class="b alt" data-a="map">Zur Insel</button>'):'<button class="b alt" data-a="title">Titelbild</button>'}${F&&F.tut&&!S.tut?'':'<button class="b alt" data-a="lv">Level wählen</button>'}<button class="b alt" data-a="snd">Ton ${muted?'an':'aus'}</button></div>`+helpHtml(),
  {go:()=>{hidePanel();setUI()},re:()=>startFight(F.id),map:toWorld,title:title,lv:()=>levelSelect(openPause),snd:()=>{muted=!muted;openPause()}});setUI()}
 $('pause').addEventListener('click',()=>{if(mode=='fight'||mode=='world')openPause()});
 function finish(win){const f=F,d=f.d,id=f.id;
@@ -1135,7 +1138,7 @@ function finish(win){const f=F,d=f.d,id=f.id;
  const opened=first&&((id=='rudi'||id=='krake')&&islOpen(1)||(id=='bohne'||id=='zucker')&&islOpen(2));
  const end=id=='klecks';
  const head=f.tut?'Tutorial geschafft!':f.lv?d.name+' geschafft!':`Sieg über ${d.name.replace(/^Die /,'die ')}!`;
- showPanel(`<h2>${head}</h2>${f.tut?'<p>Professor Plumps ist stolz auf dich. Jetzt raus auf die riesigen Papierwiesen! Die Fahnen zeigen dir, wo die Bosse warten.</p>':''}<div class="stats"><span>Zeit</span><span>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</span><span>Leben übrig</span><span>${f.hp}</span><span>Paraden</span><span>${f.parries}</span>${f.lv?`<span>Münzen gefunden</span><span>${f.got.length}/3</span><span>Gegner erledigt</span><span>${f.kills}</span>`:`<span>Spezialkarten</span><span>${f.exUsed}</span>`}${coins?`<span>Münzen</span><span>+${coins}</span>`:''}</div><div class="small">Note</div><div class="grade">${g}</div>${opened?'<p><strong>Eine neue Brücke ist fertig!</strong> Die nächste Insel ist offen.</p>':''}
+ showPanel(`<h2>${head}</h2>${f.tut?'<p>Boxi ist stolz auf dich. Jetzt raus auf die riesigen Papierwiesen! Die Fahnen zeigen dir, wo die Bosse warten.</p>':''}<div class="stats"><span>Zeit</span><span>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</span><span>Leben übrig</span><span>${f.hp}</span><span>Paraden</span><span>${f.parries}</span>${f.lv?`<span>Münzen gefunden</span><span>${f.got.length}/3</span><span>Gegner erledigt</span><span>${f.kills}</span>`:`<span>Spezialkarten</span><span>${f.exUsed}</span>`}${coins?`<span>Münzen</span><span>+${coins}</span>`:''}</div><div class="small">Note</div><div class="grade">${g}</div>${opened?'<p><strong>Eine neue Brücke ist fertig!</strong> Die nächste Insel ist offen.</p>':''}
  <div class="row"><button class="b" data-a="${end?'end':'map'}">${end?'Weiter':f.tut?'Auf die Insel!':'Zur Insel'}</button><button class="b alt" data-a="retry">Nochmal</button></div>`,{map:toWorld,retry:()=>startFight(id),end:()=>showPanel(`<h1>Die Farbe ist zurück!</h1><p>Ink Evil ist ausgekleckst und <b>Tinta ist frei!</b> Die beiden Tintenfässer geben auf den Papierwiesen wieder ihre Abendshow.</p><p class="small">Du kannst jeden Boss nochmal spielen und deine Noten verbessern.</p><div class="row"><button class="b" data-a="map">Zur Insel</button></div>`,{map:toWorld})});setUI()}
 
 /* ---------- loop ---------- */
