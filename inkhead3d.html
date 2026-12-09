@@ -45,6 +45,11 @@ body.touch #prompt{bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .card h1{font:400 clamp(40px,8vw,74px)/1 Limelight,serif;margin:0 0 .15em;color:var(--red);text-shadow:3px 3px 0 var(--ink)}
 .card h2{font:400 clamp(26px,4.4vw,40px)/1.05 Limelight,serif;margin:0 0 .3em}
 .card p{margin:.4em 0}
+.story{display:flex;gap:16px;align-items:center;text-align:left;margin:.3em 0 .6em}.story svg{flex:0 0 min(50%,340px);width:min(50%,340px);height:auto;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink);filter:sepia(.18)}.story p{margin:0}
+@media (max-aspect-ratio:1/1){.story{flex-direction:column}.story svg{flex-basis:auto;width:100%}}
+.story .bob{animation:sbob 1s ease-in-out infinite}.story .bob.slow{animation-duration:2.2s}.story .shake{animation:sshake .3s linear infinite}.story .twinkle{animation:stw 1.2s ease-in-out infinite}
+.story .suck path{stroke-dasharray:14 10;animation:ssuck .8s linear infinite}.story .fly{animation:sfly .9s linear infinite}
+@keyframes sbob{50%{transform:translateY(-4px)}}@keyframes sshake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}@keyframes stw{50%{opacity:.3}}@keyframes ssuck{to{stroke-dashoffset:-24}}@keyframes sfly{from{transform:translateX(-10px);opacity:1}to{transform:translateX(70px);opacity:0}}
 .lvh{font-weight:800;margin:.5em 0 .2em;text-align:left;font-size:.8em}.lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.lvgrid .b{margin:0;min-height:34px;padding:4px 8px;font-size:14px}.lvgrid .b.end{grid-column:span 2;background:#2a1030}.lvsel h2{font-size:clamp(22px,3.4vw,32px);margin:0}
 .small{font-size:.86em;opacity:.8}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:.9em}
@@ -851,7 +856,7 @@ function foeMesh(type,pink){const n=new THREE.Group();
  return toonify(n,.045)}
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 class Fight{
- constructor(id){F=this;this.id=id;this.d=BOSS[id];this.lv=this.d.rg?this.d:null;this.tut=!!this.d.tut;this.aggro=this.tut?1:1.35;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
+ constructor(id){F=this;this.id=id;this.d=BOSS[id];this.lv=this.d.rg?this.d:null;this.tut=!!this.d.tut;this.aggro=this.tut?.9:1;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
   this.t=0;this.intro=3.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
   Object.assign(this,{hopsDodged:0,tMove:0,jumps:0,hitsT:0,upShots:0,dashes:0,duckOk:0,step:0,stepOk:0,plats:[],foes:[],coinsL:[],got:[],puddles:[],kills:0,spT:2,rainT:3});
   this.heart=S.charm=='herz';Object.assign(this,{px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:this.heart?4:3});
@@ -859,7 +864,7 @@ class Fight{
   this.cam=new THREE.PerspectiveCamera(16,innerWidth/innerHeight,.5,6000);this.fitCam();
   this.hero=makeHero();this.scene.add(this.hero.root);
   this.ring=add(this.scene,G.T(.8,.05),new THREE.MeshBasicMaterial({color:0xff5fa8}),[0,0,0],{cs:false});this.ring.visible=false;
-  if(this.lv){this.boss=null;this.buildLevel()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*1.3);this.scene.add(this.boss.root)}
+  if(this.lv){this.boss=null;this.buildLevel()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*1.05);this.scene.add(this.boss.root)}
   toonify(this.scene);toonify(this.hero.root,.06);if(this.boss)toonify(this.boss.root,.06);this.sync()}
  fitCam(){const a=innerWidth/innerHeight,c=this.cam,half=Math.max(touch?5.6:4.6,9.1/a),bottom=touch?-2.5:-1.3;this.halfW=half*a;this.camH=1.1;c.aspect=a;c.fov=2*Math.atan(half/40)*180/Math.PI;c.updateProjectionMatrix();c.projectionMatrix.elements[9]=(bottom+half-this.camH)/half;c.projectionMatrixInverse.copy(c.projectionMatrix).invert()}
  buildLevel(){const L=this.lv,rr=seeded(L.len*7+Math.round(L.diff*13)),R=(a,b)=>a+rr()*(b-a);const cands=[];let x=10;
@@ -905,7 +910,7 @@ class Fight{
  updPlayer(dt){if(this.hp<=0)return;if(this.superT>0){this.superT-=dt;return}
   this.inv-=dt;this.cd-=dt;this.dashCD-=dt;this.parryT-=dt;let prevY=this.py;
   if(this.dashT>0){this.dashT-=dt;this.px+=this.face*12.7*dt;this.pvy=0}
-  else{const mv=(K.right?1:0)-(K.left?1:0);if(mv)this.face=mv;this.duck=this.gr&&K.down&&!K.lock&&!K.up;this.pvx=(K.lock||this.duck)?0:mv*5.2;
+  else{const mv=(K.right?1:0)-(K.left?1:0);if(mv)this.face=mv;this.duck=this.gr&&K.down&&!K.lock&&!K.up;this.pvx=(K.lock||this.duck)?0:mv*6.6;
    if(E.jump){if(this.gr&&K.down&&this.py>.05){this.py-=.12;prevY=this.py;this.gr=false;this.duck=false}else if(this.gr){this.pvy=14.7;this.gr=false;this.jumps++;sfx('jump')}else if(!this.parryUsed){this.parryT=.24;this.parryUsed=true}}
    if(!K.jump&&this.pvy>5.3)this.pvy=5.3;
    if(E.dash&&this.dashCD<=0&&(this.gr||this.airDash)){this.dashT=.26;this.dashCD=.5;this.dashes++;if(!this.gr)this.airDash=false;sfx('dash');this.burst(this.px,this.py+.5,8,0xcfe6e2,2.4,.1)}
@@ -1031,7 +1036,79 @@ const STORY=[['Es war einmal …','… auf den bunten <b>Papierwiesen</b>: zwei 
  ['Ink Evil','Doch eines Abends tropfte es von der Decke. <b>Ink Evil</b> kam herab, saugte alle Farben der Welt auf – und Tinta gleich mit! Dann verschwand er hinauf zum <b>Schreibtisch-Gipfel</b>.'],
  ['Fünf Wächter','Seine fünf Helfer bewachen nun die Inseln: Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge und der Bleistift-Baron. Jede Brücke bleibt zu, bis ihr Wächter besiegt ist.'],
  ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Er holt die Farben zurück und befreit Tinta! Aber zuerst übt er noch kurz mit dem alten <b>Professor Plumps</b> auf der Bühne …']];
-function story(done,i=0){const[t,x]=STORY[i],last=i==STORY.length-1;showPanel(`<div class="small">Kapitel ${i+1} von ${STORY.length}</div><h2>${t}</h2><p>${x}</p><div class="row"><button class="b" data-a="n">${last?'Los geht’s!':'Weiter'}</button>${last?'':'<button class="b alt" data-a="s">Story überspringen</button>'}</div>`,{n:()=>last?done():story(done,i+1),s:done});setUI()}
+/* ---------- story pictures ---------- */
+const SO='#1d1712';
+function sJar(x,y,s,ink,o={}){const f=o.flip?-1:1,ay=o.armsUp?-62:-29,ax=o.shoot?30:25;
+ return `<g class="${o.cls||'bob'}"><g transform="translate(${x} ${y}) scale(${s*f} ${s})" stroke="${SO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <ellipse cx="-11" cy="-4" rx="9" ry="5" fill="#6b3420"/><ellipse cx="13" cy="-4" rx="9" ry="5" fill="#6b3420"/><path d="M-9 -8V-22M11 -8V-22" stroke-width="5"/>
+ <rect x="-15" y="-34" width="30" height="15" rx="6" fill="${o.pants||'#3f7a45'}"/><rect x="-11" y="-46" width="22" height="14" rx="6" fill="#2a2320"/>
+ <path d="M-11 -42L-25 ${ay}M11 -42L${ax} ${o.shoot?-42:ay}" stroke-width="4"/><circle cx="-25" cy="${ay}" r="6" fill="#fff"/><circle cx="${ax}" cy="${o.shoot?-42:ay}" r="6" fill="#fff"/>
+ <rect x="-25" y="-96" width="50" height="50" rx="11" fill="#eef4f6" fill-opacity=".6"/>
+ <path d="M-23 -77Q-12 -82 0 -77T23 -77V-58Q23 -48 13 -48H-13Q-23 -48 -23 -58Z" fill="${ink}"/>
+ <path d="M-17 -89V-80" stroke="#fff" stroke-width="3"/>
+ <rect x="-26" y="-100" width="52" height="7" rx="3" fill="#d8a640"/><rect x="-17" y="-114" width="34" height="15" rx="4" fill="#b98a55"/>
+ <g transform="translate(9 -112) rotate(28)"><path d="M0 0Q-10 -22 0 -46Q10 -22 0 0Z" fill="#f6efe0"/><path d="M0 4V-42" stroke-width="1.5"/></g>
+ ${o.bow?'<path d="M-3 -116L-16 -124V-108ZM3 -116L16 -124V-108Z" fill="#e0457b"/><circle cx="0" cy="-116" r="4" fill="#e0457b"/>':''}
+ <ellipse cx="-8" cy="-68" rx="6" ry="8" fill="#fff" stroke-width="2"/><ellipse cx="8" cy="-68" rx="6" ry="8" fill="#fff" stroke-width="2"/>
+ <g fill="${SO}" stroke="none"><circle cx="${o.up?-8:-7}" cy="${o.up?-71:-67}" r="3.2"/><circle cx="${o.up?8:9}" cy="${o.up?-71:-67}" r="3.2"/></g>
+ ${o.mouth=='o'?'<ellipse cx="0" cy="-55" rx="3.5" ry="4.5" fill="#fff" stroke="none"/>':'<path d="M-7 -57Q0 -50 7 -57" fill="none" stroke="#fff" stroke-width="2.5"/>'}
+ </g></g>`}
+function sCurtains(w){return `<path d="M0 0H${w}Q${w-22} 70 ${w-6} 190H0Z" fill="#b3121e" stroke="${SO}" stroke-width="3"/><path d="M${w*.35} 4Q${w*.3} 90 ${w*.4} 186M${w*.7} 4Q${w*.62} 90 ${w*.72} 186" stroke="#6e0a12" stroke-width="4" fill="none"/>
+ <path d="M320 0H${320-w}Q${342-w} 70 ${326-w} 190H320Z" fill="#b3121e" stroke="${SO}" stroke-width="3"/><path d="M${320-w*.35} 4Q${320-w*.3} 90 ${320-w*.4} 186M${320-w*.7} 4Q${320-w*.62} 90 ${320-w*.72} 186" stroke="#6e0a12" stroke-width="4" fill="none"/>
+ <path d="M0 0H320V16Q300 28 280 16Q260 28 240 16Q220 28 200 16Q180 28 160 16Q140 28 120 16Q100 28 80 16Q60 28 40 16Q20 28 0 16Z" fill="#b3121e" stroke="${SO}" stroke-width="3"/><path d="M0 6H320" stroke="#d8a640" stroke-width="3"/>`}
+function sStage(){return `<rect width="320" height="190" fill="#3a0d10"/><rect x="34" y="20" width="252" height="128" fill="#ead9a8" stroke="${SO}" stroke-width="3"/>
+ <circle cx="230" cy="62" r="20" fill="#f2b33d" stroke="${SO}" stroke-width="3"/><path d="M34 120Q90 84 150 112T286 98V148H34Z" fill="#8fbf5a" stroke="${SO}" stroke-width="3"/><path d="M34 134Q120 112 200 130T286 124V148H34Z" fill="#6e9e44" stroke="${SO}" stroke-width="3"/>
+ <path d="M60 60q8-10 18 0q10-6 14 4H56Z M150 46q8-10 18 0q10-6 14 4h-36Z" fill="#fff" stroke="${SO}" stroke-width="2.5"/>
+ <rect y="146" width="320" height="44" fill="#7a4a26" stroke="${SO}" stroke-width="3"/><path d="M0 160H320M0 174H320" stroke="#5a3418" stroke-width="2"/>`}
+function sAudience(){let h='';for(let i=0;i<9;i++)h+=`<circle cx="${18+i*36}" cy="${194-(i%2)*3}" r="15" fill="${SO}"/>`;return h}
+function sFoot(){let h='';for(let i=0;i<7;i++)h+=`<circle cx="${48+i*37}" cy="149" r="9" fill="#ffe27a" opacity=".35"/><circle cx="${48+i*37}" cy="149" r="4" fill="#ffe27a" stroke="${SO}" stroke-width="2"/>`;return h}
+function sEvil(x,y,s){return `<g class="bob slow"><g transform="translate(${x} ${y}) scale(${s})" stroke="${SO}" stroke-width="3">
+ <g fill="#120c14"><circle cx="0" cy="0" r="40"/><circle cx="-36" cy="10" r="28"/><circle cx="36" cy="12" r="30"/><circle cx="-20" cy="-28" r="26"/><circle cx="22" cy="-28" r="28"/><path d="M-50 30Q-48 60 -42 62Q-38 60 -36 32ZM20 36Q22 70 28 72Q34 70 34 38Z"/></g>
+ <path d="M-26 -50L-22 -76L-10 -60L0 -82L10 -60L22 -76L26 -50Z" fill="#e8b23a"/><circle cx="-10" cy="-56" r="4" fill="#d63b3b"/><circle cx="2" cy="-58" r="4" fill="#3bb36b"/><circle cx="14" cy="-56" r="4" fill="#3b6bd6"/>
+ <ellipse cx="-14" cy="-10" rx="12" ry="15" fill="#efe3c4"/><ellipse cx="14" cy="-10" rx="12" ry="15" fill="#efe3c4"/>
+ <g stroke="none"><circle cx="-11" cy="-5" r="6" fill="${SO}"/><circle cx="11" cy="-5" r="6" fill="${SO}"/><circle cx="-11" cy="-5" r="2" fill="#f2c94c"/><circle cx="11" cy="-5" r="2" fill="#f2c94c"/></g>
+ <path d="M-22 -26L-4 -20M22 -26L4 -20" stroke-width="5"/>
+ <path d="M-20 14Q0 30 20 14Q0 22 -20 14Z" fill="#efe3c4"/><path d="M-10 17V21M0 19V24M10 17V21" stroke-width="2"/>
+ </g></g>`}
+function sPlumps(x,y,s){return `<g class="bob slow"><g transform="translate(${x} ${y}) scale(${s})" stroke="${SO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M-14 -4V-22M14 -4V-22" stroke-width="7"/><ellipse cx="-16" cy="-4" rx="12" ry="6" fill="${SO}"/><ellipse cx="16" cy="-4" rx="12" ry="6" fill="${SO}"/>
+ <path d="M-40 -46L-72 -78" stroke-width="5"/><path d="M-72 -78L-112 -96" stroke="#8a5a30" stroke-width="4"/><circle cx="-72" cy="-78" r="8" fill="#fff"/>
+ <path d="M40 -46L58 -30" stroke-width="5"/><circle cx="60" cy="-28" r="8" fill="#fff"/>
+ <rect x="-42" y="-94" width="84" height="74" rx="16" fill="#3a3070"/><rect x="-32" y="-102" width="64" height="12" rx="5" fill="#2a2350"/>
+ <rect x="-44" y="-58" width="88" height="20" rx="3" fill="#f3e8cf"/><text x="0" y="-43" text-anchor="middle" font="800 13px Bitter,serif" font-family="Bitter,serif" font-weight="800" font-size="13" fill="${SO}" stroke="none">ÜBUNG</text>
+ <ellipse cx="-14" cy="-78" rx="8" ry="10" fill="#fff"/><ellipse cx="14" cy="-78" rx="8" ry="10" fill="#fff"/><g fill="${SO}" stroke="none"><circle cx="-12" cy="-76" r="3.5"/><circle cx="16" cy="-76" r="3.5"/></g>
+ <circle cx="-14" cy="-78" r="12" fill="none" stroke="#d8a640" stroke-width="2.5"/><circle cx="14" cy="-78" r="12" fill="none" stroke="#d8a640" stroke-width="2.5"/>
+ <path d="M-2 -66Q-14 -70 -22 -60Q-10 -62 0 -62Q10 -62 22 -60Q14 -70 2 -66Z" fill="#f3e8cf" stroke-width="2"/>
+ <path d="M-38 -114L0 -128L38 -114L0 -100Z" fill="${SO}"/><rect x="-22" y="-112" width="44" height="12" fill="${SO}"/><path d="M0 -114L30 -106V-92" stroke="#d8a640" stroke-width="2.5" fill="none"/>
+ </g></g>`}
+const STORYPIC=[
+ ()=>`${sStage()}<path d="M100 0L60 150H150Z M220 0L170 150H260Z" fill="#fff6c0" opacity=".28"/>${sJar(120,148,.82,'#1a1650',{armsUp:1})}${sJar(200,148,.82,'#8a1030',{armsUp:1,flip:1,bow:1,pants:'#3a4a8a'})}
+  <path d="M160 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z M70 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2z M256 40l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe27a" stroke="${SO}" stroke-width="1.5" class="twinkle"/>${sFoot()}${sCurtains(52)}${sAudience()}`,
+ ()=>`<rect width="320" height="190" fill="#9a958e"/><path d="M0 120Q80 90 160 116T320 104V190H0Z" fill="#7d7872" stroke="${SO}" stroke-width="3"/><path d="M0 150Q100 132 200 150T320 146V190H0Z" fill="#67635e" stroke="${SO}" stroke-width="3"/>
+  <path d="M30 0V18Q30 26 34 26Q38 26 38 18V0Z M110 0V30Q110 38 114 38Q118 38 118 30V0Z M280 0V22Q280 30 284 30Q288 30 288 22V0Z" fill="#120c14"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round" class="suck"><path d="M10 170Q60 120 120 140T205 82" stroke="#d63b3b"/><path d="M20 186Q90 140 140 150T205 86" stroke="#f2b33d"/><path d="M320 180Q270 150 250 120T210 90" stroke="#3bb36b"/><path d="M310 130Q270 120 240 100T212 86" stroke="#3b6bd6"/><path d="M60 100Q110 70 150 84T204 80" stroke="#e0457b"/></g>
+  <path d="M182 104Q160 110 150 92" stroke="${SO}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M182 104Q160 110 150 92" stroke="#120c14" stroke-width="7" fill="none" stroke-linecap="round"/>
+  ${sEvil(215,74,1)}${sJar(146,100,.42,'#8a1030',{armsUp:1,bow:1,mouth:'o',pants:'#3a4a8a',cls:'shake'})}${sJar(62,176,.55,'#1a1650',{mouth:'o',up:1,cls:''})}
+  <g stroke="${SO}" stroke-width="2.5"><path d="M86 96H140V122H106L96 132V122H86Z" fill="#fff"/></g><text x="113" y="114" text-anchor="middle" font-family="Bitter,serif" font-weight="800" font-size="13" fill="#b0123a">TINTA!</text>`,
+ ()=>`<rect width="320" height="190" fill="#9cc3c9"/><path d="M14 30q6-5 12 0t12 0M250 150q6-5 12 0t12 0M120 170q6-5 12 0t12 0M24 100q6-5 12 0t12 0" stroke="#5e8f99" stroke-width="2" fill="none"/>
+  <g stroke="#7a4a26" stroke-width="5" stroke-dasharray="7 5" fill="none"><path d="M98 124L142 100"/><path d="M196 74L236 58"/></g>
+  <path d="M20 140Q30 108 74 110Q116 104 122 136Q116 168 70 168Q24 170 20 140Z" fill="#8fbf5a" stroke="${SO}" stroke-width="3"/>
+  <path d="M132 92Q140 64 172 66Q206 62 208 88Q204 112 170 112Q136 114 132 92Z" fill="#c4935e" stroke="${SO}" stroke-width="3"/>
+  <path d="M226 54Q232 22 266 22Q302 20 306 48Q304 76 266 76Q228 78 226 54Z" fill="#dccca6" stroke="${SO}" stroke-width="3"/><path d="M250 58L268 26L288 58Z" fill="#9a8f80" stroke="${SO}" stroke-width="2.5"/>
+  ${sEvil(268,20,.22)}
+  <g stroke="${SO}" stroke-width="2"><rect x="112" y="104" width="12" height="10" rx="2" fill="#e8b23a"/><path d="M114 104V99Q118 94 122 99V104" fill="none"/><rect x="211" y="58" width="12" height="10" rx="2" fill="#e8b23a"/><path d="M213 58V53Q217 48 221 53V58" fill="none"/></g>
+  <g stroke="${SO}" stroke-width="2.5"><rect x="36" y="124" width="22" height="13" rx="3" fill="#f2a0b4" transform="rotate(-15 47 130)"/><path d="M42 125L46 138" stroke="#3b6bd6" stroke-width="4" transform="rotate(-15 47 130)"/>
+  <circle cx="98" cy="136" r="10" fill="#8a5bb5"/><path d="M90 144q-3 8 2 10M96 146v9M102 146q3 8 -1 10M106 142q6 6 3 10" fill="none"/>
+  <ellipse cx="154" cy="86" rx="9" ry="12" fill="#5a3418" transform="rotate(20 154 86)"/><path d="M151 76Q158 86 152 96" fill="none" stroke="#c4935e"/>
+  <rect x="176" y="80" width="12" height="12" rx="2" fill="#fff"/><rect x="190" y="84" width="12" height="12" rx="2" fill="#fff"/>
+  <path d="M236 44L262 36L266 42L240 50Z" fill="#f2c94c"/><path d="M262 36L274 36L266 42Z" fill="#e8c39e"/></g>
+  ${sJar(70,160,.28,'#1a1650')}
+  <g font-family="Bitter,serif" font-weight="800" font-size="10" fill="${SO}" text-anchor="middle"><text x="70" y="182">Papierwiesen</text><text x="170" y="126">Kaffeeküste</text><text x="266" y="90">Schreibtisch-Gipfel</text></g>`,
+ ()=>`${sStage()}${sCurtains(30)}${sJar(86,150,.78,'#1a1650',{shoot:1})}
+  <g fill="#1a1650" stroke="${SO}" stroke-width="2" class="fly"><circle cx="120" cy="117" r="4"/><circle cx="138" cy="117" r="4"/><circle cx="156" cy="117" r="4"/></g>
+  ${sPlumps(238,150,.85)}<g stroke="${SO}" stroke-width="2.5"><path d="M150 30H262V58H210L200 68V58H150Z" fill="#fff"/></g>
+  <text x="206" y="49" text-anchor="middle" font-family="Bitter,serif" font-weight="800" font-size="12" fill="${SO}">Zeig, was du kannst!</text>${sFoot()}${sAudience()}`];
+function story(done,i=0){const[t,x]=STORY[i],last=i==STORY.length-1;showPanel(`<div class="small">Kapitel ${i+1} von ${STORY.length}</div><h2>${t}</h2><div class="story"><svg viewBox="0 0 320 190" role="img" aria-label="${t}">${STORYPIC[i]()}</svg><p>${x}</p></div><div class="row"><button class="b" data-a="n">${last?'Los geht’s!':'Weiter'}</button>${last?'':'<button class="b alt" data-a="s">Story überspringen</button>'}</div>`,{n:()=>last?done():story(done,i+1),s:done});setUI()}
 function afterCurtain(){$('titleOv').hidden=true;
  if(!S.tut&&!S.story){S.story=1;persist();return story(afterCurtain)}
  if(!S.tut){startFight('tut');flash('#fff',.5);showPanel(`<h2>Willkommen auf der Bühne!</h2><p>Professor Plumps zeigt dir jetzt Schritt für Schritt, wie man kämpft: laufen, springen, schießen, ducken, Dash, parieren und Spezialangriffe.</p><div class="row"><button class="b" data-a="go">Weitermachen</button><button class="b alt" data-a="skip">Überspringen</button><button class="b alt" data-a="lv">Level wählen</button></div>`,{go:()=>{hidePanel();setUI()},skip:()=>{S.tut=1;persist();toWorld()},lv:()=>levelSelect(afterCurtain)});setUI()}
