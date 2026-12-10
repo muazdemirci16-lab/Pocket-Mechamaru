@@ -109,6 +109,7 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 #titleOv h1{margin:0;font:400 clamp(54px,12vw,120px)/1 Limelight,serif;color:#ffd84a;-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--ink),0 0 30px rgba(255,200,80,.5)}
 #titleOv p{margin:0;font:800 clamp(16px,2.4vw,22px) Bitter;color:var(--paper);text-shadow:2px 2px 0 var(--ink);animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
+#stage{transition:filter .12s}body.frozen #stage{filter:grayscale(1) brightness(.8) contrast(1.1)}body.frozen #tut{animation:tutPop .3s ease-out}@keyframes tutPop{from{opacity:.2;scale:.85}}
 #grain{position:fixed;inset:-50px;pointer-events:none;opacity:.13;mix-blend-mode:overlay}
 </style>
 </head>
@@ -659,7 +660,7 @@ function updWorld(dt){const p=W.p;
  {const sn=Math.sin(p.head),cs=Math.cos(p.head),tx=p.x-sn*4+cs*3.2,tz=p.z-cs*4-sn*3.2;if(W.bx==null||Math.hypot(tx-W.bx,tz-W.bz)>40){W.bx=tx;W.bz=tz}W.bx+=(tx-W.bx)*Math.min(1,dt*3);W.bz+=(tz-W.bz)*Math.min(1,dt*3);
   W.bot.position.set(W.bx,Math.max(p.y,groundAt(W.bx,W.bz))+5.2+Math.sin(W.t*2.5)*.35,W.bz);W.bot.rotation.y=p.head;W.bot.userData.pr.rotation.y=W.t*22;W.bot.userData.bd.rotation.x=Math.min(.35,(p.speed||0)*.03)}
  // camera
- const z=W.zoom||1;V.set(p.x,p.y+19*z,p.z+19*z);V.y=Math.max(V.y,terrainH(V.x,V.z)+6);if(W.cam.position.distanceTo(V)>40)W.cam.position.copy(V);else W.cam.position.lerp(V,Math.min(1,dt*6));W.cam.lookAt(W.cam.position.x,W.cam.position.y-19*z+1.5,W.cam.position.z-19*z);
+ const z=W.zoom||1;V.set(p.x,p.y+22*z,p.z+18.5*z);V.y=Math.max(V.y,terrainH(V.x,V.z)+6);if(W.cam.position.distanceTo(V)>40)W.cam.position.copy(V);else W.cam.position.lerp(V,Math.min(1,dt*6));W.cam.lookAt(W.cam.position.x,W.cam.position.y-22*z+1.5,W.cam.position.z-18.5*z);
  updGoal(dt);
  W.sun.position.set(p.x+W.sunDir.x*200,p.y+W.sunDir.y*200,p.z+W.sunDir.z*200);W.sun.target.position.set(p.x,p.y,p.z);
  W.water.material.normalMap.offset.set(W.t*.004,W.t*.003);
@@ -1022,7 +1023,9 @@ class Fight{
   if(!this.gh&&(K.shoot||(touch&&auto))&&this.cd<=0&&this.dashT<=0)this.fire();
   if(E.ex&&!this.gh){if(this.cards>=5){this.cards=0;this.superT=1.1;this.exUsed+=2;const g=new THREE.Group();add(g,G.B(1.4,9,2.2),inkMat,[0,4.5,0]);for(let i=0;i<6;i++)add(g,G.S(.5,16,12),inkMat,[(i%2)*.5-.25,8.8-i*.15,i*.3-.8]);g.position.set(this.px,0,.5);toonify(g,.05);this.scene.add(g);this.flood={m:g,x:this.px,dir:this.face,hit:false};this.shake=.35;flash('#8a80ff',.4);sfx('beam')}
    else if(this.cards>=1){this.cards--;this.exUsed++;const a=Math.atan2(this.ay,this.ax);this.addShot(this.px+this.ax*.5,this.py+.85+this.ay*.45,Math.cos(a)*11.7,Math.sin(a)*11.7,{dmg:32,life:1.5,r:.37,ex:true});this.shake=.15;this.pvx-=this.face*2;sfx('ex')}}}
- update(dt){this.t+=dt;if(this.stop>0){this.stop-=dt;this.sync();return}
+ update(dt){if(this.freeze>0){this.freeze-=dt;document.body.classList.toggle('frozen',this.freeze>0);this.sync();return}
+  if(this.tut&&this.intro<=0&&!this.ko&&this.dead<0&&this.stepOk<=0&&this.step!==this.shownStep){this.shownStep=this.step;this.freeze=1.3;document.body.classList.add('frozen');sfx('ding');return}
+  this.t+=dt;if(this.stop>0){this.stop-=dt;this.sync();return}
   if(this.ko){this.koT+=dt;dt*=.35;if(this.koT>(this.lv?1.8:2.8)){this.outcome='win';return}}
   if(this.dead>=0){this.dead+=dt;if(this.dead>3){this.outcome='lose';return}}
   if(this.intro>0)this.intro-=dt;else if(!this.ko)this.time+=dt;
@@ -1130,7 +1133,7 @@ function showPanel(html,acts){card.innerHTML=html;card.classList.toggle('dark',h
 const hidePanel=()=>{panel.hidden=true};
 function markSel(){[...card.querySelectorAll('.b:not(:disabled)')].forEach((b,i)=>b.classList.toggle('sel',i==pSel&&!touch))}
 function panelKeys(){const bs=[...card.querySelectorAll('.b:not(:disabled)')];if(!bs.length)return;if(E.right||E.down){pSel=(pSel+1)%bs.length;markSel()}if(E.left||E.up){pSel=(pSel-1+bs.length)%bs.length;markSel()}if(E.jump||E.act)bs[Math.min(pSel,bs.length-1)].click()}
-function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}if($('dashBtn').dataset.p!==(w?'run':'dash')){$('dashBtn').dataset.p=w?'run':'dash';$('dashBtn').innerHTML=inkIco(w?'run':'dash');$('dashBtn').setAttribute('aria-label',w?'Rennen':'Dash')}$('ctl').style.visibility=$('padZone').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
+function setUI(){if(mode!=='fight')document.body.classList.remove('frozen');const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}if($('dashBtn').dataset.p!==(w?'run':'dash')){$('dashBtn').dataset.p=w?'run':'dash';$('dashBtn').innerHTML=inkIco(w?'run':'dash');$('dashBtn').setAttribute('aria-label',w?'Rennen':'Dash')}$('ctl').style.visibility=$('padZone').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
 function toWorld(){mode='world';F=null;hidePanel();mTempo=.24;setUI()}
 function startFight(id){new Fight(id);mode='fight';hidePanel();mTempo=.18;mStep=0;lastHud='';setUI()}
 const WEP={klecks:{name:'Klecks-Spritzer',desc:'Schnelle Tintentropfen mit großer Reichweite.',price:0},streu:{name:'Streufeder',desc:'Drei Tropfen im Fächer. Stark aus der Nähe, kurze Reichweite.',price:2},such:{name:'Suchfeder',desc:'Die Tropfen finden ihr Ziel von selbst, sind aber schwächer.',price:3},herz:{name:'Extra-Herz',desc:'Talisman: ein Leben mehr, dafür 15 % weniger Schaden.',price:3,charm:1}};
