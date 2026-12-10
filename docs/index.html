@@ -1073,8 +1073,10 @@ function foeMesh(type,pink){const n=new THREE.Group();
  return toonify(n,.045)}
 const DIFF={leicht:{n:'Leicht',sp:.8,hp:.3,ghost:8,plus:0},normal:{n:'Normal',sp:1,hp:.4,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:.52,ghost:16,plus:0}};
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
+/* Schwierigkeit steigt im Spielverlauf: erste Bosse langsamer und mit weniger Leben, spätere schneller und stärker */
+const RAMP={rudi:.68,krake:.76,geister:.85,lauf1:.78,bohne:.84,zucker:.9,lauf2:.88,baron:1,klecks:1.12,lauf3:1};
 class Fight{
- constructor(id){F=this;this.id=id;this.d=BOSS[id];this.tut=!!this.d.tut;this.dk=this.tut?'normal':(DIFF[S.diff]?S.diff:'normal');const DF=DIFF[this.dk];this.lv=this.d.rg?Object.assign({},this.d,{diff:this.d.diff*DF.sp}):null;this.aggro=this.tut?.9:DF.sp;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
+ constructor(id){F=this;this.id=id;this.d=BOSS[id];this.tut=!!this.d.tut;this.dk=this.tut?'normal':(DIFF[S.diff]?S.diff:'normal');const DF=DIFF[this.dk];const rp=this.tut?1:(RAMP[id]||1);this.rp=rp;this.lv=this.d.rg?Object.assign({},this.d,{diff:this.d.diff*DF.sp*rp}):null;this.aggro=this.tut?.9:DF.sp*rp;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
   this.t=0;this.intro=3.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
   Object.assign(this,{hopsDodged:0,tMove:0,jumps:0,hitsT:0,upShots:0,dashes:0,duckOk:0,step:0,stepOk:0,plats:[],foes:[],coinsL:[],got:[],puddles:[],kills:0,spT:2,rainT:3});
   this.fs=CO.startFs||Date.now();CO.startFs=0;this.myDmg=0;this.mateSeen=0;this.lastShot=-9;this.mShotT=0;this.mRun=0;this.mx=null;this.my=0;this.co=!this.tut&&!!CO.mate();this.heart=S.charm=='herz';Object.assign(this,{flip:-1,stepN:0,px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:(this.heart?4:3)+DF.plus});
@@ -1082,7 +1084,7 @@ class Fight{
   this.cam=new THREE.PerspectiveCamera(16,innerWidth/innerHeight,.5,6000);this.fitCam();
   this.hero=heroSkin();this.scene.add(this.hero.root);this.tin=makeTinta();this.tin.root.scale.setScalar(.82);this.scene.add(this.tin.root);this.botX=-7;this.botY=0;this.botCd=1;this.botFace=1;this.botVX=0;this.tinRun=0;this.tinAim=[1,0];this.tinAimT=0;
   this.ring=add(this.scene,G.T(.8,.05),new THREE.MeshBasicMaterial({color:0xff5fa8}),[0,0,0],{cs:false});this.ring.visible=false;
-  if(this.lv){this.boss=null;this.buildLevel()}else if(this.d.gh){this.boss=null;this.buildGhosts()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*DF.hp*(this.co?1.45:1));this.scene.add(this.boss.root)}
+  if(this.lv){this.boss=null;this.buildLevel()}else if(this.d.gh){this.boss=null;this.buildGhosts()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*DF.hp*(.55+.45*rp)*(this.co?1.45:1));this.scene.add(this.boss.root)}
   toonify(this.scene);toonify(this.hero.root,.06);toonify(this.tin.root,.06);if(this.boss)toonify(this.boss.root,.06);this.sync()}
  buildGhosts(){this.gh=Object.assign({},this.d,{goal:DIFF[this.dk].ghost});this.ghosts=[];this.ghT=2.2;this.ghN=0;this.ghPar=0;this.bellT=-1;this.bellSw=0;this.px=-3.5;
   const g=new THREE.Group();g.position.set(-7.3,0,-.3);this.scene.add(g);const wood=M(0x5a3e28,.8);
