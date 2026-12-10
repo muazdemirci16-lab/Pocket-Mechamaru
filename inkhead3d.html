@@ -45,8 +45,25 @@ body{font:16px/1.4 Bitter,Georgia,serif;color:var(--paper)}
 #prompt{left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:9px 18px;font:800 17px Bitter;white-space:nowrap;box-shadow:4px 4px 0 #000}
 body.touch #prompt{bottom:auto;top:max(14px,env(safe-area-inset-top))}
 #pause{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:3px solid var(--paper);background:rgba(29,23,18,.6);color:var(--paper);font:800 15px Bitter}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#1d1712;font:400 clamp(28px,6vw,54px) Limelight,serif;color:var(--paper);text-align:center}
-#loading small{display:block;font:700 16px Bitter;opacity:.7;margin-top:10px}
+#loading{position:fixed;inset:0;background:#000;z-index:50;transition:opacity .5s}
+#loading.fade{opacity:0}
+#loading small{position:absolute;left:0;right:0;top:45%;text-align:center;font:700 16px Bitter,serif;color:var(--paper);opacity:.8}
+#toaster{position:absolute;right:max(26px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));width:clamp(96px,14vw,150px);overflow:visible;transform-origin:50% 100%;animation:tHop .38s ease-in-out infinite alternate}
+#toaster .tilt{transform-box:view-box;transform-origin:60px 112px;animation:tTilt .76s ease-in-out infinite alternate}
+#toaster .bread{transform-box:view-box;transform:translateY(16px)}
+#toaster .eye{transform-box:fill-box;transform-origin:center;animation:tBlink 2.6s infinite}
+#toaster .feet ellipse:nth-child(1){animation:tStep .38s ease-in-out infinite alternate}
+#toaster .feet ellipse:nth-child(2){animation:tStep .38s ease-in-out infinite alternate-reverse}
+@keyframes tHop{from{transform:translateY(0) scale(1.04,.96)}to{transform:translateY(-14px) scale(.97,1.03)}}
+@keyframes tTilt{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes tBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes tStep{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+#loading.done #toaster{animation:tJump .5s ease-out}
+#loading.done #toaster .tilt{animation:none}
+#loading.done #toaster .bread{animation:tPop .75s cubic-bezier(.2,1.5,.4,1) forwards}
+#loading.done #toaster .bread.b2{animation-delay:.08s}
+@keyframes tPop{0%{transform:translateY(16px)}55%{transform:translateY(-46px) rotate(-6deg)}100%{transform:translateY(-20px)}}
+@keyframes tJump{0%{transform:scale(1.1,.85)}40%{transform:translateY(-10px) scale(.95,1.06)}100%{transform:none}}
 .panel{position:fixed;inset:0;display:grid;place-items:center;background:rgba(14,10,6,.55);padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom))}
 .card{background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:14px;padding:clamp(14px,3vw,30px);width:min(640px,100%);max-height:100%;overflow:auto;box-shadow:8px 8px 0 #000;font-size:clamp(14px,1.9vw,17px);text-align:center}
 .card h1{font:400 clamp(40px,8vw,74px)/1 Limelight,serif;margin:0 0 .15em;color:var(--red);text-shadow:3px 3px 0 var(--ink)}
@@ -153,7 +170,20 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 </div>
 <div id="panel" class="panel" hidden><div class="card" id="card"></div></div>
 <div id="titleOv" class="ov" hidden><div class="ttop"><h1>Inkhead:</h1><div class="tsub">Don't Spill the Ink</div></div><p>Tippe irgendwo, um zu beginnen</p></div>
-<div id="loading">Inkhead 3D<small id="loadT">Die Welt wird gemalt …</small></div>
+<div id="loading"><small id="loadT"></small>
+<svg id="toaster" viewBox="0 0 120 120" aria-label="Lädt …"><g class="tilt">
+ <g class="bread b1"><rect x="31" y="18" width="26" height="36" rx="10" fill="#c98a3c"/><rect x="34" y="21" width="20" height="33" rx="8" fill="#f2cf8f"/></g>
+ <g class="bread b2"><rect x="63" y="18" width="26" height="36" rx="10" fill="#c98a3c"/><rect x="66" y="21" width="20" height="33" rx="8" fill="#f2cf8f"/></g>
+ <g class="feet"><ellipse cx="38" cy="108" rx="11" ry="6" fill="#e86a8e"/><ellipse cx="82" cy="108" rx="11" ry="6" fill="#e86a8e"/></g>
+ <rect x="12" y="42" width="96" height="64" rx="24" fill="#9fdcef"/>
+ <rect x="12" y="42" width="96" height="20" rx="10" fill="#c4ecf7"/>
+ <rect x="30" y="44" width="28" height="7" rx="3.5" fill="#2b2b3a"/><rect x="62" y="44" width="28" height="7" rx="3.5" fill="#2b2b3a"/>
+ <rect x="106" y="60" width="9" height="16" rx="4" fill="#e86a8e"/>
+ <g class="eye"><circle cx="45" cy="74" r="7" fill="#1d1712"/><circle cx="47.5" cy="71.5" r="2.4" fill="#fff"/></g>
+ <g class="eye"><circle cx="75" cy="74" r="7" fill="#1d1712"/><circle cx="77.5" cy="71.5" r="2.4" fill="#fff"/></g>
+ <ellipse cx="33" cy="86" rx="6" ry="3.6" fill="#ff8fb0" opacity=".8"/><ellipse cx="87" cy="86" rx="6" ry="3.6" fill="#ff8fb0" opacity=".8"/>
+ <path d="M52 86 Q60 95 68 86" stroke="#1d1712" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+</g></svg></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 {
@@ -1236,7 +1266,7 @@ const WEP={klecks:{name:'Klecks-Spritzer',desc:'Schnelle Tintentropfen mit groß
 function helpHtml(){return touch?`<p class="small" style="margin-top:1em"><b>Auf der Insel:</b> Kreis = laufen (ganz nach außen schieben = rennen), mit dem Finger hoch/runter wischen = zoomen. Einfach in einen leuchtenden Ring laufen, um einen Kampf oder den Laden zu betreten.<br><b>Im Kampf:</b> Kreis = laufen und zielen, <b>Springen</b> (in der Luft auf <span style="color:#d0367f;font-weight:800">Pinkes</span> = Parieren), <b>Dash</b>, <b>EX</b> = Spezial (5 Karten = Tintenflut), <b>Feuer</b> = Dauerfeuer an/aus.</p>`
  :`<p class="small" style="margin-top:1em"><b>Insel:</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> laufen · Maus hoch/runter ziehen = zoomen · <kbd>Shift</kbd> rennen · <kbd>Leertaste</kbd> springen · <kbd>Enter</kbd> betreten<br><b>Kampf:</b> Pfeile · <kbd>Z</kbd> springen/Parieren · <kbd>X</kbd> schießen · <kbd>Shift</kbd> Dash · <kbd>V</kbd> Spezial · <kbd>C</kbd> zielen · <kbd>Esc</kbd> Pause</p>`}
 function title(){curSlot=null;mode='title';F=null;hidePanel();setUI();T.go=false;T.done=false;T.open=.16;T.buddy.root.visible=true;T.buddy.root.scale.setScalar(1.35);T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.rotation.y=0;T.hero.root.position.x=-1.25;fitTitle();$('titleOv').hidden=false;$('titleOv').classList.remove('out')}
-function startCurtain(){if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
+function startCurtain(){if(!$('loading').hidden){initAudio();return}if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
 addEventListener('pointerdown',startCurtain);addEventListener('keydown',startCurtain);
 function useSlot(i){curSlot=i;S=readSlot(i)||freshS();IH.S=S;W.p.x=S.px;W.p.z=S.pz;W.p.y=groundAt(S.px,S.pz);W.bx=null;refreshWorld();reskinWorld();if(W.chest)W.chest.visible=!S.chest;try{localStorage.setItem(LASTKEY,String(i))}catch(e){}}
 function newGame(){try{localStorage.removeItem(slotKey(curSlot))}catch(e){}useSlot(curSlot);afterCurtain()}
@@ -1398,7 +1428,7 @@ function frame(now){const dt=Math.min(1/30,(now-last)/1000);last=now;W.t=(W.t||0
   W.water.material.normalMap.offset.set(W.t*.004,W.t*.003);renderer.render(W.scene,W.cam);if(mode=='world')drawMini()}
  for(const k in E)delete E[k];requestAnimationFrame(frame)}
 {const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);const gr=$('grain');gr.style.backgroundImage=`url(${c.toDataURL()})`;setInterval(()=>{gr.style.transform=`translate(${rnd(-40,40)|0}px,${rnd(-40,40)|0}px)`},70)}
-setTimeout(()=>{try{buildWorld();buildTitle();$('loading').hidden=true;title();requestAnimationFrame(frame)}catch(e){$('loadT').textContent='Fehler: '+e.message;throw e}},50);
+setTimeout(()=>{try{buildWorld();buildTitle();title();requestAnimationFrame(frame);const L=$('loading'),wait=Math.max(0,1600-performance.now());setTimeout(()=>{L.classList.add('done');sfx('coin');setTimeout(()=>{L.classList.add('fade');setTimeout(()=>{L.hidden=true},520)},1050)},wait)}catch(e){$('loadT').textContent='Fehler: '+e.message;throw e}},50);
 window.IH={THREE,makeHero,makeTinta,toonify,poseFight,poseWalk,heroSkin,get F(){return F},bossCard,makeNPC,openShop,skinPic,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
 }
 </script>
