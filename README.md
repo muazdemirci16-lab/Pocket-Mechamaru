@@ -24,6 +24,10 @@ Sprachen: Deutsch, English, Türkçe.
 
 `Inkhead3D.swiftpm` ist Inkhead als echte App in 3D (SwiftUI + SceneKit): Das Tintenfass und alle sechs Bosse sind 3D-Figuren mit Cartoon-Schattierung und schwarzen Tusche-Umrissen. Gekämpft wird in der Seitenansicht in 3D-Arenen; die Weltkarte mit den drei Inseln ist begehbar und die Kamera folgt von schräg oben. Steuerung mit Touch (Kreis + Tasten), Tastatur oder Gamecontroller. In Swift Playgrounds (iPad oder Mac) öffnen und auf ▶︎ tippen.
 
+## Inkhead (iPad-App, Vollbild)
+
+`Inkhead.swiftpm` ist das aktuelle Spiel aus `inkhead3d.html` als echte App: Es läuft im Vollbild ohne Browser-Leiste, hat das Cover (`inkhead-cover.png`) als App-Symbol und braucht kein Internet (three.js und die Schriften liegen in `Inkhead.swiftpm/Web`). In Swift Playgrounds auf dem iPad öffnen und auf ▶︎ tippen. Nach Änderungen am Spiel `python3 inkhead-ipad.py` ausführen, damit die App die neue Version bekommt. „Zu zweit“ gibt es nur auf der Claude-Seite.
+
 ## Inkhead 3D (Browser, realistisch)
 
 `inkhead3d.html` ist Inkhead in 3D (three.js) und läuft direkt im Browser, auch auf dem iPhone.
