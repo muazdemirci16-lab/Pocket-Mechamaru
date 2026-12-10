@@ -37,7 +37,8 @@ Sprachen: Deutsch, English, Türkçe.
 - **Animationen:** Lauf-Zyklus mit Vorlage, Hüpfen, Kopf- und Federwippen und Staubwölkchen; Parieren ist ein Rückwärtssalto.
 - **Die Geisterglocke:** Parier-Level auf der ersten Insel. Schwarzen Geistern ausweichen, pinke parieren, bevor sie die Glocke berühren (12 Paraden zum Sieg).
 - **Schwierigkeit:** Vor jedem Level erscheint eine schwarze Titelkarte mit Leicht, Normal oder Experte.
-- **Kampfmusik:** Eigene Swing-Musik mit Walking-Bass, Schlagzeug, Klavier und Melodie.
+- **Kampfmusik:** Hot-Jazz-Stück in A-B-A-Form mit Trompete, Klarinette, Klavier, Walking-Bass und Besen-Schlagzeug.
+- **Kampf-Schriftzüge:** „Ready?“, „Le'de Rip!“ und „Inked Out!“ erscheinen riesig in weißer Schreibschrift. Hintergrund mit ziehenden Wolken, Vögeln und schwebendem Staub; kräftigere Sounds für Springen, Dash, Parieren und Treffer.
 - **Joystick:** Bleibt an seinem Platz; tippt man woanders auf die linke Seite, springt er dorthin. Der Knopf folgt dem Finger in jede Richtung.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Bewohner:** Leute mit Gegenstand-Köpfen (Suppenschüssel, Teekanne, Glühbirne, Milchflasche, Salzstreuer, Tintenfass), mit Armen, Handschuhen, Fliege und Gesicht; sie winken, wenn man vorbeikommt.
