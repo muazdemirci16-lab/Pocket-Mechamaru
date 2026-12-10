@@ -53,7 +53,6 @@ Sprachen: Deutsch, English, Türkçe.
 - **Ansager-Stimme:** Eine tiefe englische Männerstimme (Sprachausgabe des Geräts) ruft „Ready?“, „Let her rip!“ und beim Sieg über einen Boss „A knockout!“. Die Stoppuhr läuft jetzt auch im Tutorial.
 - **Ticktack-Toni:** Neuer Boss auf den Papierwiesen: ein goldener Wecker mit bösem Grinsen. Er hüpft wie Radier-Rudi, wirft Zahnräder (rollend, im Bogen, als Regen, später ein riesiges Rollrad) und klingelt bei jeder neuen Phase. Seine Uhrwerk-Arena hat eine große Wanduhr und Zahnräder, die im Sekundentakt ticken – mit Tick-Tack-Geräusch.
 - **Steigende Schwierigkeit:** Die ersten Bosse (Radier-Rudi, Madame Krake) sind langsamer und haben weniger Leben, jeder weitere Boss wird etwas schneller und stärker, Ink Evil ist am schwersten. Gilt zusätzlich zu Leicht/Normal/Experte.
-- **Alle Level:** Pause auf der Insel → „Alle Level“ zeigt jedes Level nach Inseln sortiert (Bosse, Run & Gun, Geisterglocke) zum direkten Ausprobieren.
 - **Automatisch speichern:** Nach jedem Sieg, Kauf und Skin-Wechsel, alle 15 Sekunden auf der Insel und sobald die App geschlossen oder in den Hintergrund gelegt wird.
 - **Ladebildschirm:** Ganz schwarz, unten rechts tanzt ein Baby-Toaster. Sobald alles geladen ist, springt das Brot hoch und das Spiel erscheint.
 - **Cover:** Gelber Hintergrund, Inkhead und Tinta auf einem tintenbekleckerten Papierstapel, darunter „Inkhead“.
