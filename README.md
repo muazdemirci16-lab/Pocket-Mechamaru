@@ -41,5 +41,6 @@ Sprachen: Deutsch, English, Türkçe.
 - **Joystick:** Bleibt an seinem Platz; tippt man woanders auf die linke Seite, springt er dorthin. Der Knopf folgt dem Finger in jede Richtung.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Bewohner:** Leute mit Gegenstand-Köpfen (Suppenschüssel, Teekanne, Glühbirne, Milchflasche, Salzstreuer, Tintenfass), mit Armen, Handschuhen, Fliege und Gesicht; sie winken, wenn man vorbeikommt.
-- **Tropfi:** Ein kleiner Helfer-Bot mit Propeller fliegt immer neben Inkhead und schießt im Kampf mit.
+- **Tinta:** Inkheads Schwester (rote Tinte, blaue Hose, pinke Schleife) läuft immer neben ihm her und schießt im Kampf mit.
+- **Skins:** Im Tintenladen gibt es Skins für Inkhead (Waldtinte, Sonnengelb, Pflaumenmus, Mitternacht, Goldtinte).
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse sind fair eingestellt, Inkhead läuft im Kampf schneller.

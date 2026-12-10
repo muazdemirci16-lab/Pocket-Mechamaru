@@ -71,6 +71,7 @@ body.touch #prompt{bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .bar i{position:absolute;top:-6px;width:3px;height:24px;background:var(--ink)}
 .bar b{position:absolute;top:-17px;width:28px;height:36px;margin-left:-14px;background:var(--ink);clip-path:polygon(50% 0,100% 55%,100% 100%,0 100%,0 55%);border-radius:0 0 14px 14px}
 .bar em{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:6px}
+.shoph{font:400 22px Limelight,serif;margin:.8em 0 .2em}.swatch{flex:none;width:30px;height:38px;border:3px solid var(--ink);border-radius:8px 8px 6px 6px;background:linear-gradient(#d9c08a 0 22%,var(--c) 22% 72%,var(--p) 72%)}
 .items{display:grid;gap:8px;text-align:left;margin:.6em 0}
 .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;border:3px solid var(--ink);border-radius:10px;padding:8px 10px;background:#f7eed8}
 kbd{font:700 .85em Bitter;border:2px solid var(--ink);border-radius:5px;padding:0 5px;background:#fff}
@@ -145,7 +146,7 @@ const V=new THREE.Vector3();
 
 /* ---------- save ---------- */
 const SKEY='inkhead3d-v2';
-let S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0};
+let S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0,skin:'klassik',skins:{klassik:1}};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&s.beaten)S=Object.assign(S,s)}catch(e){}
 const persist=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 
@@ -299,6 +300,14 @@ function makeHero(inkCol,pantsCol,side=1){const ink=inkCol?new THREE.MeshPhysica
  add(head,G.T(.08,.018,Math.PI),M(0xffffff,.2),[0,.17,.37],{r:[0,0,Math.PI]});
  const arm=new THREE.Group();arm.position.set(0,.85,.3);root.add(arm);add(arm,G.Cap(.065,.33),0x1d1712,[.21,0,0],{r:[0,0,-Math.PI/2]});glove(arm,[.45,0,0],.11);
  return{root,body,legs,arm,idle,head,pupils,qu,quB:qu.rotation.z}}
+const SKINS={klassik:{name:'Klassik',desc:'Blaue Tinte, grüne Hose. Der Original-Inkhead.',ink:null,pants:null,price:0},
+ wald:{name:'Waldtinte',desc:'Tiefgrüne Tinte, braune Hose.',ink:0x1f6a3a,pants:0x6b4a2a,price:2},
+ sonne:{name:'Sonnengelb',desc:'Leuchtend gelbe Tinte, blaue Hose.',ink:0xd8a020,pants:0x2a5ac2,price:2},
+ pflaume:{name:'Pflaumenmus',desc:'Lila Tinte, goldene Hose.',ink:0x5a1a6a,pants:0xe0b13b,price:3},
+ nacht:{name:'Mitternacht',desc:'Fast schwarze Tinte, rote Hose.',ink:0x15121c,pants:0xa01a20,price:3},
+ gold:{name:'Goldtinte',desc:'Pures Gold im Glas. Nur für Reiche!',ink:0xf0b830,pants:0x1d1712,price:6}};
+function heroSkin(){const k=SKINS[S.skin]||SKINS.klassik;return makeHero(k.ink,k.pants)}
+function makeTinta(){const h=makeHero(0x8a1030,0x3a4a8a,-1),g=new THREE.Group();g.position.set(0,.94,0);h.head.add(g);for(const sx of[-1,1])add(g,G.Co(.085,.16,10),M(0xe0457b,.4),[sx*.085,0,0],{r:[0,0,sx*Math.PI/2]});add(g,G.S(.05,10,8),M(0xe0457b,.4),[0,0,0]);return h}
 function poseBase(h){h.body.rotation.order='YXZ';h.body.position.set(0,0,0);h.body.rotation.x=0;h.body.rotation.z=0;h.head.rotation.set(0,0,0);for(const l of h.legs){l.position.y=.52;l.rotation.z=0}h.idle.rotation.x=0}
 function runCycle(h,ph,amp){const s=Math.sin(ph),c=Math.cos(ph),b=Math.abs(s);
  h.legs[0].rotation.x=s*1.05*amp;h.legs[1].rotation.x=-s*1.05*amp;h.legs[0].position.y=.52+Math.max(0,c)*.09*amp;h.legs[1].position.y=.52+Math.max(0,-c)*.09*amp;
@@ -536,8 +545,8 @@ function buildWorld(){
  W.clouds=[];const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.92});
  for(let i=0;i<34;i++){const c=new THREE.Group();c.position.set(rnd(-1600,1600),rnd(230,330),rnd(-2400,1200));for(let k=0;k<6;k++){const s=new THREE.Mesh(G.S(1,14,10),cm);s.scale.set(rnd(25,50),rnd(12,20),rnd(20,40));s.position.set(rnd(-50,50),rnd(-5,8),rnd(-25,25));c.add(s)}sc.add(c);W.clouds.push(c)}
  // hero + camera
- W.hero=makeHero();W.hero.root.scale.setScalar(3);sc.add(W.hero.root);W.bot=botMesh();W.bot.scale.setScalar(3);sc.add(W.bot);
- water.userData.keep=1;toonify(sc);toonify(W.hero.root,.06);toonify(W.locGroup,.12);toonify(W.bridges,.1);
+ W.hero=heroSkin();W.hero.root.scale.setScalar(3);sc.add(W.hero.root);W.tin=makeTinta();W.tin.root.scale.setScalar(2.6);sc.add(W.tin.root);W.tinRun=0;
+ water.userData.keep=1;toonify(sc);toonify(W.hero.root,.06);toonify(W.tin.root,.06);toonify(W.locGroup,.12);toonify(W.bridges,.1);
  W.cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.3,6000);
  W.p={x:S.px,z:S.pz,y:0,vy:0,head:Math.PI,run:0,speed:0,gr:true};
  if(groundAt(W.p.x,W.p.z)<0){W.p.x=8;W.p.z=150}
@@ -657,8 +666,9 @@ function updWorld(dt){const p=W.p;
  if(E.jump&&p.gr&&!touch){p.vy=12;p.gr=false;sfx('jump')}
  if(!p.gr||p.y>gnd+.05){p.vy-=30*dt;p.y+=p.vy*dt;if(p.y<=gnd){p.y=gnd;p.vy=0;p.gr=true}else p.gr=false}else{p.y=gnd;p.vy=0;p.gr=true}
  W.hero.root.position.set(p.x,p.y,p.z);poseWalk(W.hero,p.head,p.run,p.speed,!p.gr);
- {const sn=Math.sin(p.head),cs=Math.cos(p.head),tx=p.x-sn*4+cs*3.2,tz=p.z-cs*4-sn*3.2;if(W.bx==null||Math.hypot(tx-W.bx,tz-W.bz)>40){W.bx=tx;W.bz=tz}W.bx+=(tx-W.bx)*Math.min(1,dt*3);W.bz+=(tz-W.bz)*Math.min(1,dt*3);
-  W.bot.position.set(W.bx,Math.max(p.y,groundAt(W.bx,W.bz))+5.2+Math.sin(W.t*2.5)*.35,W.bz);W.bot.rotation.y=p.head;W.bot.userData.pr.rotation.y=W.t*22;W.bot.userData.bd.rotation.x=Math.min(.35,(p.speed||0)*.03)}
+ {const sn=Math.sin(p.head),cs=Math.cos(p.head),tx=p.x-sn*3+cs*3.4,tz=p.z-cs*3-sn*3.4;if(W.bx==null||Math.hypot(tx-W.bx,tz-W.bz)>40){W.bx=tx;W.bz=tz}const ox=W.bx,oz=W.bz;W.bx+=(tx-W.bx)*Math.min(1,dt*4);W.bz+=(tz-W.bz)*Math.min(1,dt*4);
+  const mvd=Math.hypot(W.bx-ox,W.bz-oz),spd=dt>0?mvd/dt:0;if(spd>.6){W.tinH=Math.atan2(W.bx-ox,W.bz-oz);W.tinRun+=dt*(spd>10?13:9)}else if(Math.hypot(p.x-W.bx,p.z-W.bz)<9)W.tinH=W.tinH??p.head;
+  W.tin.root.position.set(W.bx,groundAt(W.bx,W.bz),W.bz);poseWalk(W.tin,W.tinH??p.head,W.tinRun,spd,false)}
  // camera
  const z=W.zoom||1;V.set(p.x,p.y+22*z,p.z+18.5*z);V.y=Math.max(V.y,terrainH(V.x,V.z)+6);if(W.cam.position.distanceTo(V)>40)W.cam.position.copy(V);else W.cam.position.lerp(V,Math.min(1,dt*6));W.cam.lookAt(W.cam.position.x,W.cam.position.y-22*z+1.5,W.cam.position.z-18.5*z);
  updGoal(dt);
@@ -704,8 +714,8 @@ function buildStage(sc,open){const S0={};
  return S0}
 const T={};
 function buildTitle(){const sc=new THREE.Scene();T.scene=sc;T.stage=buildStage(sc,.16);
- T.hero=makeHero();T.hero.root.position.set(-1.25,0,3.4);T.hero.root.scale.setScalar(1.35);sc.add(T.hero.root);
- T.buddy=makeHero(0x8a1030,0x3a4a8a,-1);T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.scale.setScalar(1.35);sc.add(T.buddy.root);
+ T.hero=heroSkin();T.hero.root.position.set(-1.25,0,3.4);T.hero.root.scale.setScalar(1.35);sc.add(T.hero.root);
+ T.buddy=makeTinta();T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.scale.setScalar(1.35);sc.add(T.buddy.root);
  toonify(sc);toonify(T.hero.root,.05);toonify(T.buddy.root,.05);
  T.cam=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,200);T.open=.16;T.t=0;T.go=false}
 function fitTitle(){const a=innerWidth/innerHeight;T.cam.aspect=a;T.cam.position.set(0,3.6,a<1.3?26:19);T.cam.lookAt(0,3.4,0);T.cam.updateProjectionMatrix()}
@@ -951,10 +961,10 @@ class Fight{
   this.heart=S.charm=='herz';Object.assign(this,{flip:-1,stepN:0,px:-5.5,py:0,pvx:0,pvy:0,face:1,gr:true,duck:false,airDash:true,parryUsed:false,dashT:0,dashCD:0,inv:0,cd:0,parryT:0,superT:0,run:0,ax:1,ay:0,cards:0,hp:(this.heart?4:3)+DF.plus});
   arena(this.scene,this.d.arena,this.lv?this.lv.len:0);
   this.cam=new THREE.PerspectiveCamera(16,innerWidth/innerHeight,.5,6000);this.fitCam();
-  this.hero=makeHero();this.scene.add(this.hero.root);this.bot=botMesh();this.bot.scale.setScalar(1.5);this.scene.add(this.bot);this.botX=-6.5;this.botY=2;this.botCd=1;this.botFace=1;
+  this.hero=heroSkin();this.scene.add(this.hero.root);this.tin=makeTinta();this.tin.root.scale.setScalar(.82);this.scene.add(this.tin.root);this.botX=-7;this.botY=0;this.botCd=1;this.botFace=1;this.botVX=0;this.tinRun=0;this.tinAim=[1,0];this.tinAimT=0;
   this.ring=add(this.scene,G.T(.8,.05),new THREE.MeshBasicMaterial({color:0xff5fa8}),[0,0,0],{cs:false});this.ring.visible=false;
   if(this.lv){this.boss=null;this.buildLevel()}else if(this.d.gh){this.boss=null;this.buildGhosts()}else{this.boss=new BOSSCLS[id](this);if(!this.tut)this.boss.hp=this.boss.max=Math.round(this.d.hp*DF.hp);this.scene.add(this.boss.root)}
-  toonify(this.scene);toonify(this.hero.root,.06);if(this.boss)toonify(this.boss.root,.06);this.sync()}
+  toonify(this.scene);toonify(this.hero.root,.06);toonify(this.tin.root,.06);if(this.boss)toonify(this.boss.root,.06);this.sync()}
  buildGhosts(){this.gh=Object.assign({},this.d,{goal:DIFF[this.dk].ghost});this.ghosts=[];this.ghT=2.2;this.ghN=0;this.ghPar=0;this.bellT=-1;this.bellSw=0;this.px=-3.5;
   const g=new THREE.Group();g.position.set(-7.3,0,-.3);this.scene.add(g);const wood=M(0x5a3e28,.8);
   for(const x of[-1.2,1.2])add(g,G.Cy(.13,.16,4.4,10),wood,[x,2.2,0]);add(g,G.B(3,.28,.34),wood,[0,4.4,0]);
@@ -1030,9 +1040,9 @@ class Fight{
   if(this.dead>=0){this.dead+=dt;if(this.dead>3){this.outcome='lose';return}}
   if(this.intro>0)this.intro-=dt;else if(!this.ko)this.time+=dt;
   this.updPlayer(dt);const b=this.boss,L=this.lv;
-  {const tx=this.px-this.face*1.05,ty=Math.max(1.6,this.py+2+Math.sin(this.t*3)*.15);this.botVX=(tx-this.botX)*Math.min(1,dt*5);this.botX+=this.botVX;this.botY+=(ty-this.botY)*Math.min(1,dt*5);this.botCd-=dt;
+  {const tx=this.px-this.face*1.3;this.botVX=(tx-this.botX)*Math.min(1,dt*4);this.botX+=this.botVX;this.botY+=(this.py-this.botY)*Math.min(1,dt*7);if(Math.abs(this.botVX)>dt*.6)this.tinRun+=dt;this.botCd-=dt;this.tinAimT-=dt;
    if(this.intro<=0&&!this.ko&&this.dead<0&&!this.gh&&(!this.tut||TUT[this.step].k=='fight')&&this.botCd<=0){let tg=null;const bh=b&&b.hp>0?b.hits():[];if(bh.length)tg=bh[0];else{let bd=this.halfW*1.2;for(const o of this.foes)if(o.act&&o.hp>0){const c=this.foeC(o),d=Math.abs(c.x-this.botX);if(d<bd){bd=d;tg=c}}for(const mo of this.mobs){const d=Math.abs(mo.x-this.botX);if(d<bd){bd=d;tg={x:mo.x,y:mo.r}}}}
-    if(tg){const a=Math.atan2(tg.y-this.botY,tg.x-this.botX);this.addShot(this.botX+Math.cos(a)*.3,this.botY+Math.sin(a)*.3,Math.cos(a)*12,Math.sin(a)*12,{dmg:1.6,life:1.4,r:.1});this.botCd=.42;this.botFace=Math.cos(a)<0?-1:1}}}
+    if(tg){const oy=this.botY+.7,a=Math.atan2(tg.y-oy,tg.x-this.botX);this.addShot(this.botX+Math.cos(a)*.42,oy+Math.sin(a)*.35,Math.cos(a)*12,Math.sin(a)*12,{dmg:1.6,life:1.4,r:.1});this.botCd=.42;this.botFace=Math.cos(a)<0?-1:1;this.tinAim=[Math.cos(a),Math.sin(a)];this.tinAimT=.5}}}
   this.duckK=(this.duckK||0)+((this.duck?1:0)-(this.duckK||0))*Math.min(1,dt*16);this.landT=Math.max(0,(this.landT||0)-dt);this.turnT=Math.max(0,(this.turnT||0)-dt);if(this.face!=this.lastFace){this.lastFace=this.face;this.turnT=.12}
   if(this.flip>=0){this.flip+=dt;if(this.flip>.46)this.flip=-1;else if(Math.random()<.7)this.burst(this.px,this.py+.8,1,0xff5fa8,1,.07)}
   if(this.gr&&this.pvx&&!this.duck&&this.hp>0){const n=Math.floor(this.run*13/Math.PI);if(n!=this.stepN){this.stepN=n;this.burst(this.px-this.face*.2,.06+this.py,2,0xd8c8a0,1.2,.07);if(n%2)sfx('step')}}
@@ -1109,7 +1119,7 @@ class Fight{
   for(const e of this.es){e.m.position.set(e.x,e.y,0);if(e.kind=='pencil'||e.kind=='pdown')e.m.rotation.set(0,0,Math.atan2(e.vy,e.vx));else e.m.rotation.set(e.rot*.6,e.rot*.3,e.rot)}
   for(const r of this.rects){r.m.position.set(r.x+r.w/2,r.y,0);if(r.k=='tent')r.m.scale.y=Math.max(.01,Math.min(1,(r.mx-r.t)/.12))}
   if(this.ghosts)for(const o of this.ghosts){o.m.position.set(o.x,o.y,.1);o.m.rotation.z=Math.sin(o.t*4)*.15;o.m.scale.set(1+Math.sin(o.t*6)*.04,1-Math.sin(o.t*6)*.04,1)}if(this.bell)this.bell.rotation.z=Math.sin(this.t*8)*.45*this.bellSw;
-  if(this.bot){this.bot.position.set(this.botX,this.botY,.4);this.bot.rotation.y=this.botFace*.55;this.bot.userData.pr.rotation.y=this.t*25;this.bot.userData.bd.rotation.z=clamp(-this.botVX*1.5,-.4,.4)}
+  if(this.tin){const tn=this.tin,mv=Math.abs(this.botVX)>.004,air=Math.abs(this.botY-this.py)>.15||!this.gr,fc=this.tinAimT>0?this.botFace:(mv?Math.sign(this.botVX):this.face);tn.root.position.set(this.botX,this.botY,-.3);poseFight(tn,{flip:-1,face:fc,mv:mv&&!air,run:this.tinRun,air,vy:this.pvy,ax:this.tinAimT>0?this.tinAim[0]:fc,ay:this.tinAimT>0?this.tinAim[1]:0,t:this.t+1.3})}
   for(const mo of this.mobs)mo.m.position.set(mo.x,Math.abs(Math.sin(mo.t*10))*.1,.2);
   for(const p of this.fx){p.m.position.set(p.x,p.y,.3);p.m.scale.setScalar(p.s*Math.max(.05,p.life/p.mx))}
   if(this.flood){this.flood.m.position.x=this.flood.x;this.flood.m.rotation.y=this.flood.dir>0?0:Math.PI}
@@ -1142,11 +1152,11 @@ function helpHtml(){return touch?`<p class="small" style="margin-top:1em"><b>Auf
 function title(){mode='title';F=null;hidePanel();setUI();T.go=false;T.done=false;T.open=.16;T.buddy.root.visible=true;T.buddy.root.scale.setScalar(1.35);T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.rotation.y=0;T.hero.root.position.x=-1.25;fitTitle();$('titleOv').hidden=false;$('titleOv').classList.remove('out')}
 function startCurtain(){if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
 addEventListener('pointerdown',startCurtain);addEventListener('keydown',startCurtain);
-function newGame(){S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0};IH.S=S;persist();W.p.x=8;W.p.z=150;W.p.y=groundAt(8,150);refreshWorld();title()}
+function newGame(){S={beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',px:8,pz:150,rgc:{},tut:0,gifts:{},chest:0,skin:'klassik',skins:{klassik:1}};IH.S=S;persist();W.p.x=8;W.p.z=150;W.p.y=groundAt(8,150);refreshWorld();title()}
 const STORY=[['Es war einmal …','… auf den bunten <b>Papierwiesen</b>: zwei kleine Tintenfässer, <b style="color:#1d4fd8">Inkhead</b> und seine Schwester <b style="color:#b0123a">Tinta</b>. Jeden Abend spielten sie im alten Theater eine Show, und alle kamen zum Zuschauen.'],
- ['Ink Evil','Doch eines Abends tropfte es von der Decke. <b>Ink Evil</b> kam herab, saugte alle Farben der Welt auf – und Tinta gleich mit! Dann verschwand er hinauf zum <b>Schreibtisch-Gipfel</b>.'],
+ ['Ink Evil','Doch eines Abends tropfte es von der Decke. <b>Ink Evil</b> kam herab und saugte alle Farben der Welt auf. Fast hätte er auch Tinta geschnappt, aber Inkhead hielt sie im letzten Moment fest! Dann verschwand Ink Evil hinauf zum <b>Schreibtisch-Gipfel</b>.'],
  ['Fünf Wächter','Seine fünf Helfer bewachen nun die Inseln: Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge und der Bleistift-Baron. Jede Brücke bleibt zu, bis ihr Wächter besiegt ist.'],
- ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Er holt die Farben zurück und befreit Tinta! Sein kleiner Helfer-Bot <b>Tropfi</b> fliegt immer mit. Aber zuerst trainieren die beiden noch kurz mit <b>Boxi</b>, dem lebenden Boxsack …']];
+ ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Zusammen mit seiner Schwester <b>Tinta</b>, die ihm in jedem Kampf hilft, holt er die Farben zurück! Aber zuerst trainieren die beiden noch kurz mit <b>Boxi</b>, dem lebenden Boxsack …']];
 /* ---------- story pictures ---------- */
 const SO='#1d1712';
 function sJar(x,y,s,ink,o={}){const f=o.flip?-1:1,ay=o.armsUp?-62:-29,ax=o.shoot?30:25;
@@ -1215,7 +1225,7 @@ const STORYPIC=[
   <path d="M236 44L262 36L266 42L240 50Z" fill="#f2c94c"/><path d="M262 36L274 36L266 42Z" fill="#e8c39e"/></g>
   ${sJar(70,160,.28,'#1a1650')}
   <g font-family="Bitter,serif" font-weight="800" font-size="10" fill="${SO}" text-anchor="middle"><text x="70" y="182">Papierwiesen</text><text x="170" y="126">Kaffeeküste</text><text x="266" y="90">Schreibtisch-Gipfel</text></g>`,
- ()=>`${sStage()}${sCurtains(30)}${sJar(86,150,.78,'#1a1650',{shoot:1})}
+ ()=>`${sStage()}${sCurtains(30)}${sJar(48,152,.6,'#8a1030',{shoot:1,bow:1,pants:'#3a4a8a'})}${sJar(96,150,.78,'#1a1650',{shoot:1})}
   <g fill="#1a1650" stroke="${SO}" stroke-width="2" class="fly"><circle cx="120" cy="117" r="4"/><circle cx="138" cy="117" r="4"/><circle cx="156" cy="117" r="4"/></g>
   ${sBag(228,150,.82)}<g stroke="${SO}" stroke-width="2.5"><path d="M150 30H262V58H210L200 68V58H150Z" fill="#fff"/></g>
   <text x="206" y="49" text-anchor="middle" font-family="Bitter,serif" font-weight="800" font-size="12" fill="${SO}">Zeig, was du kannst!</text>${sFoot()}${sAudience()}`];
@@ -1231,10 +1241,11 @@ function bossCard(id){const d=BOSS[id],g=S.beaten[id],cur=DIFF[S.diff]?S.diff:'n
  <div class="tcq">Wähle deine Schwierigkeit</div><div class="row">${Object.entries(DIFF).map(([k,v])=>`<button class="b dif${k==cur?' on':''}" data-a="d_${k}">${v.n}</button>`).join('')}</div>
  <p class="small">${g?`Beste Note: <strong>${g}</strong> · `:''}${d.rg?`Münzen: ${[0,1,2].filter(i=>S.rgc[id+i]).length}/3 · `:''}Waffe: ${WEP[S.weapon].name}${S.charm?' · '+WEP[S.charm].name:''}</p>
  <div class="row"><button class="b alt" data-a="back">Zurück</button></div></div>`,{back:toWorld,'*':a=>{if(a.startsWith('d_')){S.diff=a.slice(2);persist();startFight(id)}}});pSel=Object.keys(DIFF).indexOf(cur);markSel();setUI()}
+function reskinWorld(){if(!W.hero)return;const r=W.hero.root,par=r.parent;par.remove(r);W.hero=heroSkin();W.hero.root.scale.setScalar(3);W.hero.root.position.copy(r.position);par.add(W.hero.root);toonify(W.hero.root,.06);if(T.hero){const t=T.hero.root,tp=t.parent;tp.remove(t);T.hero=heroSkin();T.hero.root.position.copy(t.position);T.hero.root.scale.copy(t.scale);tp.add(T.hero.root);toonify(T.hero.root,.05)}}
 function openShop(){const it=Object.entries(WEP).map(([k,w])=>{const own=S.owned[k],eq=w.charm?S.charm==k:S.weapon==k;
   return`<div class="item"><div><strong>${w.name}</strong><br><span class="small">${w.desc}</span></div>${own?`<button class="b ${eq?'alt':''}" data-a="eq:${k}">${eq?(w.charm?'Ablegen':'Ausgerüstet'):'Ausrüsten'}</button>`:`<button class="b" data-a="buy:${k}" ${S.coins<w.price?'disabled':''}>${w.price} Münzen</button>`}</div>`}).join('');
- showPanel(`<h2>Tintenladen</h2><p class="small">Du hast ${S.coins} Münzen. Jeder neue Sieg bringt 2.</p><div class="items">${it}</div><div class="row"><button class="b alt" data-a="back">Zurück</button></div>`,
-  {back:toWorld,'*':a=>{const[op,k]=a.split(':'),w=WEP[k];if(op=='buy'&&S.coins>=w.price){S.coins-=w.price;S.owned[k]=1;sfx('coin')}if(op=='eq'){if(w.charm)S.charm=S.charm==k?'':k;else S.weapon=k}persist();openShop()}});setUI()}
+ showPanel(`<h2>Tintenladen</h2><p class="small">Du hast ${S.coins} Münzen. Jeder neue Sieg bringt 2.</p><div class="items">${it}</div><h3 class="shoph">Skins</h3><div class="items">${Object.entries(SKINS).map(([k,v])=>{const own=S.skins[k],eq=(S.skin||'klassik')==k,c='#'+(v.ink??0x1a1650).toString(16).padStart(6,'0'),pc='#'+(v.pants??0x3f7a45).toString(16).padStart(6,'0');return`<div class="item"><div style="display:flex;gap:10px;align-items:center"><span class="swatch" style="--c:${c};--p:${pc}"></span><div><strong>${v.name}</strong><br><span class="small">${v.desc}</span></div></div>${own?`<button class="b ${eq?'alt':''}" data-a="skin:${k}">${eq?'Angezogen':'Anziehen'}</button>`:`<button class="b" data-a="bskin:${k}" ${S.coins<v.price?'disabled':''}>${v.price} Münzen</button>`}</div>`}).join('')}</div><div class="row"><button class="b alt" data-a="back">Zurück</button></div>`,
+  {back:toWorld,'*':a=>{const[op,k]=a.split(':'),w=WEP[k];if(op=='bskin'&&S.coins>=SKINS[k].price){S.coins-=SKINS[k].price;S.skins[k]=1;op2(k);return}if(op=='skin'){op2(k);return}function op2(k){S.skin=k;persist();reskinWorld();sfx('coin');openShop()}if(op=='buy'&&S.coins>=w.price){S.coins-=w.price;S.owned[k]=1;sfx('coin')}if(op=='eq'){if(w.charm)S.charm=S.charm==k?'':k;else S.weapon=k}persist();openShop()}});setUI()}
 function openPause(){pausedFrom=mode;showPanel(`<h2>Pause</h2><div class="row"><button class="b" data-a="go">Weiter</button>${mode=='fight'?'<button class="b alt" data-a="re">Neu starten</button>'+(F.tut&&!S.tut?'':'<button class="b alt" data-a="map">Zur Insel</button>'):'<button class="b alt" data-a="title">Titelbild</button>'}<button class="b alt" data-a="snd">Ton ${muted?'an':'aus'}</button></div>`+helpHtml(),
  {go:()=>{hidePanel();setUI()},re:()=>startFight(F.id),map:toWorld,title:title,snd:()=>{muted=!muted;openPause()}});setUI()}
 $('pause').addEventListener('click',()=>{if(mode=='fight'||mode=='world')openPause()});
@@ -1249,7 +1260,7 @@ function finish(win){const f=F,d=f.d,id=f.id;
  const end=id=='klecks';
  const head=f.tut?'Tutorial geschafft!':f.lv?d.name+' geschafft!':`Sieg über ${d.name.replace(/^Die /,'die ')}!`;
  showPanel(`<h2>${head}</h2>${f.tut?'<p>Boxi ist stolz auf dich. Jetzt raus auf die riesigen Papierwiesen! Die Fahnen zeigen dir, wo die Bosse warten.</p>':''}<div class="stats"><span>Schwierigkeit</span><span>${DIFF[f.dk].n}</span><span>Zeit</span><span>${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}</span><span>Leben übrig</span><span>${f.hp}</span><span>Paraden</span><span>${f.parries}</span>${f.lv?`<span>Münzen gefunden</span><span>${f.got.length}/3</span><span>Gegner erledigt</span><span>${f.kills}</span>`:`<span>Spezialkarten</span><span>${f.exUsed}</span>`}${coins?`<span>Münzen</span><span>+${coins}</span>`:''}</div><div class="small">Note</div><div class="grade">${g}</div>${opened?'<p><strong>Eine neue Brücke ist fertig!</strong> Die nächste Insel ist offen.</p>':''}
- <div class="row"><button class="b" data-a="${end?'end':'map'}">${end?'Weiter':f.tut?'Auf die Insel!':'Zur Insel'}</button><button class="b alt" data-a="retry">Nochmal</button></div>`,{map:toWorld,retry:()=>startFight(id),end:()=>showPanel(`<h1>Die Farbe ist zurück!</h1><p>Ink Evil ist ausgekleckst und <b>Tinta ist frei!</b> Die beiden Tintenfässer geben auf den Papierwiesen wieder ihre Abendshow.</p><p class="small">Du kannst jeden Boss nochmal spielen und deine Noten verbessern.</p><div class="row"><button class="b" data-a="map">Zur Insel</button></div>`,{map:toWorld})});setUI()}
+ <div class="row"><button class="b" data-a="${end?'end':'map'}">${end?'Weiter':f.tut?'Auf die Insel!':'Zur Insel'}</button><button class="b alt" data-a="retry">Nochmal</button></div>`,{map:toWorld,retry:()=>startFight(id),end:()=>showPanel(`<h1>Die Farbe ist zurück!</h1><p>Ink Evil ist ausgekleckst und <b>alle Farben sind frei!</b> Inkhead und Tinta geben auf den Papierwiesen wieder ihre Abendshow.</p><p class="small">Du kannst jeden Boss nochmal spielen und deine Noten verbessern.</p><div class="row"><button class="b" data-a="map">Zur Insel</button></div>`,{map:toWorld})});setUI()}
 
 /* ---------- loop ---------- */
 function resize(){renderer.setSize(innerWidth,innerHeight);if(W.cam){W.cam.aspect=innerWidth/innerHeight;W.cam.updateProjectionMatrix()}if(F)F.fitCam();if(T.cam)fitTitle()}
@@ -1264,7 +1275,7 @@ function frame(now){const dt=Math.min(1/30,(now-last)/1000);last=now;W.t=(W.t||0
  for(const k in E)delete E[k];requestAnimationFrame(frame)}
 {const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);const gr=$('grain');gr.style.backgroundImage=`url(${c.toDataURL()})`;setInterval(()=>{gr.style.transform=`translate(${rnd(-40,40)|0}px,${rnd(-40,40)|0}px)`},70)}
 setTimeout(()=>{try{buildWorld();buildTitle();$('loading').hidden=true;title();requestAnimationFrame(frame)}catch(e){$('loadT').textContent='Fehler: '+e.message;throw e}},50);
-window.IH={get F(){return F},bossCard,makeNPC,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
+window.IH={get F(){return F},bossCard,makeNPC,openShop,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
 }
 </script>
 </body>
