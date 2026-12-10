@@ -1,4 +1,4 @@
-const C='inkhead-3f3a931624',F=['./', 'index.html', 'three.module.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/f0.woff2', 'fonts/f1.woff2', 'fonts/f2.woff2', 'fonts/f3.woff2', 'fonts/f4.woff2', 'fonts/f5.woff2', 'fonts/f6.woff2', 'fonts/f7.woff2', 'fonts/f8.woff2', 'fonts/fonts.css'];
+const C='inkhead-8b7efb0550',F=['./', 'index.html', 'three.module.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/f0.woff2', 'fonts/f1.woff2', 'fonts/f2.woff2', 'fonts/f3.woff2', 'fonts/f4.woff2', 'fonts/f5.woff2', 'fonts/f6.woff2', 'fonts/f7.woff2', 'fonts/f8.woff2', 'fonts/fonts.css'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(C).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
