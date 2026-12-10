@@ -41,6 +41,7 @@ Sprachen: Deutsch, English, Türkçe.
 - **Kampf-Schriftzüge:** „Ready?“, „Le'de Rip!“ und „Inked Out!“ erscheinen riesig in weißer Schreibschrift. Hintergrund mit ziehenden Wolken, Vögeln und schwebendem Staub; kräftigere Sounds für Springen, Dash, Parieren und Treffer.
 - **Joystick:** Bleibt an seinem Platz; tippt man woanders auf die linke Seite, springt er dorthin. Der Knopf folgt dem Finger in jede Richtung.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
+- **Kampf-Anzeige & Stoppuhr:** Leben und Karten stehen unten rechts, Joystick und Knöpfe sitzen höher, der Springen-Knopf ist ein großer Kreis. Unten in der Mitte läuft eine Stoppuhr (mm:ss,hh) mit dem Rekord pro Level und Schwierigkeit – wer schneller ist, bekommt „Neuer Rekord!“.
 - **Bewohner:** Leute mit Gegenstand-Köpfen (Suppenschüssel, Teekanne, Glühbirne, Milchflasche, Salzstreuer, Tintenfass), mit Armen, Handschuhen, Fliege und Gesicht; sie winken, wenn man vorbeikommt.
 - **Tinta:** Inkheads Schwester (rote Tinte, blaue Hose, pinke Schleife) läuft immer neben ihm her und schießt im Kampf mit.
 - **Skins:** Im Tintenladen gibt es Skins für Inkhead (Waldtinte, Sonnengelb, Pflaumenmus, Mitternacht, Goldtinte), jeweils mit Vorschaubild.
