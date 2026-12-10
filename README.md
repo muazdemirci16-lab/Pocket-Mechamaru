@@ -38,5 +38,6 @@ Sprachen: Deutsch, English, Türkçe.
 - **Die Geisterglocke:** Parier-Level auf der ersten Insel. Schwarzen Geistern ausweichen, pinke parieren, bevor sie die Glocke berühren (12 Paraden zum Sieg).
 - **Schwierigkeit:** Vor jedem Level erscheint eine schwarze Titelkarte mit Leicht, Normal oder Experte.
 - **Kampfmusik:** Eigene Swing-Musik mit Walking-Bass, Schlagzeug, Klavier und Melodie.
-- **Joystick:** Erscheint dort, wo der Daumen aufsetzt, und folgt dem Finger in jede Richtung.
+- **Joystick:** Bleibt an seinem Platz; tippt man woanders auf die linke Seite, springt er dorthin. Der Knopf folgt dem Finger in jede Richtung.
+- **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse sind fair eingestellt, Inkhead läuft im Kampf schneller.

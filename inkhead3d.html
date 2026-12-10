@@ -87,9 +87,10 @@ body.touch #padZone{display:block}
 #btns{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:60px 60px;gap:10px;grid-template-areas:"ex dash shot" "jump jump jump"}
 .tb{border-radius:50%;border:3px solid var(--paper);background:rgba(29,23,18,.7);color:var(--paper);font:800 12px Bitter;display:grid;place-items:center;touch-action:none;padding:0}
 .tb.on{background:var(--red)}
-.tb.down{background:var(--paper);color:var(--ink)}
+.tb.down{background:rgba(255,255,255,.3);transform:scale(.92)}
+.tb svg{width:86%;height:86%;overflow:visible;filter:drop-shadow(2.5px 2.5px 0 rgba(255,255,255,.38));pointer-events:none}.tb[data-k=jump] svg{width:54px;height:54px}
 .tb[data-k=jump]{grid-area:jump;border-radius:30px;font-size:16px}
-.tb[data-k=ex]{grid-area:ex;color:var(--pink);border-color:var(--pink)}
+.tb[data-k=ex]{grid-area:ex;border-color:var(--pink)}
 .tb[data-k=dash]{grid-area:dash}
 #shot{grid-area:shot}
 body.world .fightonly{visibility:hidden}
@@ -124,10 +125,10 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 <div id="ctl">
  <div id="pad"><div id="knob"></div></div>
  <div id="btns">
-  <button class="tb fightonly" data-k="ex">EX</button>
-  <button class="tb" data-k="dash" id="dashBtn">Dash</button>
-  <button class="tb on fightonly" id="shot">Feuer</button>
-  <button class="tb" data-k="jump">Springen</button>
+  <button class="tb fightonly" data-k="ex" aria-label="EX"></button>
+  <button class="tb" data-k="dash" id="dashBtn" aria-label="Dash"></button>
+  <button class="tb on fightonly" id="shot" aria-label="Feuer"></button>
+  <button class="tb" data-k="jump" aria-label="Springen"></button>
  </div>
 </div>
 <div id="panel" class="panel" hidden><div class="card" id="card"></div></div>
@@ -159,11 +160,22 @@ const markTouch=()=>{touch=true;document.body.classList.add('touch')};
 if(touch)markTouch();
 addEventListener('touchstart',()=>{const was=touch;markTouch();initAudio();if(!was&&F)F.fitCam()},{passive:true});
 addEventListener('pointerdown',initAudio);
+// white Inkhead silhouettes for the touch buttons
+const ICO={shot:{h:[17,11,0],sh:[17,20],hip:[17,27],legs:[[[15,32],[13,37]],[[19,32],[21,37]]],arms:[[30,20],[11,26]],x:'<circle cx="34.5" cy="20" r="1.8"/><circle cx="39" cy="20" r="1.3"/><circle cx="42.5" cy="20" r=".9"/>'},
+ ex:{h:[15,11,-6],sh:[15,20],hip:[15,27],legs:[[[13,32],[10,37]],[[18,32],[20,37]]],arms:[[27,19],[9,25]],x:'<circle cx="33" cy="18" r="5.2"/><path d="M33 9v-3M41 12l2-2M42 18h3M41 25l2 2M33 27v3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'},
+ jump:{h:[20,9,-14],sh:[20,18],hip:[20,24],legs:[[[15,27],[18,32]],[[25,27],[23,32]]],arms:[[11,10],[30,9]],x:'<path d="M12 38h16M15 35h10" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>'},
+ dash:{h:[29,15,24],sh:[23,19],hip:[15,22],legs:[[[10,22],[4,24]],[[11,26],[7,30]]],arms:[[31,24],[17,26]],x:'<path d="M-3 12h8M-5 18h7M-2 31h8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>'},
+ run:{h:[21,10,10],sh:[20,19],hip:[19,26],legs:[[[24,30],[28,36]],[[16,31],[10,33]]],arms:[[27,17],[12,24]],x:'<path d="M2 20h6M0 26h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>'}};
+function inkIco(k){const o=ICO[k],[hx,hy,hr]=o.h,L=(a,b,w)=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="#fff" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+ let g=`<g fill="#fff">${o.x}</g>`;for(const[kn,ft]of o.legs)g+=`<path d="M${o.hip[0]} ${o.hip[1]}L${kn[0]} ${kn[1]}L${ft[0]} ${ft[1]}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="${ft[0]+1}" cy="${ft[1]+.6}" rx="2.6" ry="1.6" fill="#fff"/>`;
+ g+=L(o.sh,o.hip,6.5);for(const hd of o.arms)g+=L(o.sh,hd,2.4)+`<circle cx="${hd[0]}" cy="${hd[1]}" r="2.6" fill="#fff"/>`;
+ g+=`<g transform="translate(${hx} ${hy}) rotate(${hr})"><rect x="-7" y="-6" width="14" height="13" rx="4" fill="#fff"/><rect x="-4.5" y="-9.5" width="9" height="4" rx="1.2" fill="#fff"/><path d="M1.5 -8.5Q9 -12 8.5 -19Q4 -14 1.5 -8.5Z" fill="#fff"/><g fill="#1d1712"><ellipse cx="-2.6" cy="1" rx="1.4" ry="2"/><ellipse cx="2.6" cy="1" rx="1.4" ry="2"/></g></g>`;
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${g}</svg>`}
+for(const[sel,k]of[['.tb[data-k=ex]','ex'],['#dashBtn','dash'],['#shot','shot'],['.tb[data-k=jump]','jump']])document.querySelector(sel).innerHTML=inkIco(k);
 const pad=$('pad'),knob=$('knob');let padId=null,stickX=0,stickY=0;
 let padOff=[0,0];
 function padMoveTo(e){pad.classList.add('drag');pad.style.transform='';const r=pad.getBoundingClientRect(),R=r.width/2,cx=clamp(e.clientX,R+6,innerWidth*.46),cy=clamp(e.clientY,R+6,innerHeight-R-6);padOff=[cx-(r.left+R),cy-(r.top+R)];pad.style.transform=`translate(${padOff[0]}px,${padOff[1]}px)`}
 function padSet(e){const r=pad.getBoundingClientRect(),R=r.width/2;let dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;const m=Math.hypot(dx,dy);
- if(m>R*1.35){const k=(m-R*1.35)/m;padOff[0]+=dx*k;padOff[1]+=dy*k;pad.style.transform=`translate(${padOff[0]}px,${padOff[1]}px)`;dx-=dx*k;dy-=dy*k}
  const m2=Math.hypot(dx,dy);if(m2>R){dx*=R/m2;dy*=R/m2}knob.classList.add('drag');
  knob.style.transform=`translate(${dx}px,${dy}px) scale(${1-Math.min(1,m2/R)*.06})`;knob.style.setProperty('--hx',50-dx/R*22+'%');knob.style.setProperty('--hy',38-dy/R*22+'%');knob.style.setProperty('--sx',-dx/R*4+'px');knob.style.setProperty('--sy',3-dy/R*4+'px');
  pad.style.setProperty('--a',Math.atan2(dx,-dy)*180/Math.PI+'deg');pad.style.setProperty('--o',m2>R*.32?1:0);stickX=dx/R;stickY=dy/R;const dz=.32;setK('left',stickX<-dz);setK('right',stickX>dz);setK('up',stickY<-dz);setK('down',stickY>dz)}
@@ -1091,7 +1103,7 @@ function showPanel(html,acts){card.innerHTML=html;card.classList.toggle('dark',h
 const hidePanel=()=>{panel.hidden=true};
 function markSel(){[...card.querySelectorAll('.b:not(:disabled)')].forEach((b,i)=>b.classList.toggle('sel',i==pSel&&!touch))}
 function panelKeys(){const bs=[...card.querySelectorAll('.b:not(:disabled)')];if(!bs.length)return;if(E.right||E.down){pSel=(pSel+1)%bs.length;markSel()}if(E.left||E.up){pSel=(pSel-1+bs.length)%bs.length;markSel()}if(E.jump||E.act)bs[Math.min(pSel,bs.length-1)].click()}
-function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}$('dashBtn').textContent=w?'Rennen':'Dash';$('ctl').style.visibility=$('padZone').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
+function setUI(){const w=mode==='world',f=mode==='fight';document.body.classList.toggle('world',w);$('hud').hidden=!f;$('coins').hidden=!w;$('mini').hidden=!w;$('pause').hidden=!(w||f)||!panel.hidden;if(!w){$('prompt').hidden=true;$('say').hidden=true;$('goal').hidden=true}if(!f){$('banner').hidden=true;$('tut').hidden=true}if($('dashBtn').dataset.p!==(w?'run':'dash')){$('dashBtn').dataset.p=w?'run':'dash';$('dashBtn').innerHTML=inkIco(w?'run':'dash');$('dashBtn').setAttribute('aria-label',w?'Rennen':'Dash')}$('ctl').style.visibility=$('padZone').style.visibility=(w||f)&&panel.hidden?'visible':'hidden';$('coins').textContent='¢ × '+S.coins}
 function toWorld(){mode='world';F=null;hidePanel();mTempo=.24;setUI()}
 function startFight(id){new Fight(id);mode='fight';hidePanel();mTempo=.18;mStep=0;lastHud='';setUI()}
 const WEP={klecks:{name:'Klecks-Spritzer',desc:'Schnelle Tintentropfen mit großer Reichweite.',price:0},streu:{name:'Streufeder',desc:'Drei Tropfen im Fächer. Stark aus der Nähe, kurze Reichweite.',price:2},such:{name:'Suchfeder',desc:'Die Tropfen finden ihr Ziel von selbst, sind aber schwächer.',price:3},herz:{name:'Extra-Herz',desc:'Talisman: ein Leben mehr, dafür 15 % weniger Schaden.',price:3,charm:1}};
