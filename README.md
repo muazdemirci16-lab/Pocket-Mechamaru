@@ -42,6 +42,7 @@ Sprachen: Deutsch, English, Türkçe.
 - **Joystick:** Bleibt an seinem Platz; tippt man woanders auf die linke Seite, springt er dorthin. Der Knopf folgt dem Finger in jede Richtung.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Kampf-Anzeige & Stoppuhr:** Leben und Karten stehen unten rechts, Joystick und Knöpfe sitzen höher, der Springen-Knopf ist ein großer Kreis. Unten in der Mitte läuft eine Stoppuhr (mm:ss,hh) mit dem Rekord pro Level und Schwierigkeit – wer schneller ist, bekommt „Neuer Rekord!“.
+- **Zu zweit spielen:** Pause → „Zu zweit“ → Raum erstellen (4-stelliger Code) oder mit Code beitreten. Ihr seht euch auf der Insel; wer einen Kampf startet, nimmt den anderen mit. Beide kämpfen gegen denselben Boss mit geteilter (größerer) Lebensleiste. Wer ausläuft, wartet, bis der Partner gewinnt oder auch ausläuft. Läuft über die Raum-Funktion der Claude-Seite: Beide müssen eingeloggt sein und Zugriff auf die Seite haben.
 - **Bewohner:** Leute mit Gegenstand-Köpfen (Suppenschüssel, Teekanne, Glühbirne, Milchflasche, Salzstreuer, Tintenfass), mit Armen, Handschuhen, Fliege und Gesicht; sie winken, wenn man vorbeikommt.
 - **Tinta:** Inkheads Schwester (rote Tinte, blaue Hose, pinke Schleife) läuft immer neben ihm her und schießt im Kampf mit.
 - **Skins:** Im Tintenladen gibt es Skins für Inkhead (Waldtinte, Sonnengelb, Pflaumenmus, Mitternacht, Goldtinte), jeweils mit Vorschaubild.
