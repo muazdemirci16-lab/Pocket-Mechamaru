@@ -1067,7 +1067,7 @@ function foeMesh(type,pink){const n=new THREE.Group();
  else if(type=='turret'){add(n,G.Cy(.55,.65,.9,20),new THREE.MeshStandardMaterial({map:corkTex,roughness:.95}),[0,.45,0]);add(n,G.Cy(.22,.27,1.1,16),M(0x2a2320,.5),[-.55,.95,0],{r:[0,0,Math.PI/2-.35]});makeEye(n,[-.2,.6,.55],.16);makeEye(n,[.2,.6,.55],.16)}
  else{const c=sugarCube(.8,false);c.position.y=.4;n.add(c);makeEye(c,[-.16,.08,.41],.11);makeEye(c,[.16,.08,.41],.11)}
  return toonify(n,.045)}
-const DIFF={leicht:{n:'Leicht',sp:.8,hp:.3,ghost:8,plus:1},normal:{n:'Normal',sp:1,hp:.4,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:.52,ghost:16,plus:0}};
+const DIFF={leicht:{n:'Leicht',sp:.8,hp:.3,ghost:8,plus:0},normal:{n:'Normal',sp:1,hp:.4,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:.52,ghost:16,plus:0}};
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 class Fight{
  constructor(id){F=this;this.id=id;this.d=BOSS[id];this.tut=!!this.d.tut;this.dk=this.tut?'normal':(DIFF[S.diff]?S.diff:'normal');const DF=DIFF[this.dk];this.lv=this.d.rg?Object.assign({},this.d,{diff:this.d.diff*DF.sp}):null;this.aggro=this.tut?.9:DF.sp;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
