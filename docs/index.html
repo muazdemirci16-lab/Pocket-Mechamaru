@@ -1117,7 +1117,7 @@ function foeMesh(type,pink){const n=new THREE.Group();
  else if(type=='turret'){add(n,G.Cy(.55,.65,.9,20),new THREE.MeshStandardMaterial({map:corkTex,roughness:.95}),[0,.45,0]);add(n,G.Cy(.22,.27,1.1,16),M(0x2a2320,.5),[-.55,.95,0],{r:[0,0,Math.PI/2-.35]});makeEye(n,[-.2,.6,.55],.16);makeEye(n,[.2,.6,.55],.16)}
  else{const c=sugarCube(.8,false);c.position.y=.4;n.add(c);makeEye(c,[-.16,.08,.41],.11);makeEye(c,[.16,.08,.41],.11)}
  return toonify(n,.045)}
-const DIFF={leicht:{n:'Leicht',sp:.8,hp:.3,ghost:8,plus:0},normal:{n:'Normal',sp:1,hp:.4,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:.52,ghost:16,plus:0}};
+const DIFF={leicht:{n:'Leicht',sp:.7,hp:.24,ghost:8,plus:0},normal:{n:'Normal',sp:.88,hp:.32,ghost:12,plus:0},experte:{n:'Experte',sp:1.1,hp:.42,ghost:16,plus:0}};
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 /* Schwierigkeit steigt im Spielverlauf: erste Bosse langsamer und mit weniger Leben, spätere schneller und stärker */
 const RAMP={rudi:.68,uhr:.72,krake:.76,geister:.85,lauf1:.78,bohne:.84,zucker:.9,lauf2:.88,baron:1,klecks:1.12,lauf3:1};
