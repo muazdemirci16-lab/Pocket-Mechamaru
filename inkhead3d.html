@@ -123,6 +123,8 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
 #titleOv{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));transition:opacity .5s}
 #titleOv.out{opacity:0}
 #titleOv h1{margin:0;font:400 clamp(54px,12vw,120px)/1 Limelight,serif;color:#ffd84a;-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--ink),0 0 30px rgba(255,200,80,.5)}
+#titleOv .tsub{margin:-.1em 0 0;font:400 clamp(26px,5vw,52px)/1 Yesteryear,cursive;color:#fff;text-shadow:3px 3px 0 var(--ink);rotate:-4deg}
+#titleOv .ttop{display:flex;flex-direction:column;align-items:center}
 #titleOv p{margin:0;font:800 clamp(16px,2.4vw,22px) Bitter;color:var(--paper);text-shadow:2px 2px 0 var(--ink);animation:blink 1.4s infinite}
 @keyframes blink{50%{opacity:.25}}
 #stage{transition:filter .12s}body.frozen #stage{filter:grayscale(1) brightness(.8) contrast(1.1)}body.frozen #tut{animation:tutPop .3s ease-out}@keyframes tutPop{from{opacity:.2;scale:.85}}
@@ -150,7 +152,7 @@ body.touch #say{bottom:auto;top:max(74px,calc(env(safe-area-inset-top) + 64px))}
  </div>
 </div>
 <div id="panel" class="panel" hidden><div class="card" id="card"></div></div>
-<div id="titleOv" class="ov" hidden><h1>Inkhead</h1><p>Tippe irgendwo, um zu beginnen</p></div>
+<div id="titleOv" class="ov" hidden><div class="ttop"><h1>Inkhead:</h1><div class="tsub">Don't Spill the Ink</div></div><p>Tippe irgendwo, um zu beginnen</p></div>
 <div id="loading">Inkhead 3D<small id="loadT">Die Welt wird gemalt …</small></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';

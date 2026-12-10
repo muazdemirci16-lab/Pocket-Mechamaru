@@ -28,7 +28,7 @@ for f in os.listdir(os.path.join(web,'fonts')): shutil.copy(os.path.join(web,'fo
 shutil.copy(dst,os.path.join(docs,'three.module.js'))
 cov=Image.open(os.path.join(root,'inkhead-cover.png')).convert('RGB')
 for n in (180,192,512): cov.resize((n,n),Image.LANCZOS).save(os.path.join(docs,'icon-%d.png'%n))
-open(os.path.join(docs,'manifest.json'),'w').write('''{"name":"Inkhead","short_name":"Inkhead","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#000000","theme_color":"#000000",
+open(os.path.join(docs,'manifest.json'),'w').write('''{"name":"Inkhead: Don't Spill the Ink","short_name":"Inkhead","start_url":"./","scope":"./","display":"fullscreen","orientation":"landscape","background_color":"#000000","theme_color":"#000000",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}''')
 files=['./','index.html','three.module.js','manifest.json','icon-180.png','icon-192.png','icon-512.png']+['fonts/'+f for f in sorted(os.listdir(os.path.join(docs,'fonts')))]
 import hashlib
@@ -43,7 +43,7 @@ head='''<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Inkhead">
+<meta name="apple-mobile-web-app-title" content="Inkhead: Don't Spill the Ink">
 <meta name="theme-color" content="#000000">
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 '''

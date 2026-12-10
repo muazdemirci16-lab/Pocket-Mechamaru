@@ -30,7 +30,7 @@ Sprachen: Deutsch, English, Türkçe.
 
 ## Inkhead (Web-App für den Home-Bildschirm)
 
-`docs/` ist das Spiel als Web-App für GitHub Pages: Zum Home-Bildschirm hinzugefügt startet es im Vollbild ohne Browser-Leiste, mit dem Cover als Symbol, und läuft nach dem ersten Öffnen auch offline. Einrichten: Repository öffentlich stellen, dann Settings → Pages → Branch `claude/tender-bell-x09clz`, Ordner `/docs`. Link: https://muazdemirci16-lab.github.io/pocket-mechamaru/ – wird zusammen mit der iPad-App von `python3 inkhead-ipad.py` gebaut.
+`docs/` ist das Spiel als Web-App für GitHub Pages: Zum Home-Bildschirm hinzugefügt startet es im Vollbild ohne Browser-Leiste, mit dem Cover als Symbol, und läuft nach dem ersten Öffnen auch offline. Einrichten: Repository öffentlich stellen, dann Settings → Pages → Branch `claude/tender-bell-x09clz`, Ordner `/docs`. Link: https://muazdemirci16-lab.github.io/Pocket-Mechamaru/ – wird zusammen mit der iPad-App von `python3 inkhead-ipad.py` gebaut.
 
 ## Inkhead 3D (Browser, realistisch)
 
