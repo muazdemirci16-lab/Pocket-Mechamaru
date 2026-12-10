@@ -28,6 +28,10 @@ Sprachen: Deutsch, English, Türkçe.
 
 `Inkhead.swiftpm` ist das aktuelle Spiel aus `inkhead3d.html` als echte App: Es läuft im Vollbild ohne Browser-Leiste, hat das Cover (`inkhead-cover.png`) als App-Symbol und braucht kein Internet (three.js und die Schriften liegen in `Inkhead.swiftpm/Web`). In Swift Playgrounds auf dem iPad öffnen und auf ▶︎ tippen. Nach Änderungen am Spiel `python3 inkhead-ipad.py` ausführen, damit die App die neue Version bekommt. „Zu zweit“ gibt es nur auf der Claude-Seite.
 
+## Inkhead (Web-App für den Home-Bildschirm)
+
+`docs/` ist das Spiel als Web-App für GitHub Pages: Zum Home-Bildschirm hinzugefügt startet es im Vollbild ohne Browser-Leiste, mit dem Cover als Symbol, und läuft nach dem ersten Öffnen auch offline. Einrichten: Repository öffentlich stellen, dann Settings → Pages → Branch `claude/tender-bell-x09clz`, Ordner `/docs`. Link: https://muazdemirci16-lab.github.io/pocket-mechamaru/ – wird zusammen mit der iPad-App von `python3 inkhead-ipad.py` gebaut.
+
 ## Inkhead 3D (Browser, realistisch)
 
 `inkhead3d.html` ist Inkhead in 3D (three.js) und läuft direkt im Browser, auch auf dem iPhone.
