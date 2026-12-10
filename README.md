@@ -51,6 +51,7 @@ Sprachen: Deutsch, English, Türkçe.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Kampf-Anzeige & Stoppuhr:** Leben und Karten stehen unten rechts, Joystick und Knöpfe sitzen höher, der Springen-Knopf ist ein großer Kreis. Unten in der Mitte läuft eine Stoppuhr (mm:ss,hh) mit dem Rekord pro Level und Schwierigkeit – wer schneller ist, bekommt „Neuer Rekord!“.
 - **Ansager-Stimme:** Eine tiefe englische Männerstimme (Sprachausgabe des Geräts) ruft „Ready?“, „Let her rip!“ und beim Sieg über einen Boss „A knockout!“. Die Stoppuhr läuft jetzt auch im Tutorial.
+- **Automatisch speichern:** Nach jedem Sieg, Kauf und Skin-Wechsel, alle 15 Sekunden auf der Insel und sobald die App geschlossen oder in den Hintergrund gelegt wird.
 - **Ladebildschirm:** Ganz schwarz, unten rechts tanzt ein Baby-Toaster. Sobald alles geladen ist, springt das Brot hoch und das Spiel erscheint.
 - **Cover:** Gelber Hintergrund, Inkhead und Tinta auf einem tintenbekleckerten Papierstapel, darunter „Inkhead“.
 - **Zu zweit spielen:** Pause → „Zu zweit“ → Raum erstellen (4-stelliger Code) oder mit Code beitreten. Ihr seht euch auf der Insel; wer einen Kampf startet, nimmt den anderen mit. Beide kämpfen gegen denselben Boss mit geteilter (größerer) Lebensleiste. Wer ausläuft, wartet, bis der Partner gewinnt oder auch ausläuft. Läuft über die Raum-Funktion der Claude-Seite: Beide müssen eingeloggt sein und Zugriff auf die Seite haben.

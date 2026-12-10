@@ -207,7 +207,7 @@ const freshS=()=>({beaten:{},coins:0,owned:{klecks:1},weapon:'klecks',charm:'',p
 let S=freshS(),curSlot=null;
 function readSlot(i){try{const s=JSON.parse(localStorage.getItem(slotKey(i)));return s&&s.beaten?Object.assign(freshS(),s):null}catch(e){return null}}
 try{const old=localStorage.getItem(SKEY);if(old&&!localStorage.getItem(slotKey(0))&&!localStorage.getItem(slotKey(1))&&!localStorage.getItem(slotKey(2))){const o=JSON.parse(old);o.saved=Date.now();localStorage.setItem(slotKey(0),JSON.stringify(o));localStorage.setItem(LASTKEY,'0')}}catch(e){}
-const persist=()=>{};
+const persist=()=>{if(curSlot!=null)saveGame()};
 function saveGame(){if(curSlot==null)return;S.saved=Date.now();try{localStorage.setItem(slotKey(curSlot),JSON.stringify(S));localStorage.setItem(LASTKEY,String(curSlot))}catch(e){}}
 
 /* ---------- input ---------- */
@@ -1276,6 +1276,8 @@ function helpHtml(){return touch?`<p class="small" style="margin-top:1em"><b>Auf
 function title(){curSlot=null;mode='title';F=null;hidePanel();setUI();T.go=false;T.done=false;T.open=.16;T.buddy.root.visible=true;T.buddy.root.scale.setScalar(1.35);T.buddy.root.position.set(1.25,0,3.4);T.buddy.root.rotation.y=0;T.hero.root.position.x=-1.25;fitTitle();$('titleOv').hidden=false;$('titleOv').classList.remove('out')}
 function startCurtain(){if(!$('loading').hidden){initAudio();return}if(mode!='title'||T.go||!panel.hidden)return;initAudio();T.go=true;T.gt=0;$('titleOv').classList.add('out');sfx('boing');setTimeout(()=>sfx('blob'),350)}
 addEventListener('pointerdown',startCurtain);addEventListener('keydown',startCurtain);
+function autoSave(){if(curSlot==null||!S)return;if(W.p&&(mode=='world'||mode=='fight')){S.px=W.p.x;S.pz=W.p.z}saveGame()}
+addEventListener('pagehide',autoSave);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')autoSave()});setInterval(()=>{if(mode=='world')autoSave()},15000);
 function useSlot(i){curSlot=i;S=readSlot(i)||freshS();IH.S=S;W.p.x=S.px;W.p.z=S.pz;W.p.y=groundAt(S.px,S.pz);W.bx=null;refreshWorld();reskinWorld();if(W.chest)W.chest.visible=!S.chest;try{localStorage.setItem(LASTKEY,String(i))}catch(e){}}
 function newGame(){try{localStorage.removeItem(slotKey(curSlot))}catch(e){}useSlot(curSlot);afterCurtain()}
 function slotSelect(){const last=+(localStorage.getItem(LASTKEY)??-1);let h='<h2>Spielstand wählen</h2><div class="items">';
@@ -1437,7 +1439,7 @@ function frame(now){const dt=Math.min(1/30,(now-last)/1000);last=now;W.t=(W.t||0
  for(const k in E)delete E[k];requestAnimationFrame(frame)}
 {const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);const gr=$('grain');gr.style.backgroundImage=`url(${c.toDataURL()})`;setInterval(()=>{gr.style.transform=`translate(${rnd(-40,40)|0}px,${rnd(-40,40)|0}px)`},70)}
 setTimeout(()=>{try{buildWorld();buildTitle();title();requestAnimationFrame(frame);const L=$('loading'),wait=Math.max(0,1600-performance.now());setTimeout(()=>{L.classList.add('done');sfx('coin');setTimeout(()=>{L.classList.add('fade');setTimeout(()=>{L.hidden=true},520)},1050)},wait)}catch(e){$('loadT').textContent='Fehler: '+e.message;throw e}},50);
-window.IH={THREE,makeHero,makeTinta,toonify,poseFight,poseWalk,heroSkin,get F(){return F},bossCard,makeNPC,openShop,skinPic,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
+window.IH={useSlot,THREE,makeHero,makeTinta,toonify,poseFight,poseWalk,heroSkin,get F(){return F},bossCard,makeNPC,openShop,skinPic,S,W,startFight,toWorld,setK,K,terrainH,LOC,BOSS};
 }
 </script>
 </body>
