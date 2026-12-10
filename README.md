@@ -42,5 +42,6 @@ Sprachen: Deutsch, English, Türkçe.
 - **Kampfknöpfe:** Weiße Inkhead-Silhouetten mit weißem Schatten zeigen die Pose (Springen, Dash, EX, Feuer).
 - **Bewohner:** Leute mit Gegenstand-Köpfen (Suppenschüssel, Teekanne, Glühbirne, Milchflasche, Salzstreuer, Tintenfass), mit Armen, Handschuhen, Fliege und Gesicht; sie winken, wenn man vorbeikommt.
 - **Tinta:** Inkheads Schwester (rote Tinte, blaue Hose, pinke Schleife) läuft immer neben ihm her und schießt im Kampf mit.
-- **Skins:** Im Tintenladen gibt es Skins für Inkhead (Waldtinte, Sonnengelb, Pflaumenmus, Mitternacht, Goldtinte).
+- **Skins:** Im Tintenladen gibt es Skins für Inkhead (Waldtinte, Sonnengelb, Pflaumenmus, Mitternacht, Goldtinte), jeweils mit Vorschaubild.
+- **Spielstände:** Drei Speicherplätze mit Bild, Fortschritt und „Zuletzt gespielt“. Gespeichert wird über das Pausenmenü oder beim Verlassen (Frage: Speichern oder nicht).
 - **Tod:** Wer ausläuft, schwebt als kleine Seele mit Heiligenschein nach oben. Die Bosse sind fair eingestellt, Inkhead läuft im Kampf schneller.
