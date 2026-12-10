@@ -298,6 +298,10 @@ const SFX2={
  ready:t=>{[523,659].forEach((f,i)=>synth(f,t+i*.14,.35,{type:'sawtooth',v:.07,cut:3000,cutEnd:1200,att:.02,det:8}));noise(t,.3,.04,6000)},
  rip:t=>{[392,523,659,784].forEach(f=>synth(f,t,.7,{type:'sawtooth',v:.06,cut:4000,cutEnd:900,att:.01,det:10}));tone(65,t,.5,'sine',.4,.5);noise(t,.6,.12,5000);whoosh(t,.5,600,5000,.15)},
  cheer:t=>{[523,659,784,1047].forEach((f,i)=>synth(f,t+i*.1,.6,{type:'sawtooth',v:.06,cut:4000,cutEnd:1400,att:.01,det:8,vib:1}));tone(60,t,.9,'sine',.4,.4);noise(t,1.2,.18,300,'lowpass');noise(t+.4,1,.06,7000)},
+ tick:t=>{tone(2400,t,.025,'square',.035,.6);noise(t,.018,.06,7000)},
+ tock:t=>{tone(1500,t,.03,'square',.035,.6);noise(t,.02,.05,4500)},
+ gear:t=>{tone(300,t,.12,'square',.05,2.4);noise(t,.08,.07,2500,'bandpass')},
+ ring:t=>{for(let i=0;i<6;i++){tone(1760,t+i*.05,.05,'square',.03,.9);tone(2350,t+i*.05+.025,.05,'square',.025,.9)}},
  ko:t=>{tone(60,t,.9,'sine',.45,.4);noise(t,1,.22,250,'lowpass');noise(t,.5,.1,3000)}};
 // fight music: hot-jazz tune, A-B-A form
 const CHD={Dm:[38,[53,57,62],3],Gm:[43,[55,58,62],3],A7:[45,[55,61,64],4],Bb7:[46,[56,62,65],4],F:[41,[57,60,65],4],C7:[36,[55,58,64],4],F7:[41,[57,63,65],4],Bb:[46,[58,62,65],4]};
@@ -453,7 +457,7 @@ function fbm(x,z,o=5){let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,z*f);f*=
 const gauss=(x,z,cx,cz,s)=>{const dx=x-cx,dz=z-cz;return Math.exp(-(dx*dx+dz*dz)/(2*s*s))};
 const ISL=[{x:0,z:0,R:270,name:'Papierwiesen'},{x:60,z:-560,R:180,name:'Kaffeeküste'},{x:360,z:-800,R:180,name:'Schreibtisch-Gipfel'}];
 const LOC=[{id:'laden',x:30,z:140,isl:0,fh:7,s:20},{id:'rudi',x:-65,z:100,isl:0,fh:9,s:26},{id:'krake',x:115,z:35,isl:0,fh:2.6,s:14},
- {id:'tut',x:-25,z:175,isl:0,fh:6,s:12},{id:'lauf1',x:-100,z:45,isl:0,fh:8,s:16},{id:'geister',x:25,z:55,isl:0,fh:5,s:14},{id:'lauf2',x:90,z:-620,isl:1,fh:6,s:16},{id:'lauf3',x:410,z:-740,isl:2,fh:8,s:16},
+ {id:'tut',x:-25,z:175,isl:0,fh:6,s:12},{id:'lauf1',x:-100,z:45,isl:0,fh:8,s:16},{id:'geister',x:25,z:55,isl:0,fh:5,s:14},{id:'uhr',x:-40,z:40,isl:0,fh:6,s:22},{id:'lauf2',x:90,z:-620,isl:1,fh:6,s:16},{id:'lauf3',x:410,z:-740,isl:2,fh:8,s:16},
  {id:'bohne',x:0,z:-550,isl:1,fh:6,s:28},{id:'zucker',x:120,z:-575,isl:1,fh:6,s:28},{id:'baron',x:320,z:-780,isl:2,fh:8,s:28},{id:'klecks',x:430,z:-850,isl:2,fh:10,s:32}];
 const LID=id=>LOC.find(L=>L.id==id);
 // places on the first island that stay closed until a boss is beaten
@@ -483,6 +487,7 @@ function pathDist(x,z){let d=1e9;for(const p of PATHS)d=Math.min(d,segDist(x,z,p
 function seeded(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 /* ---------- boss data ---------- */
 const BOSS={rudi:{name:'Radier-Rudi',sub:'der Radiergummi-Rüpel',isl:0,arena:'wiese',hp:1500,par:100,ph:[.6,.28],col:0xe7929c},
+ uhr:{name:'Ticktack-Toni',sub:'der grinsende Wecker',isl:0,arena:'uhrwerk',hp:1550,par:100,ph:[.6,.28],col:0xd8a640},
  krake:{name:'Madame Krake',sub:'die Dame vom Tintenteich',isl:0,arena:'teich',hp:1700,par:110,ph:[.55,.25],col:0x6a4fa0},
  bohne:{name:'Barista Bohne',sub:'der überbrühte Kaffeekoch',isl:1,arena:'cafe',hp:1750,par:110,ph:[.55,.25],col:0x7a4a2a},
  zucker:{name:'Die Zucker-Zwillinge',sub:'Krümel & Kristall',isl:1,arena:'kueche',hp:1800,par:110,ph:[.5,.2],col:0xe9e4da},
@@ -865,6 +870,37 @@ class Rudi extends Boss{constructor(f){super(f,'rudi');this.x=4.7;this.sc=1;this
   this.w=[1.3,1,.75][Math.min(this.phase,2)]}
  hits(){return[{x:this.x,y:this.y+1.42*this.sc,r:1.13*this.sc}]}
  sync(){this.root.position.set(this.x,this.y,0);this.b.scale.set(this.sc*(2-this.sq),this.sc*this.sq,this.sc);const t=this.f.t;this.aL.rotation.z=this.arm>0?-2.4:Math.sin(t*10)*.25;this.aR.rotation.z=-Math.sin(t*10)*.25}}
+function makeGear(r,teeth,th,col,metal=1){const g=new THREE.Group(),m=M(col,.35,metal);
+ add(g,G.Cy(r,r,th,Math.max(16,teeth*3)),m,[0,0,0],{r:[Math.PI/2,0,0]});add(g,G.Cy(r*.32,r*.32,th*1.3,16),M(0x2a1a10,.6),[0,0,0],{r:[Math.PI/2,0,0]});
+ for(let i=0;i<teeth;i++){const a=i/teeth*TAU;add(g,G.B(r*.3,r*.34,th),m,[Math.cos(a)*r*1.08,Math.sin(a)*r*1.08,0],{r:[0,0,a]})}
+ if(r>.6)for(let i=0;i<4;i++){const a=i/4*TAU+.4;add(g,G.B(r*.16,r*.9,th*1.15),m,[Math.cos(a)*r*.5,Math.sin(a)*r*.5,0],{r:[0,0,a+Math.PI/2]})}
+ return g}
+class Uhr extends Boss{constructor(f){super(f,'uhr');this.x=4.7;this.sc=1;this.tsc=1;this.w=1.6;this.rain=2.5;this.roll=4;const b=this.b=new THREE.Group();this.root.add(b);
+  for(const d of[-1,1]){limb(b,[d*.5,.6,0],[d*.62,.12,0],.12);shoe(b,d*.68,.12,.15)}
+  const gold=M(0xd8a640,.25,1);add(b,G.Cy(1.25,1.25,.95,44),gold,[0,1.78,0],{r:[Math.PI/2,0,0]});add(b,G.T(1.2,.1),gold,[0,1.78,.48]);
+  add(b,G.Cy(1.08,1.08,.05,44),M(0xfbf3dc,.6),[0,1.78,.48],{r:[Math.PI/2,0,0]});
+  for(let i=0;i<12;i++){const a=i/12*TAU;add(b,G.B(.06,i%3?.1:.18,.03),0x1d1712,[Math.sin(a)*.93,1.78+Math.cos(a)*.93,.52],{r:[0,0,-a]})}
+  for(const d of[-1,1]){add(b,new THREE.SphereGeometry(.36,18,10,0,TAU,0,Math.PI/2),gold,[d*.78,2.95,0],{r:[0,0,-d*.45]});limb(b,[d*.45,2.75,0],[d*.62,2.95,0],.05)}
+  add(b,G.Cy(.05,.05,.5,8),gold,[0,3.15,0]);add(b,G.S(.11,10,8),gold,[0,3.42,0]);
+  const hn=this.hn=new THREE.Group();hn.position.set(0,1.78,.56);b.add(hn);this.h1=new THREE.Group();this.h2=new THREE.Group();hn.add(this.h1,this.h2);
+  add(this.h1,G.B(.07,.55,.03),0x1d1712,[0,.27,0]);add(this.h2,G.B(.045,.8,.03),0xb02020,[0,.38,.02]);add(hn,G.S(.07,10,8),gold,[0,0,.04]);
+  this.eye(b,[-.4,2.12,.62],.27);this.eye(b,[.4,2.12,.62],.27);
+  add(b,G.B(.55,.11,.12),0x1d1712,[-.42,2.48,.62],{r:[0,0,-.4]});add(b,G.B(.55,.11,.12),0x1d1712,[.42,2.48,.62],{r:[0,0,.4]});
+  const gs=new THREE.Shape();gs.moveTo(-.72,.16);gs.quadraticCurveTo(0,-.62,.72,.16);gs.quadraticCurveTo(.38,-.12,0,-.14);gs.quadraticCurveTo(-.38,-.12,-.72,.16);
+  add(b,new THREE.ShapeGeometry(gs),new THREE.MeshBasicMaterial({color:0x1d1712,side:THREE.DoubleSide}),[0,1.4,.53]);
+  for(let i=-3;i<=3;i++){const x=i*.15,ts=new THREE.Shape();ts.moveTo(x-.06,-.13+Math.abs(i)*.035);ts.lineTo(x+.06,-.13+Math.abs(i)*.035);ts.lineTo(x,-.26+Math.abs(i)*.02);ts.closePath();add(b,new THREE.ShapeGeometry(ts),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),[0,1.4,.54])}
+  [this.aL,this.aR]=this.arms(b,1.35,1.75,1,.12)}
+ onPhase(n){this.tsc=[1,.85,.72][Math.min(n,2)];this.f.burst(this.x,this.y+1.7,22,0xd8a640,5,.14);sfx('ring')}
+ update(dt){const f=this.f;this.sc+=(this.tsc-this.sc)*dt*3;this.arm-=dt;
+  if(this.hop){this.stepHop(dt,()=>this.land());return}
+  this.sq+=(1-this.sq)*dt*8;this.w-=dt;if(this.w<=0)this.startHop(1-.1*this.phase,3.4,-5.7,5.7);
+  if(this.phase>0){this.rain-=dt;if(this.rain<=0){this.rain=3.6-this.phase*.7;const pk=Math.floor(rnd(0,4));for(let i=0;i<4;i++)f.shoot('gear',rnd(-7.3,7.3),rnd(8.5,11),0,-1,{r:.24,g:4,pink:i==pk,spin:rnd(-6,6)})}}
+  if(this.phase>1){this.roll-=dt;if(this.roll<=0){this.roll=3.2;const d=f.px<this.x?-1:1;f.shoot('gear',this.x+d*1.2,.5,d*5.5,0,{r:.48,spin:-d*7});const e=f.es[f.es.length-1];if(e)e.m.scale.setScalar(2.2);this.arm=.4;sfx('gear')}}}
+ land(){const f=this.f,sp=4+1.1*this.phase;for(const d of[-1,1])f.shoot('gear',this.x+d*this.sc*1.1,.26,d*sp,0,{r:.24,spin:-d*9});sfx('gear');
+  f.later(.45,()=>{if(!this.alive)return;const n=2+this.phase,pk=Math.floor(rnd(0,n)),on=Math.random()<.75;for(let i=0;i<n;i++)f.lob('gear',this.x,this.y+2.2*this.sc,clamp(f.px+(i-(n-1)/2)*1.5,-7.5,7.5),1.05,{r:.24,pink:i==pk&&on,spin:8});this.arm=.4;sfx('throw')});
+  this.w=[1.35,1.05,.8][Math.min(this.phase,2)]}
+ hits(){return[{x:this.x,y:this.y+1.78*this.sc,r:1.25*this.sc}]}
+ sync(){this.root.position.set(this.x,this.y,0);this.b.scale.set(this.sc*(2-this.sq),this.sc*this.sq,this.sc);const t=this.f.t;this.h1.rotation.z=-t*.9;this.h2.rotation.z=-t*7;this.aL.rotation.z=this.arm>0?-2.4:Math.sin(t*10)*.25;this.aR.rotation.z=-Math.sin(t*10)*.25}}
 class Krake extends Boss{constructor(f){super(f,'krake');this.x=5.3;this.y=2.53;this.v=1.6;this.tn=3.6;this.n=0;this.rn=0;const tm=new THREE.MeshPhysicalMaterial({color:0x5a4290,roughness:.3,clearcoat:.7});
   this.tents=[];for(let i=0;i<5;i++){const seg=[];for(let j=0;j<9;j++)seg.push(add(this.root,G.S(.44-j*.03,16,12),tm));this.tents.push(seg)}
   const h=this.head=new THREE.Group();this.root.add(h);const skin=new THREE.MeshPhysicalMaterial({color:0x6a4fa0,roughness:.35,clearcoat:.6});
@@ -954,7 +990,7 @@ class Klecks extends Boss{constructor(f){super(f,'klecks');this.x=5.3;this.y=2.3
    this.rn-=dt;if(this.rn<=0){this.rn=.42;f.shoot('ink',rnd(-7.5,2.7),8.8,0,-2,{r:.17,g:8.7,pink:Math.random()<.07})}}}
  hits(){const r=[{x:this.x,y:this.y,r:this.R*.85}];if(this.phase!=1)r.push({x:this.x-.33,y:.67,r:.83});return r}
  sync(){const t=this.f.t;this.root.position.set(this.x,this.y,-.3);this.blob.scale.setScalar(this.R/1.92);this.lumps.forEach((l,i)=>l.scale.setScalar(1+.12*Math.sin(t*3+i*1.7)));this.drips.forEach((d,i)=>d.position.y=-1.8-(Math.sin(t*2+i)+1)*.25);this.grin.visible=this.mouth<=0;this.open.visible=this.mouth>0}}
-const BOSSCLS={rudi:Rudi,krake:Krake,bohne:Bohne,zucker:Zucker,baron:Baron,klecks:Klecks};
+const BOSSCLS={rudi:Rudi,uhr:Uhr,krake:Krake,bohne:Bohne,zucker:Zucker,baron:Baron,klecks:Klecks};
 
 // projectile prototypes
 const PROTO={};
@@ -962,6 +998,7 @@ function eProto(kind,pink){const k=kind+pink;if(PROTO[k])return PROTO[k];const n
  const c=(def,r=.4)=>pink?pm:M(def,r);
  switch(kind){case'ink':add(n,G.S(.2,20,14),pink?pm:inkMat);break;
   case'crumb':add(n,new THREE.DodecahedronGeometry(.19,0),c(0xe7929c,.85));break;
+  case'gear':{const gg=makeGear(.2,8,.09,pink?0xff5fa8:0xc9a040);if(pink)gg.traverse(o=>{if(o.isMesh)o.material=pm});n.add(gg);break}
   case'shave':add(n,G.T(.13,.045),c(0xe9c79a,.8),[0,0,0],{r:[Math.PI/2,0,0]});break;
   case'cup':add(n,G.Cy(.2,.16,.32,20),c(0xffffff,.15));add(n,G.Cy(.17,.17,.02,20),M(0x3a2010,.1),[0,.16,0]);add(n,G.T(.09,.03),c(0xffffff,.15),[.22,0,0]);break;
   case'drop':add(n,G.S(.12,14,10),c(0x5b3519,.1),[0,0,0],{s:[1,1.3,1]});break;
@@ -987,7 +1024,7 @@ function updAmbient(o,dt,t,cx){if(!o)return;for(const c of o.clouds){c.g.positio
  for(const b of o.birds){b.g.position.x+=b.v*dt;b.g.position.y+=Math.sin(t*1.3+b.ph)*.01;if(b.g.position.x>cx+50)b.g.position.x=cx-50;b.wl[0].rotation.z=Math.sin(t*10+b.ph)*.6;b.wl[1].rotation.z=-Math.sin(t*10+b.ph)*.6}
  const p=o.motes.geometry.attributes.position;for(let i=0;i<o.seed.length;i++){const q=o.seed[i];let x=q[0]+t*q[4];x=((x-cx+14)%28+28)%28-14+cx;p.setXYZ(i,x+Math.sin(t*.7+q[3])*.4,q[1]+Math.sin(t*.5+q[3]*2)*.5,q[2])}p.needsUpdate=true}
 function arena(sc,a,L=0){const ground=(mat,w=80+L,d=62)=>{if(L&&mat.map)mat.map.repeat.x*=(80+L)/80;const g=add(sc,new THREE.PlaneGeometry(w,d),mat,[L/2,0,-d/2+38],{r:[-Math.PI/2,0,0],cs:false});return g};
- const sunD=new THREE.Vector3(.4,.75,.5),dark=a=='thron'||a=='schreibtisch',indoor=a=='cafe'||a=='kueche'||dark;
+ const sunD=new THREE.Vector3(.4,.75,.5),dark=a=='thron'||a=='schreibtisch',indoor=a=='cafe'||a=='kueche'||a=='uhrwerk'||dark;
  let env;
  if(!indoor){sc.background=a=='teich'?paintedSky('#9a86c0','#f2d6c4'):paintedSky('#7fb2d8','#f3e6c8');env=envFrom(a=='teich'?0x7a6aa8:0x4a86cc,0xd8e8ee,sunD);sc.fog=new THREE.Fog(a=='teich'?0xf2d6c4:0xf3e6c8,45,150)}
  else{sc.background=new THREE.Color(dark?0x120e18:0x3a2a1e);env=envFrom(dark?0x221a30:0x6a5030,dark?0x3a2a40:0xb08a60,sunD);sc.fog=new THREE.Fog(dark?0x120e18:0x3a2a1e,25,90)}
@@ -1005,6 +1042,15 @@ function arena(sc,a,L=0){const ground=(mat,w=80+L,d=62)=>{if(L&&mat.map)mat.map.
    
    const reeds=[];for(let i=0;i<120;i++)reeds.push({x:rnd(-40,40),y:0,z:rnd(-8,-4),sx:1,sy:rnd(.7,1.3),sz:1});inst(sc,G.Cy(.04,.05,3,5),M(0x4a6a2a,.8),reeds.map(r=>({...r,y:1.4})))}
   else{const fl=[];for(let i=0;i<500+L*4;i++)fl.push({x:rnd(-30,30+L),y:.05,z:rnd(-6,4),sx:rnd(.6,1.2),sy:rnd(.6,1.4),sz:rnd(.6,1.2),ry:rnd(0,TAU),c:[.3,.5,.18]});inst(sc,G.Co(.12,.8,4),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),fl,false)}}
+ if(a=='uhrwerk'){sc.background=new THREE.Color(0x2a1a10);sc.fog=new THREE.Fog(0x2a1a10,30,90);
+  const wt=TEX.wood('#7a5030','#5a3820');wt.repeat.set(10,5);ground(new THREE.MeshStandardMaterial({map:wt,roughness:.6}));
+  add(sc,G.B(90+L,26,.5),M(0x4a2e1c,.9),[L/2,12,-15]);
+  const cf=new THREE.Group();cf.position.set(0,8.2,-14.2);sc.add(cf);add(cf,G.Cy(5.2,5.2,.4,64),M(0xd8a640,.3,1),[0,0,0],{r:[Math.PI/2,0,0]});add(cf,G.Cy(4.7,4.7,.45,64),M(0xf3e6c8,.7),[0,0,.02],{r:[Math.PI/2,0,0]});
+  for(let i=0;i<60;i++){const a=i/60*TAU,l=i%5?.25:.6;add(cf,G.B(i%5?.06:.16,l,.05),0x1d1712,[Math.sin(a)*(4.3-l/2),Math.cos(a)*(4.3-l/2),.27],{r:[0,0,-a]})}
+  const ch1=new THREE.Group(),ch2=new THREE.Group(),ch3=new THREE.Group();ch1.position.z=ch2.position.z=ch3.position.z=.32;cf.add(ch1,ch2,ch3);add(ch1,G.B(.28,2.4,.06),0x1d1712,[0,1.1,0]);add(ch2,G.B(.18,3.6,.06),0x1d1712,[0,1.7,.03]);add(ch3,G.B(.06,3.9,.06),0xb02020,[0,1.6,.06]);add(cf,G.S(.3,14,10),M(0xd8a640,.3,1),[0,0,.35]);
+  F.clockH=[ch1,ch2,ch3];F.gears=[];
+  for(const[x,y,z,r,n,c]of[[-11,9,-13,3.4,16,0xb08a3a],[-6.2,13,-12.6,2.2,12,0x8a6a2a],[-13,2.6,-12,2.4,12,0x9a7a3a],[10.5,10,-13,3.6,18,0xb08a3a],[6.5,14.2,-12.6,1.8,10,0x8a6a2a],[13.5,3,-12,2.6,12,0x9a7a3a],[-8.5,4.2,-11.5,1.4,8,0xc9a040],[8.8,4.4,-11.5,1.5,8,0xc9a040]]){const gg=makeGear(r,n,.4,c);gg.position.set(x,y,z);gg.userData.s=(F.gears.length%2?-1:1)*TAU/n;sc.add(gg);F.gears.push(gg)}
+  for(const x of[-9,9]){const lp=new THREE.PointLight(0xffc070,30,18,1.6);lp.position.set(x,6,-6);sc.add(lp)}}
  if(a=='cafe'){const t=TEX.checker('#1d1712','#efe1bf',8);t.repeat.set(10,5);ground(new THREE.MeshStandardMaterial({map:t,roughness:.25}));
   const wall=TEX.stripes('#e8d2a8','#d4b98a');wall.repeat.set(12,1);add(sc,G.B(80+L,20,.5),new THREE.MeshStandardMaterial({map:wall,roughness:.9}),[L/2,10,-7]);
   const wt=TEX.wood('#6b4226','#4a2c18');wt.repeat.set(8,1);add(sc,G.B(60+L,1.4,1.6),new THREE.MeshStandardMaterial({map:wt,roughness:.6}),[L/2,.7,-5.5]);
@@ -1074,7 +1120,7 @@ function foeMesh(type,pink){const n=new THREE.Group();
 const DIFF={leicht:{n:'Leicht',sp:.8,hp:.3,ghost:8,plus:0},normal:{n:'Normal',sp:1,hp:.4,ghost:12,plus:0},experte:{n:'Experte',sp:1.22,hp:.52,ghost:16,plus:0}};
 const FOE={blob:{hp:10,r:.42,cy:.42,col:0x2a2246},flyer:{hp:7,r:.5,cy:0,col:0xf6efe0},turret:{hp:36,r:.62,cy:.6,col:0x9a6a3a},hopper:{hp:15,r:.45,cy:.4,col:0xffffff}};
 /* Schwierigkeit steigt im Spielverlauf: erste Bosse langsamer und mit weniger Leben, spätere schneller und stärker */
-const RAMP={rudi:.68,krake:.76,geister:.85,lauf1:.78,bohne:.84,zucker:.9,lauf2:.88,baron:1,klecks:1.12,lauf3:1};
+const RAMP={rudi:.68,uhr:.72,krake:.76,geister:.85,lauf1:.78,bohne:.84,zucker:.9,lauf2:.88,baron:1,klecks:1.12,lauf3:1};
 class Fight{
  constructor(id){F=this;this.id=id;this.d=BOSS[id];this.tut=!!this.d.tut;this.dk=this.tut?'normal':(DIFF[S.diff]?S.diff:'normal');const DF=DIFF[this.dk];const rp=this.tut?1:(RAMP[id]||1);this.rp=rp;this.lv=this.d.rg?Object.assign({},this.d,{diff:this.d.diff*DF.sp*rp}):null;this.aggro=this.tut?.9:DF.sp*rp;this.scene=new THREE.Scene();this.es=[];this.rects=[];this.warns=[];this.timers=[];this.mobs=[];this.shots=[];this.fx=[];this.flood=null;
   this.t=0;this.intro=3.4;this.ko=false;this.koT=0;this.dead=-1;this.shake=0;this.stop=0;this.time=0;this.parries=0;this.exUsed=0;this.outcome=null;this.camX=0;
@@ -1166,6 +1212,7 @@ class Fight{
   if(this.ko){this.koT+=dt;dt*=.35;if(this.koT>(this.lv?1.8:2.8)){this.outcome='win';return}}
   if(this.dead>=0){this.dead+=dt;if(this.dead>3&&!this.ko){const m=this.mateIn();if(m&&m.o=='win'){this.outcome='win';return}if(!m||m.dead||m.o=='lose'){this.outcome='lose';return}}}
   if(this.intro>0)this.intro-=dt;else if(!this.ko)this.time+=dt;
+  if(this.gears&&!this.ko){const st=Math.floor(this.t);if(st!==this.tickS){this.tickS=st;sfx(st%2?'tock':'tick')}}
   this.updPlayer(dt);const b=this.boss,L=this.lv;this.updMate(dt);
   if(!this.mateIn()){const tx=this.px-this.face*1.3;this.botVX=(tx-this.botX)*Math.min(1,dt*4);this.botX+=this.botVX;this.botY+=(this.py-this.botY)*Math.min(1,dt*7);if(Math.abs(this.botVX)>dt*.6)this.tinRun+=dt;this.botCd-=dt;this.tinAimT-=dt;
    if(this.intro<=0&&!this.ko&&this.dead<0&&!this.gh&&(!this.tut||TUT[this.step].k=='fight')&&this.botCd<=0){let tg=null;const bh=b&&b.hp>0?b.hits():[];if(bh.length)tg=bh[0];else{let bd=this.halfW*1.2;for(const o of this.foes)if(o.act&&o.hp>0){const c=this.foeC(o),d=Math.abs(c.x-this.botX);if(d<bd){bd=d;tg=c}}for(const mo of this.mobs){const d=Math.abs(mo.x-this.botX);if(d<bd){bd=d;tg={x:mo.x,y:mo.r}}}}
@@ -1226,7 +1273,7 @@ class Fight{
   if(this.hp>0&&!this.ko&&this.intro<=0)for(const c of hb)if(cHit(c.x,c.y,c.r,pb)){this.hurt();break}
   for(const p of this.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=8*dt;p.life-=dt}this.fx=this.fx.filter(p=>{if(p.life<=0)this.scene.remove(p.m);return p.life>0});
   if(this.torches)for(const l of this.torches)l.intensity=8+Math.random()*4;
-  if(this.water)this.water.material.normalMap.offset.set(this.t*.01,this.t*.006);
+  if(this.water)this.water.material.normalMap.offset.set(this.t*.01,this.t*.006);if(this.gears){const st=Math.floor(this.t),fr=this.t-st,k=st+Math.min(1,fr*9)-(fr<.11?Math.sin(fr*9*Math.PI)*.08:0);for(const g of this.gears)g.rotation.z=k*g.userData.s;const[h,m,sx]=this.clockH;sx.rotation.z=-k*TAU/60;m.rotation.z=-(1.9+this.t/600)*TAU;h.rotation.z=-(.35+this.t/7200)*TAU}
   if(E.pause)openPause();
   this.sync()}
  parried(x,y){this.flip=0;this.pvy=12.7;this.parryT=0;this.parryUsed=false;this.airDash=true;this.cards=Math.min(5,this.cards+1);this.parries++;this.stop=.16;flash('#ff5fa8',.35);sfx('parry');this.burst(x,y,16,0xff5fa8,4.5,.12)}
@@ -1289,13 +1336,13 @@ function newGame(){try{localStorage.removeItem(slotKey(curSlot))}catch(e){}useSl
 function slotSelect(){const last=+(localStorage.getItem(LASTKEY)??-1);let h='<h2>Spielstand wählen</h2><div class="items">';
  for(let i=0;i<3;i++){const d=readSlot(i);if(!d){h+=`<div class="item slot"><div class="slotin"><span class="slotpic empty">+</span><div><strong>Spielstand ${i+1}</strong><br><span class="small">Leer – hier beginnt ein neues Abenteuer.</span></div></div><button class="b" data-a="s${i}">Neues Spiel</button></div>`;continue}
   const bosses=Object.keys(d.beaten).filter(k=>BOSS[k]&&!BOSS[k].tut&&!BOSS[k].rg&&!BOSS[k].gh).length,dt=d.saved?new Date(d.saved).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-  h+=`<div class="item slot${i==last?' last':''}"><div class="slotin"><img class="slotpic" src="${skinPic(d.skin||'klassik')}" alt=""><div><strong>Spielstand ${i+1}</strong>${i==last?' <span class="tag">Zuletzt gespielt</span>':''}<br><span class="small">${!d.tut?'Tutorial':ISL[[0,1,2].filter(k=>islOpenFor(d,k)).pop()].name} · ${bosses}/6 Bosse · ¢ ${d.coins}${dt?' · '+dt:''}</span></div></div><button class="b" data-a="s${i}">Weiterspielen</button></div>`}
+  h+=`<div class="item slot${i==last?' last':''}"><div class="slotin"><img class="slotpic" src="${skinPic(d.skin||'klassik')}" alt=""><div><strong>Spielstand ${i+1}</strong>${i==last?' <span class="tag">Zuletzt gespielt</span>':''}<br><span class="small">${!d.tut?'Tutorial':ISL[[0,1,2].filter(k=>islOpenFor(d,k)).pop()].name} · ${bosses}/${Object.keys(BOSS).filter(k=>!BOSS[k].tut&&!BOSS[k].rg&&!BOSS[k].gh).length} Bosse · ¢ ${d.coins}${dt?' · '+dt:''}</span></div></div><button class="b" data-a="s${i}">Weiterspielen</button></div>`}
  showPanel(h+'</div>',{'*':a=>{useSlot(+a.slice(1));afterCurtain()}});if(last>=0)pSel=last;markSel();setUI()}
 const islOpenFor=(d,i)=>i==0||(i==1&&d.beaten.rudi&&d.beaten.krake)||(i==2&&d.beaten.bohne&&d.beaten.zucker);
 function askSave(then,back){showPanel(`<h2>Speichern?</h2><p>Möchtest du deinen Fortschritt in <b>Spielstand ${curSlot+1}</b> speichern, bevor du gehst?</p><div class="row"><button class="b" data-a="y">Speichern</button><button class="b alt" data-a="n">Nicht speichern</button><button class="b alt" data-a="c">Abbrechen</button></div>`,{y:()=>{saveGame();sfx('coin');then()},n:then,c:back});setUI()}
 const STORY=[['Es war einmal …','… auf den bunten <b>Papierwiesen</b>: zwei kleine Tintenfässer, <b style="color:#1d4fd8">Inkhead</b> und seine Schwester <b style="color:#b0123a">Tinta</b>. Jeden Abend spielten sie im alten Theater eine Show, und alle kamen zum Zuschauen.'],
  ['Ink Evil','Doch eines Abends tropfte es von der Decke. <b>Ink Evil</b> kam herab und saugte alle Farben der Welt auf. Fast hätte er auch Tinta geschnappt, aber Inkhead hielt sie im letzten Moment fest! Dann verschwand Ink Evil hinauf zum <b>Schreibtisch-Gipfel</b>.'],
- ['Fünf Wächter','Seine fünf Helfer bewachen nun die Inseln: Radier-Rudi, Madame Krake, Barista Bohne, die Zucker-Zwillinge und der Bleistift-Baron. Jede Brücke bleibt zu, bis ihr Wächter besiegt ist.'],
+ ['Die Wächter','Seine Helfer bewachen nun die Inseln: Radier-Rudi, Ticktack-Toni, Madame Krake, Barista Bohne, die Zucker-Zwillinge und der Bleistift-Baron. Jede Brücke bleibt zu, bis ihr Wächter besiegt ist.'],
  ['Inkhead macht sich auf','Inkhead korkt sich fest zu. Zusammen mit seiner Schwester <b>Tinta</b>, die ihm in jedem Kampf hilft, holt er die Farben zurück! Aber zuerst trainieren die beiden noch kurz mit <b>Boxi</b>, dem lebenden Boxsack …']];
 /* ---------- story pictures ---------- */
 const SO='#1d1712';
