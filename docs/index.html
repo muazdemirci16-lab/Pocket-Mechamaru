@@ -1175,6 +1175,19 @@ class Fight{
   const tx=+m.x||0,ty=+m.y||0;if(this.mx==null||Math.abs(tx-this.mx)>6){this.mx=tx;this.my=ty}const ox=this.mx;this.mx+=(tx-this.mx)*Math.min(1,dt*14);this.my+=(ty-this.my)*Math.min(1,dt*14);if(Math.abs(this.mx-ox)>dt*.5)this.mRun+=dt;
   this.mShotT-=dt;if(m.sh&&!m.dead&&this.mShotT<=0&&this.intro<=0&&!this.ko){this.mShotT=.12;const ax=+m.ax||1,ay=+m.ay||0;this.addShot(this.mx+ax*.5,this.my+.85+ay*.45,ax*15.8,ay*15.8,{dmg:0,life:1.2,r:.13})}
   const md=+m.dmg||0;if(this.boss&&this.intro<=0&&md>this.mateSeen){const d=md-this.mateSeen;this.mateSeen=md;this.dmg(d,true)}}
+ injure(b){const r=b.root,h=(b.hits()[0])||{x:r.position.x,y:r.position.y+1.5,r:1.1};r.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(r);const cx=h.x-r.position.x,cy=h.y-r.position.y,R=Math.min(1.6,h.r),top=cy+R,front=Math.max(R*.78,Math.min(R*1.6,bx.max.z-r.position.z)),g=new THREE.Group();r.add(g);const white=M(0xf6f1e6,.8),pl=M(0xe8b88a,.7);
+  // Kopfverband mit Knoten
+  add(g,G.B(R*2.05,.26,front*2+.06),white,[cx,cy+R*.55,0],{r:[0,0,.12]});add(g,G.B(.3,.2,.2),white,[cx+R*1.02,cy+R*.67,.15],{r:[0,0,.6]});add(g,G.B(.34,.12,.08),white,[cx+R*1.1,cy+R*.5,.15],{r:[0,0,-.7]});
+  // Pflaster-Kreuze
+  for(const[ox,oy]of[[-.45,.05],[.42,-.25],[-.15,-.55]]){const x=cx+R*ox,y=cy+R*oy;for(const a of[.7,-.7])add(g,G.B(R*.42,.14,.03),pl,[x,y,front+.02],{r:[0,0,a]})}
+  // Beule
+  add(g,G.S(.22,14,10),M(0xff7a8a,.5),[cx-R*.3,top-.02,.1],{s:[1,.7,1]});
+  // Verband am Bauch
+  add(g,G.B(R*.9,.2,.04),white,[cx+R*.15,cy-R*.15,front+.03],{r:[0,0,-.25]});
+  // Schwindel-Sterne
+  const st=new THREE.Group(),sy=top+.45;st.position.set(cx,sy,0);g.add(st);const ym=new THREE.MeshStandardMaterial({color:0xffd84a,emissive:0xffb020,emissiveIntensity:.8});
+  for(let i=0;i<5;i++){const a=i/5*TAU,m=new THREE.Mesh(new THREE.OctahedronGeometry(.16,0),ym);m.scale.set(1,1,.4);m.position.set(Math.cos(a)*R*.75,0,Math.sin(a)*.6);st.add(m)}
+  toonify(g,.04);this.inj={g,stars:st,sy};this.burst(h.x,h.y+R,14,0xffffff,3,.1);sfx('hurt')}
  hurt(){if(this.inv>0||this.superT>0||this.hp<=0||this.ko)return;this.hp--;this.inv=1.3;this.pvy=7;this.gr=false;this.dashT=0;this.shake=.3;this.stop=.1;flash('#c8362b',.4);sfx('hurt');
   if(this.tut&&TUT[this.step].k!='fight'&&this.hp<1)this.hp=this.heart?4:3;
   if(this.hp<=0){this.dead=0;sfx('die');this.burst(this.px,this.py+.5,22,0x14203a,4,.13);this.makeSoul()}}
@@ -1209,7 +1222,7 @@ class Fight{
  update(dt){if(this.freeze>0){this.freeze-=dt;document.body.classList.toggle('frozen',this.freeze>0);this.sync();return}
   if(this.tut&&this.intro<=0&&!this.ko&&this.dead<0&&this.stepOk<=0&&this.step!==this.shownStep){this.shownStep=this.step;this.freeze=1.3;document.body.classList.add('frozen');sfx('ding');return}
   this.t+=dt;if(this.stop>0){this.stop-=dt;this.sync();return}
-  if(this.ko){this.koT+=dt;dt*=.35;if(this.koT>(this.lv?1.8:2.8)){this.outcome='win';return}}
+  if(this.ko){this.koT+=dt;if(this.koT<1.4)dt*=.35;if(this.koT>(this.lv?1.8:this.gh?2.8:10)){this.outcome='win';return}}
   if(this.dead>=0){this.dead+=dt;if(this.dead>3&&!this.ko){const m=this.mateIn();if(m&&m.o=='win'){this.outcome='win';return}if(!m||m.dead||m.o=='lose'){this.outcome='lose';return}}}
   if(this.intro>0)this.intro-=dt;else if(!this.ko)this.time+=dt;
   if(this.gears&&!this.ko){const st=Math.floor(this.t);if(st!==this.tickS){this.tickS=st;sfx(st%2?'tock':'tick')}}
@@ -1287,7 +1300,7 @@ class Fight{
  sync(){const h=this.hero,fp=this.flip>=0?Math.min(1,this.flip/.42):0,th=this.face*TAU*(fp*fp*(3-2*fp)),pc=.85;h.root.rotation.z=th;h.root.position.set(this.px+pc*Math.sin(th),this.py+pc-pc*Math.cos(th),0);
   if(this.soul){const g=this.soul,d=this.dead,u=g.userData,a=d<.25?d/.25:d>2.3?Math.max(0,1-(d-2.3)/.6):1;g.position.set(u.x+Math.sin(d*3.2)*.35,u.y+.5+d*d*.55+d*1.1,.4);g.rotation.z=Math.sin(d*3.2+1)*.18;g.scale.setScalar(1.6*(.6+.4*Math.min(1,d*3)));u.mts.forEach((m,i)=>m.opacity=u.base[i]*a)}poseFight(h,{duckK:this.duckK,land:this.landT,turn:this.turnT,rec:this.gh?0:Math.max(0,this.cd)/.1,hurt:this.hp>0&&this.inv>.9?(this.inv-.9)/.4:0,flip:this.flip,mv:!!this.pvx&&this.gr,vy:this.pvy,face:this.face,run:this.run,duck:this.duck,air:!this.gr,ax:this.ax,ay:this.ay,t:this.t,dash:this.dashT>0});
   h.root.visible=this.dead<0&&!(this.hp>0&&this.inv>0&&Math.floor(this.inv*14)%2);this.ring.visible=this.parryT>0;this.ring.position.set(this.px,this.py+.7,0);
-  const b=this.boss;if(b){b.sync();b.look();if(!this.ko){const br=Math.sin(this.t*3.4);b.root.scale.set(1-br*.015,1+br*.025,1);if(b.flash>0)b.root.scale.multiply(new THREE.Vector3(1.06,.94,1))}if(b.flash>0)b.root.position.x+=Math.sin(this.t*90)*.07;if(this.ko&&!this.lv){b.root.position.x+=rnd(-.06,.06);const s=Math.max(.01,1-this.koT/2.4);b.root.scale.setScalar(s)}}
+  const b=this.boss;if(b){b.sync();b.look();if(!this.ko){const br=Math.sin(this.t*3.4);b.root.scale.set(1-br*.015,1+br*.025,1);if(b.flash>0)b.root.scale.multiply(new THREE.Vector3(1.06,.94,1))}if(b.flash>0)b.root.position.x+=Math.sin(this.t*90)*.07;if(this.ko&&!this.lv){const k=this.koT;b.root.position.y*=Math.max(0,1-k*1.4);if(k<.7)b.root.position.x+=rnd(-.06,.06);else{if(!this.inj)this.injure(b);b.root.rotation.z=.08+Math.sin(this.t*1.7)*.05;b.root.scale.set(1.04,.93+Math.sin(this.t*2.3)*.015,1);this.inj.stars.rotation.y=this.t*2.6;this.inj.stars.position.y=this.inj.sy+Math.sin(this.t*3)*.08}}}
   for(const o of this.foes){o.m.position.set(o.x,o.type=='blob'?Math.abs(Math.sin(o.t*9))*.12:o.y,.1);if(o.type=='flyer')o.m.rotation.z=Math.sin(o.t*3)*.25;if(o.type=='hopper')o.m.scale.y=o.gr?.85+.15*Math.min(1,o.cd*3):1.1}
   for(const s of this.shots){s.m.position.set(s.x,s.y,.1);s.m.rotation.z=Math.atan2(s.vy,s.vx)}
   for(const e of this.es){e.m.position.set(e.x,e.y,0);if(e.kind=='pencil'||e.kind=='pdown')e.m.rotation.set(0,0,Math.atan2(e.vy,e.vx));else e.m.rotation.set(e.rot*.6,e.rot*.3,e.rot)}
@@ -1309,7 +1322,7 @@ const fmtT=t=>{const m=Math.floor(t/60),x=t-m*60;return String(m).padStart(2,'0'
 function f_watch(){const f=F;if(!f)return 1;if(f.tut){$('watchT').textContent=fmtT(f.time);$('watchR').textContent='Tutorial';return 1}const key=f.id+'_'+f.dk,rec=S.rec&&S.rec[key];$('watchT').textContent=fmtT(f.time);$('watchR').textContent=rec?'Rekord '+fmtT(rec):'Noch kein Rekord';$('watch').classList.toggle('over',!!rec&&f.time>rec&&!f.ko);$('watch').classList.toggle('newrec',f.ko&&(!rec||f.time<=rec));return 1}
 function hud(){f_watch();{const m=F.mateIn(),mh=$('mateHud');mh.hidden=!m;if(m){const t=m.dead?'Partner: ausgelaufen':m.o=='win'?'Partner: geschafft!':'Partner ♥'+(+m.hp||0);if(mh.textContent!==t)mh.textContent=t}}const f=F,key=f.hp+'|'+Math.round(f.cards*10)+'|'+f.got.length;$('rgc').hidden=!(f.lv||f.gh);$('rgc').textContent=f.gh?'Pink '+f.ghPar+'/'+f.gh.goal:'¢ '+f.got.length+'/3';if(key!==lastHud){lastHud=key;$('hp').textContent='HP '+Math.max(0,f.hp);$('hp').classList.toggle('low',f.hp<=1);[...cardsBox.children].forEach((c,i)=>{const v=clamp(f.cards-i,0,1);c.firstChild.style.height=v*100+'%';c.classList.toggle('full',v>=1)})}
  const tt=$('tut');if(f.tut&&f.intro<=0&&!f.ko&&f.dead<0){const st=TUT[f.step];tt.hidden=false;tt.classList.toggle('ok',f.stepOk>0);$('tutN').textContent=st.k=='fight'?'LETZTE LEKTION':'LEKTION '+(f.step+1)+' VON '+(TUT.length-1);$('tutT').textContent=f.stepOk>0?'Super! Genau so.':(touch?st.tc:st.kb)}else if(f.gh&&f.intro<=0&&f.time<8&&!f.ko&&f.dead<0){tt.hidden=false;tt.classList.remove('ok');$('tutN').textContent='PARIERE DIE PINKEN GEISTER';$('tutT').textContent='Schwarze Geister: ausweichen (springen oder ducken). Pinke: springen und in der Luft nochmal Springen = parieren, bevor sie die Glocke berühren!'}else tt.hidden=true;
- let b='',s='';if(f.intro>2.1){b=f.d.name;s=f.d.sub}else if(f.intro>1)b='Ready?';else if(f.intro>0)b="Le'de Rip!";else if(f.bellT>=0)b='DONG!';else if(f.ko)b=(f.lv||f.gh)?'Finished!':'Inked Out!';else if(f.dead>2.1)b='Ausgelaufen …';
+ let b='',s='';if(f.intro>2.1){b=f.d.name;s=f.d.sub}else if(f.intro>1)b='Ready?';else if(f.intro>0)b="Le'de Rip!";else if(f.bellT>=0)b='DONG!';else if(f.ko){if(f.lv||f.gh||f.koT<2.6)b=(f.lv||f.gh)?'Finished!':'Inked Out!'}else if(f.dead>2.1)b='Ausgelaufen …';
  $('banner').hidden=!b;if($('bannerT').textContent!==b){const t=$('bannerT');t.textContent=b;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');t.classList.toggle('script',f.intro<=2.1&&!!b);if(b=='Ready?'){sfx('ready');announce('Ready?')}if(b=="Le'de Rip!"){sfx('rip');announce('Let her rip!')}if(b=='Inked Out!'||b=='Finished!'){sfx('cheer');announce(b=='Inked Out!'?'A knockout!':'Finished!')}}$('bannerS').textContent=s}
 
 /* ---------- scenes & panels ---------- */
