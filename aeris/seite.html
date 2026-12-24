@@ -9,8 +9,7 @@
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f0;color:#fff;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;touch-action:none}
 canvas{position:fixed;inset:0;display:block;touch-action:none}
-#name{position:fixed;left:calc(22px + env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));pointer-events:none;color:#1d2450}
-#name b{display:block;font-size:30px;line-height:1;letter-spacing:.14em;font-weight:700}#name span{font-size:15px}
+#name{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:clamp(120px,17vw,170px);height:auto;pointer-events:none;filter:drop-shadow(0 0 5px #ffffffb0)}
 #hilfe{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,46vw);padding:10px 16px;border-radius:12px;background:#1d2450d9;font-size:15px;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .6s 4s}
 #hilfe.weg{opacity:0}
 #stick{display:none;position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #ffffffb0;background:#1d245033;pointer-events:none}
@@ -23,12 +22,12 @@ canvas{position:fixed;inset:0;display:block;touch-action:none}
 #tasten #aura.voll{border-color:#fff;box-shadow:0 0 0 4px #35dcec99,0 0 26px #35dcec}
 #blitz{position:fixed;inset:0;background:#d9ffff;opacity:0;pointer-events:none}#blitz.an{animation:b .5s ease-out}@keyframes b{0%{opacity:.75}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#blitz.an{animation:none}}
-@media (max-width:620px){#hilfe{bottom:auto;top:calc(76px + env(safe-area-inset-top));max-width:88vw}}
+@media (max-width:620px){#hilfe{bottom:auto;top:calc(120px + env(safe-area-inset-top));max-width:88vw}}
 </style>
 </head>
 <body>
 <div id="spiel"></div>
-<div id="name"><b>AERIS</b><span>Kairo</span></div>
+<img id="name" alt="Aeris" src="/*LOGO*/">
 <div id="hilfe">Links ziehen: laufen. Rechts ziehen: umsehen, mit zwei Fingern zoomen. In der Luft Sprung halten: gleiten.<br>Tastatur: WASD, Leertaste, J Hieb, L Aura.</div>
 <div id="stick"><div id="knob"></div></div>
 <div id="tasten"><button id="aura" data-a="aura">Aura</button><button id="sprung" data-a="sprung">Sprung</button><button id="hieb" data-a="hieb">Hieb</button></div>
