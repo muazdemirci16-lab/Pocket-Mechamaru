@@ -5,34 +5,59 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Aeris</title>
-<meta name="claude:search" content="Aeris, ein 3D-Anime-Actionspiel im Browser. Man steuert den Schwertkämpfer Kairo auf einer schwebenden Insel: laufen, springen, gleiten, Schwerthiebe und ein Aura-Angriff gegen Trainingspuppen. Bunter Cel-Shading-Look, Touch- und Tastatursteuerung, ähnlich wie Anime-Open-World-Spiele.">
+<meta name="claude:search" content="Aeris, ein 3D-Anime-Actionspiel im Browser. Man steuert den Schwertkämpfer Kairo in einem weiten Tal unter der schwebenden Stadt Aeris: laufen, springen, gleiten, Schwerthiebe und ein Aura-Angriff gegen Splitterwächter. Realistische Landschaft mit Bergen, Wald und See, filmischer Anfang, eigene Orchestermusik, Touch- und Tastatursteuerung, ähnlich wie Anime-Open-World-Spiele.">
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#8fd3f0;color:#fff;font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1218;color:#fff;font-family:Optima,Candara,"Segoe UI",system-ui,sans-serif;touch-action:none}
 canvas{position:fixed;inset:0;display:block;touch-action:none}
-#name{position:fixed;left:calc(18px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:clamp(120px,17vw,170px);height:auto;pointer-events:none;filter:drop-shadow(0 0 5px #ffffffb0)}
-#hilfe{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,46vw);padding:10px 16px;border-radius:12px;background:#1d2450d9;font-size:15px;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .6s 4s}
-#hilfe.weg{opacity:0}
-#stick{display:none;position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #ffffffb0;background:#1d245033;pointer-events:none}
-#knob{position:absolute;left:29px;top:29px;width:46px;height:46px;border-radius:50%;background:#ffffffd9}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;touch-action:none;cursor:pointer}button:focus-visible{outline:3px solid #ffe2ab;outline-offset:3px}
+#blitz,#rot,#schwarz{position:fixed;inset:0;opacity:0;pointer-events:none}
+#schwarz{background:#000}#rot{background:radial-gradient(ellipse at center,#0000 45%,#b5121299)}
+#blitz.an{animation:b .9s ease-out}#rot.an{animation:b .5s ease-out}@keyframes b{0%{opacity:.95}100%{opacity:0}}
+.titel #schwarz,.laden #schwarz{opacity:0}
+.b{position:fixed;left:0;right:0;height:9.5vh;background:#000;transition:transform .8s;pointer-events:none}#b1{top:0;transform:translateY(-101%)}#b2{bottom:0;transform:translateY(101%)}.film .b{transform:none}
+#titel{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(5vh + env(safe-area-inset-top)) 20px calc(6vh + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(#0000 60%,#0009)}
+.titel #titel,.laden #titel{display:flex}
+#titel img{width:min(400px,62vw,58vh);filter:brightness(0) invert(1) drop-shadow(0 2px 14px #0b1a2a99)}
+#start{border:0;background:none;font-size:clamp(20px,3vw,27px);padding:18px 40px;text-shadow:0 1px 10px #000c;animation:p 2.6s ease-in-out infinite}@keyframes p{50%{opacity:.5}}.laden #start{display:none}
+#lade{width:min(300px,60vw);height:3px;background:#fff3;margin-bottom:34px}#balken{height:100%;width:5%;background:#ffe2ab;transition:width .3s}.titel #lade{display:none}.laden{background:#0b1218}
+#text{position:fixed;left:6vw;right:6vw;bottom:calc(11.5vh + env(safe-area-inset-bottom));text-align:center;font-size:clamp(20px,2.7vw,29px);line-height:1.35;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;pointer-events:none}#text.an{opacity:1;animation:e 1.1s}@keyframes e{0%{opacity:0}}
+#weiter{position:fixed;display:none;right:calc(18px + env(safe-area-inset-right));top:calc(10vh + 12px);padding:11px 20px;border:1px solid #fff9;border-radius:22px;background:#0b121899;font-size:16px}.film #weiter{display:block}
+#kapitel{position:fixed;left:0;right:0;top:24vh;text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 16px #000b}#kapitel b{display:block;font-weight:400;font-size:clamp(34px,5.6vw,60px)}#kapitel span{font-size:clamp(18px,2.2vw,24px);color:#ffe2ab}#kapitel.an{animation:k 6s ease both}@keyframes k{0%,100%{opacity:0}18%,75%{opacity:1}}
+#spielui{display:none}.spiel #spielui{display:block}
+#name{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));width:clamp(92px,11vw,124px);height:auto;pointer-events:none;filter:brightness(0) invert(1) drop-shadow(0 1px 5px #000a)}
+#ziel{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(34px + clamp(68px,8.1vw,92px) + env(safe-area-inset-top));max-width:min(300px,56vw);font-size:17px;line-height:1.3;text-shadow:0 1px 6px #000d;pointer-events:none;display:flex;gap:10px}#ziel i{flex:none;width:11px;height:11px;margin-top:5px;background:#ffe2ab;transform:rotate(45deg)}
+#marke{position:fixed;left:0;top:0;pointer-events:none}#marke div{position:absolute;width:18px;height:18px;margin:-9px;border:3px solid #fff;background:#ffcf70;transform:rotate(45deg);box-shadow:0 0 12px #0009}#marke span{position:absolute;top:18px;left:-30px;width:60px;text-align:center;font-size:15px;text-shadow:0 1px 5px #000}
+.leben{position:fixed;left:0;top:0;width:70px;height:6px;background:#000a;pointer-events:none}.leben i{display:block;height:100%;background:#ff5346}
+#hpb{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,32vw);height:9px;background:#0b1218a6;border:1px solid #fffa;border-radius:5px;overflow:hidden}#hp{height:100%;background:linear-gradient(#c8f58a,#7fce4a)}
+#hilfe{position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(420px,44vw);padding:11px 17px;border-radius:10px;background:#0b1218c9;font-size:15px;line-height:1.45;text-align:center;pointer-events:none;transition:opacity .6s 5s}#hilfe.weg{opacity:0}
+#ton{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));padding:11px 16px;border:1px solid #fff8;border-radius:22px;background:#0b121880;font-size:15px}.laden #ton{display:none}.film #ton{top:calc(10vh + 68px)}
+#stick{display:none;position:fixed;width:108px;height:108px;margin:-54px;border-radius:50%;border:2px solid #fff9;background:#0b121833;pointer-events:none}
+#knob{position:absolute;left:29px;top:29px;width:46px;height:46px;border-radius:50%;background:#ffffffc9}
 #tasten{position:fixed;right:calc(20px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:204px;height:204px;pointer-events:none}
-#tasten button{position:absolute;border-radius:50%;border:2px solid #ffffffd9;background:#1d2450b8;color:#fff;font:600 15px/1 inherit;font-family:inherit;pointer-events:auto;touch-action:none;padding:0}
-#tasten button:active{background:#35dcec;color:#1d2450}#tasten button:focus-visible{outline:3px solid #e0ab4e;outline-offset:3px}
-#hieb{right:0;bottom:0;width:96px;height:96px;font-size:18px!important}#sprung{right:112px;bottom:4px;width:76px;height:76px}
-#tasten #aura{right:8px;bottom:112px;width:80px;height:80px;background:linear-gradient(to top,#1aa9c4 var(--v,0%),#1d2450b8 var(--v,0%))}
-#tasten #aura.voll{border-color:#fff;box-shadow:0 0 0 4px #35dcec99,0 0 26px #35dcec}
-#blitz{position:fixed;inset:0;background:#d9ffff;opacity:0;pointer-events:none}#blitz.an{animation:b .5s ease-out}@keyframes b{0%{opacity:.75}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){#blitz.an{animation:none}}
-@media (max-width:620px){#hilfe{bottom:auto;top:calc(120px + env(safe-area-inset-top));max-width:88vw}}
+#tasten button{position:absolute;border-radius:50%;border:1.5px solid #fffc;background:#0b121899;font-size:17px;pointer-events:auto;padding:0}#tasten button:active{background:#ffe2ab;color:#0b1218}
+#hieb{right:0;bottom:0;width:98px;height:98px;font-size:20px!important}#sprung{right:114px;bottom:4px;width:78px;height:78px}
+#tasten #aura{right:8px;bottom:114px;width:82px;height:82px;background:linear-gradient(to top,#1798b3 var(--v,0%),#0b121899 var(--v,0%))}#tasten #aura.voll{box-shadow:0 0 0 4px #45dcf277,0 0 26px #45dcf2}
+@media (prefers-reduced-motion:reduce){#blitz.an,#rot.an,#start{animation:none}}
+@media (max-width:620px){#hilfe{bottom:auto;top:calc(200px + env(safe-area-inset-top));max-width:88vw}#hpb{left:20px;transform:none}}
 </style>
 </head>
-<body>
+<body class="laden">
+<!-- Aeris nutzt three.js (MIT) und ez-tree, Copyright (c) 2024 Daniel Greenheck (MIT). -->
 <div id="spiel"></div>
-<img id="name" alt="Aeris" src="/*LOGO*/">
-<div id="hilfe">Links ziehen: laufen. Rechts ziehen: umsehen, mit zwei Fingern zoomen. In der Luft Sprung halten: gleiten.<br>Tastatur: WASD, Leertaste, J Hieb, L Aura.</div>
-<div id="stick"><div id="knob"></div></div>
-<div id="tasten"><button id="aura" data-a="aura">Aura</button><button id="sprung" data-a="sprung">Sprung</button><button id="hieb" data-a="hieb">Hieb</button></div>
-<div id="blitz"></div>
+<div id="spielui">
+ <div id="welt"></div><div id="marke" hidden><div></div><span></span></div>
+ <img id="name" alt="Aeris" src="/*LOGO*/"><div id="ziel" hidden><i></i><span></span></div>
+ <div id="hpb"><div id="hp"></div></div>
+ <div id="hilfe">Links ziehen: laufen. Rechts ziehen: umsehen, mit zwei Fingern zoomen. In der Luft Sprung halten: gleiten.<br>Tastatur: WASD, Leertaste, J Hieb, L Aura.</div>
+ <div id="stick"><div id="knob"></div></div>
+ <div id="tasten"><button id="aura" data-a="aura">Aura</button><button id="sprung" data-a="sprung">Sprung</button><button id="hieb" data-a="hieb">Hieb</button></div>
+</div>
+<div id="rot"></div><div id="schwarz"></div><div id="blitz"></div><div class="b" id="b1"></div><div class="b" id="b2"></div>
+<div id="kapitel"><b></b><span></span></div><div id="text"></div>
+<div id="titel"><img alt="Aeris" src="/*LOGO*/"><div><div id="lade"><div id="balken"></div></div><button id="start">Tippe, um zu beginnen</button></div></div>
+<button id="weiter">Überspringen</button><button id="ton">Ton aus</button>
 <script>/*SPIEL*/</script>
 </body>
 </html>

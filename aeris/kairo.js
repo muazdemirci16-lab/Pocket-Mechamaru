@@ -3,15 +3,25 @@
 import * as T from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const C = { navy: 0x1d2450, navyD: 0x151a3c, black: 0x17161f, cream: 0xf0dcb8, gold: 0xe0ab4e, brown: 0x6b4430, brownD: 0x452b22, red: 0xe5322d, redD: 0xb81f26, skin: 0xffdcc4, cyan: 0x35dcec, white: 0xf6f9ff, silver: 0xdfe8f5 };
+export const C = { navy: 0x1d2450, navyD: 0x151a3c, black: 0x17161f, cream: 0xf0dcb8, gold: 0xe0ab4e, brown: 0x6b4430, brownD: 0x452b22, red: 0xc4241f, redD: 0x9a181c, skin: 0xffdcc4, cyan: 0x2cc4d8, white: 0xf6f9ff, silver: 0xdfe8f5 };
 
-const ramp = new T.DataTexture(new Uint8Array([140, 140, 215, 255]), 4, 1, T.RedFormat);
-ramp.minFilter = ramp.magFilter = T.NearestFilter; ramp.needsUpdate = true;
-export const toon = (o = {}) => new T.MeshToonMaterial({ gradientMap: ramp, ...o });
-export const outline = (w = .0045, color = 0x120d22) => new T.ShaderMaterial({
-  side: T.BackSide, uniforms: { w: { value: w }, c: { value: new T.Color(color) } },
-  vertexShader: 'uniform float w;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);p.xyz+=n*w*clamp(-p.z*.35,.7,3.);gl_Position=projectionMatrix*p;}',
-  fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}' });
+// Realistische Materialien: Stoffstruktur, Metall und Haut werden an der Farbe erkannt
+const NOISE = 'float hs(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}';
+const lin = h => { const c = new T.Color(h); return `vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})` };
+export const toon = (o = {}) => {
+  const m = new T.MeshStandardMaterial({ roughness: .86, ...o }); if (!o.vertexColors) return m;
+  m.onBeforeCompile = s => {
+    s.vertexShader = 'varying vec3 vO;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvO=position;');
+    s.fragmentShader = 'varying vec3 vO;\n' + NOISE + '\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 fc=vColor.rgb;float gold=1.-smoothstep(.03,.07,distance(fc,${lin(C.gold)})),silb=1.-smoothstep(.02,.05,distance(fc,${lin(C.silver)})),haut=1.-smoothstep(.03,.09,distance(fc,${lin(C.skin)})),haar=smoothstep(.45,.6,fc.b)*(1.-silb)*(1.-haut),stoff=(1.-gold)*(1.-silb)*(1.-haut)*(1.-haar);
+      float nah=1.-smoothstep(2.5,7.,length(vViewPosition)),gross=vn(vO*24.),fein=vn(vO*vec3(900.,420.,900.)),straehne=vn(vec3(vO.x*330.,vO.y*26.,vO.z*330.));
+      diffuseColor.rgb*=mix(1.,.72+.5*gross,stoff)*mix(1.,.80+.36*fein,stoff*nah)*mix(1.,.62+.5*straehne,haar);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.80,.74),haut);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(mix(.88+.1*gross,.30+.2*gross,gold),.16,silb),.52,max(haut,haar));').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=max(gold*.95,silb*.95);')
+      .replace('#include <normal_fragment_maps>', `{float bh=stoff*(vn(vO*46.)*.0035+vn(vO*17.)*.006+fein*.0004*nah)+haar*straehne*.0015*nah;vec3 vp=-vViewPosition,a=dFdx(vp),b=dFdy(vp),r1=cross(b,normal),r2=cross(normal,a);float dd=dot(a,r1);normal=normalize(abs(dd)*normal-sign(dd)*(dFdx(bh)*r1+dFdy(bh)*r2));}`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=haut*diffuseColor.rgb*vec3(.16,.05,.035)+(1.-smoothstep(.03,.12,distance(fc,'+lin(C.cyan)+')))*(1.-haar)*vec3(.0,.35,.42);');
+  }; return m;
+};
+export const outline = () => null;
 
 const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
 function geo(pos, idx) {
@@ -52,7 +62,7 @@ class Part {
     this.g.push(g); return this;
   }
   build(mat, line) {
-    const g = mergeGeometries(this.g), o = new T.Group(), a = new T.Mesh(g, mat); a.castShadow = true; a.receiveShadow = false; o.add(a);
+    const g = mergeGeometries(this.g), o = new T.Group(), a = new T.Mesh(g, mat); a.castShadow = true; a.receiveShadow = true; o.add(a);
     if (line) { const h = mergeGeometries(this.g.map(q => { q = q.clone(); q.deleteAttribute('normal'); q.deleteAttribute('color'); q = mergeVertices(q, 1e-5); q.computeVertexNormals(); return q })); o.add(new T.Mesh(h, line)) }
     return o;
   }
@@ -129,8 +139,8 @@ export function sword() {
   for (const s of [-1, 1]) P.add(new T.ConeGeometry(.02, .12, 6), C.gold, s * .06, 0, .125, 0, 0, -s * 1.9);
   P.add(box(.07, .032, .05), C.gold, 0, 0, .11);
   const o = P.build(toon({ vertexColors: true }), outline(.0035));
-  const gem = new T.Mesh(new T.OctahedronGeometry(.024), new T.MeshBasicMaterial({ color: 0x7ffaff })); gem.position.set(0, 0, .13); gem.scale.z = 1.4; o.add(gem);
-  const core = new T.Mesh(box(.007, .0185, .62), new T.MeshBasicMaterial({ color: 0x5ff2ff })); core.position.z = .47; o.add(core); return o;
+  const gem = new T.Mesh(new T.OctahedronGeometry(.024), new T.MeshBasicMaterial({ color: new T.Color(.6, 3.2, 4) })); gem.position.set(0, 0, .13); gem.scale.z = 1.4; o.add(gem);
+  const core = new T.Mesh(box(.007, .0185, .62), new T.MeshBasicMaterial({ color: new T.Color(.25, 1.5, 1.9) })); core.position.z = .47; o.add(core); return o;
 }
 /* ---------- Ganze Figur ---------- */
 export function createKairo() {
@@ -177,7 +187,7 @@ export function createKairo() {
     hair(P);
   });
   const faces = { auf: faceTexture('auf'), zu: faceTexture('zu'), aura: faceTexture('aura') };
-  const face = new T.Mesh(faceDecal(), new T.MeshBasicMaterial({ map: faces.auf, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })); J.head.add(face);
+  const face = new T.Mesh(faceDecal(), new T.MeshStandardMaterial({ map: faces.auf, roughness: .55, transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })); J.head.add(face);
 
   for (const [k, s] of [['R', -1], ['L', 1]]) {
     const up = joint('arm' + k, spine, s * .158, .325, 0, P => {
@@ -224,8 +234,8 @@ export function createKairo() {
 export class Ribbon {
   constructor(anchor, local, side) {
     this.anchor = anchor; this.local = local; this.side = side; this.N = 11; this.len = .058; this.p = Array.from({ length: this.N }, () => new T.Vector3()); this.o = this.p.map(q => q.clone()); this.ready = false;
-    const c = document.createElement('canvas'); c.width = 128; c.height = 640; const g = c.getContext('2d'); g.fillStyle = '#e5322d'; g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 640); g.lineTo(64, 545); g.lineTo(0, 640); g.fill();
-    g.fillStyle = '#c4242a'; g.fillRect(0, 0, 14, 640); g.strokeStyle = '#ffd9a8'; g.lineWidth = 8; for (const [y, r] of [[455, 44], [455, 20]]) { g.beginPath(); g.moveTo(64, y - r * 1.5); g.lineTo(64 + r, y); g.lineTo(64, y + r * 1.5); g.lineTo(64 - r, y); g.closePath(); g.stroke() } g.beginPath(); g.moveTo(16, 585); g.lineTo(64, 515); g.lineTo(112, 585); g.stroke();
+    const c = document.createElement('canvas'); c.width = 128; c.height = 640; const g = c.getContext('2d'); g.fillStyle = '#c4241f'; g.beginPath(); g.moveTo(0, 0); g.lineTo(128, 0); g.lineTo(128, 640); g.lineTo(64, 545); g.lineTo(0, 640); g.fill();
+    g.fillStyle = '#a51b20'; g.fillRect(0, 0, 14, 640); g.strokeStyle = '#ffd9a8'; g.lineWidth = 8; for (const [y, r] of [[455, 44], [455, 20]]) { g.beginPath(); g.moveTo(64, y - r * 1.5); g.lineTo(64 + r, y); g.lineTo(64, y + r * 1.5); g.lineTo(64 - r, y); g.closePath(); g.stroke() } g.beginPath(); g.moveTo(16, 585); g.lineTo(64, 515); g.lineTo(112, 585); g.stroke();
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false;
     const uv = [], ix = []; for (let i = 0; i < this.N; i++) { uv.push(0, i / (this.N - 1), 1, i / (this.N - 1)); if (i) { const a = i * 2; ix.push(a - 2, a, a - 1, a - 1, a, a + 1) } }
     const b = new T.BufferGeometry(); b.setAttribute('position', new T.BufferAttribute(new Float32Array(this.N * 6), 3)); b.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); b.setIndex(ix);
